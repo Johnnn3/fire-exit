@@ -454,3 +454,9 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   changes nothing; good hosts and CORS unchanged; stuck firing recovered and saved, a recent one left alone;
   ExistingValue note; unconfirmed -> SUCCESS; unconfirmed -> FAILED -> HALF fires; unconfirmed past the time
   limit -> failed -> HALF fires). Tests: 108 in 10 files.
+
+## 2026-12-24 Review round, item 8: CI builds the web app and runs the replay and the backtest
+
+- `.github/workflows/ci.yml`: after `npm test`, CI now also runs `npm run build -w apps/web`,
+  `npm run replay:feb` and `npm run backtest`. All three are keyless (no .env, no testnet). A 5-minute job
+  timeout guards against a hang; the run itself is expected well under 2 minutes (result below).
