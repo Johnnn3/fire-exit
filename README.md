@@ -6,8 +6,10 @@
 >
 > - **Live site:** https://fire-exit-blush.vercel.app/ (the Replay tab works there; the hosted copy has no
 >   watcher, so arming an exit needs a local run).
-> - **No keys, about 2 minutes:** the watcher's detector on the real February 2026 attack data. It fires
->   10 min 54 s before the first borrow.
+> - **No keys, about 2 minutes:** the watcher's detector on the real February 2026 attack data. The watcher we
+>   built reads the pool's oracle, which showed the fake price from 00:15:22 UTC: it would have sent the exit
+>   by about 00:15:42, **6 min 27 s before the first borrow**. A trigger on the DEX market itself (not built;
+>   a next step) would have had 10 min 54 s.
 >
 >   ```
 >   git clone https://github.com/Johnnn3/fire-exit.git
@@ -38,18 +40,29 @@ Built with AI assistance (Claude Code); every on-chain result comes from a saved
 - **00:10:21 UTC.** One trade of 0.0501003 USTRY for 5.3475699 USDC set the USTRY price to
   106.74 USDC, about 100 times its normal 1.057
   ([tx 60fe039e…](https://stellar.expert/explorer/public/tx/60fe039e96e88402d175c8de68e80651874ab125880dd384a1636914ba95bef1)).
+- **00:15:22 UTC.** The pool's oracle published that price
+  ([tx 56466ad6…](https://stellar.expert/explorer/public/tx/56466ad66cd5c49a251b9f1c7c0cf6b1b2f62d121b58ff856e2b43673b22be51)):
+  one of the 49 prices in this update is 106.7373, the trade's price. From here the pool valued USTRY at about
+  100 times too much. (The first borrow read this oracle: its contract is in the borrow's footprint.)
+- **00:21:51 UTC.** The attacker supplied USTRY as collateral
+  ([tx b810ba4a…](https://stellar.expert/explorer/public/tx/b810ba4a8d7547bb024f17b58c32cc644533176206d0f8178d4ba0a545cb7597)),
+  18 s before the first borrow.
 - **00:22:09 UTC.** The first borrow against that fake price took 1,000,196.70 USDC out of the pool
   ([tx ae721cac…](https://stellar.expert/explorer/public/tx/ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff)).
   **00:24:27 UTC.** The second took 61,249,278.31 XLM
   ([tx 3e81a3f7…](https://stellar.expert/explorer/public/tx/3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657)).
-- **11 minutes 48 seconds** passed between the fake price and the first borrow. The borrowed cash was the
+- **11 minutes 48 seconds** passed between the fake trade and the first borrow, and **6 minutes 47 seconds**
+  between the oracle update and the first borrow. The borrowed cash was the
   lenders' cash. About $10.97M was reported lost. (That dollar figure comes from earlier research for this
   project; we did not re-check it. The times, amounts and hashes above we fetched ourselves, read-only, from
-  public mainnet Horizon with `npm run fetch:feb` and `scripts/find-feb-borrows.ts`; outputs in
-  [step6-fetch-feb.txt](docs/evidence/step6-fetch-feb.txt) and [step6-find-feb-borrows.txt](docs/evidence/step6-find-feb-borrows.txt).)
+  public mainnet Horizon with `npm run fetch:feb`, `scripts/find-feb-borrows.ts` and
+  `scripts/fetch-oracle-update.ts`; outputs in [step6-fetch-feb.txt](docs/evidence/step6-fetch-feb.txt),
+  [step6-find-feb-borrows.txt](docs/evidence/step6-find-feb-borrows.txt) and
+  [step13-oracle-update.txt](docs/evidence/step13-oracle-update.txt).)
 
-A lender who was watching had almost 12 minutes to withdraw. Nobody watches at 00:10. **Fire Exit watches
-for you, with a withdrawal you already signed.**
+A lender watching the pool's own price had 6 minutes 47 seconds to withdraw after the oracle update (someone
+watching the DEX market itself, almost 12). Nobody watches at a quarter past midnight. **Fire Exit watches for
+you, with a withdrawal you already signed.**
 
 ## 2. What Fire Exit does: arm, watch, fire
 
@@ -93,30 +106,53 @@ npm run replay:feb
 ```
 
 In a clean clone, `npm ci` took 75 s and `npm run replay:feb` 14 s on our Windows laptop. The replay runs
-the watcher's own detector on the real February 2026 minute candles (saved in `data/feb2026/`).
-No network, no keys. Real output:
+the watcher's own detector on the real February 2026 data (saved in `data/feb2026/`) and gives two timelines:
+**(a)** the watcher we built, which reads the pool's oracle and so can react only after the oracle update (the
+headline); **(b)** a trigger on the DEX market itself, which we have **not** built (a next step). No network,
+no keys. Real output ([step13-replay-two-timelines.txt](docs/evidence/step13-replay-two-timelines.txt)):
 
 ```
 FIRE EXIT REPLAY  USTRY/USDC  real mainnet data, 21 Feb 18:00 to 22 Feb 00:30 UTC (38 minutes with trades)
-rule: fire if a minute's high or low is more than 25% from the median of the last 60 normal prices (warm-up 20)
+rule: fire if a price is more than 25% from the median of the last 60 normal prices (warm-up 20)
+
+Market prices (Stellar DEX minute candles) through the detector, each minute's high and low:
 18:27  high    1.0583  ok  (warming up)
 20:02  high    1.0574  ok  (warming up)
 20:51  high    1.0574  ok  (0.08% from median)
 21:14  high    1.0584  ok  (0.01% from median)
 21:59  high    1.0584  ok  (0.00% from median)
 23:21  high    1.0574  ok  (0.09% from median)
-00:10  high  106.7373  >>> FIRE  9994% away from median 1.0574
-attack trade      2026-02-22T00:10:21Z   tx 60fe039e96e88402...
-detector fires on the 00:10 candle (high 106.7372828)
-exit submitted by 2026-02-22T00:11:15Z   (worst case: end of that minute + 15 s, an assumption)
-first borrow      2026-02-22T00:22:09Z   tx ae721cacee382bde...
-margin            10 min 54 s before the first borrow
-largest move on a non-firing price in this window: 0.09% from the median
+00:10  high  106.7373  >>> FIRE  9994% away from the median
+
+TIMELINE (UTC; fetched read-only from mainnet Horizon, saved in data/feb2026/evidence.json)
+00:10:21  attack trade: 0.0501003 USTRY for 5.3475699 USDC, price 106.7372828   tx 60fe039e96e88402...
+00:15:22  oracle update: the pool's oracle publishes 106.7373 (5 min 1 s after the trade)   tx 56466ad66cd5c49a...
+00:21:51  attacker supplies collateral (18 s before the first borrow)   tx b810ba4a8d7547bb...
+00:22:09  first borrow   tx ae721cacee382bde...
+          trade to first borrow: 11 min 48 s;  oracle update to first borrow: 6 min 47 s
+
+(a) HEADLINE: THE WATCHER WE BUILT (its OracleJump trigger reads the pool's oracle)
+    oracle price 106.7373 is 9994% from the median 1.0574: FIRE
+    oracle update          00:15:22
+    + one watcher check    5 s   (TICK_MS, the watcher's default)
+    + send and confirm    15 s   (an assumption: our testnet demo exits landed 5 to 10 s after the price jump was confirmed)
+    exit by                00:15:42
+    margin                 6 min 27 s before the first borrow
+
+(b) UPSIDE, NOT IMPLEMENTED (a next step): a trigger that watched the DEX market itself
+    fires on the 00:10 candle, the minute of the trade (00:10:21)
+    exit by 00:11:15   (end of that minute, 60 s, + 15 s to send and confirm: assumptions)
+    margin  10 min 54 s before the first borrow (4 min 27 s more than (a))
+
+The oracle's own price history was not saved: the detector is warmed up on the market prices (what the oracle
+averages), and at the update the oracle price became the trade price, because its averaging window held only
+that one trade (Halborn's write-up; BlockSec's lists the update transaction; the price in it matches the trade).
+largest move on a non-firing price before the attack: 0.09% from the median
 This shows the detector WOULD HAVE FIRED in time. It does not prove every exit would have succeeded:
 an exit also needs free cash in the pool at that moment.
 ```
 
-Also keyless: `npm test` (112 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
+Also keyless: `npm test` (116 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
 daily move was 5.13% from the median; the attack day was 9999%; a 25% limit gave no false alarms).
 
 ## 4. Try it live on Stellar testnet
@@ -193,7 +229,7 @@ npm run demo                     # the demo: about 2 minutes
 
 `npm run demo` starts its own watcher, resets the market (Alice and Bob each lend 5,000 test USDC), arms
 Alice, makes the mock oracle's wETH price jump 100 times, lets the attacker wait `ATTACKER_DELAY_SECONDS`
-(30; in February it was 708), then has the attacker borrow everything it can. Real output of run 6,
+(30; in February the first borrow came 407 s after the oracle update), then has the attacker borrow everything it can. Real output of run 6,
 shortened (full: [docs/evidence/step9-demo-run6-delay30.txt](docs/evidence/step9-demo-run6-delay30.txt)):
 
 ```
@@ -289,7 +325,7 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 | Blend pool, backstop, tokens, signatures, auth checks, fees | **Real** Blend v2 contracts and Soroban auth on Stellar testnet |
 | The February 2026 attack data (replay, backtest) | **Real** mainnet data, read-only from public Horizon |
 | The price jump in the live demo | **Mocked**: an admin-controlled mock oracle (`set_price_stable`); on mainnet the jump would come from a manipulated market |
-| The attacker's delay | **Mocked**: a setting (`ATTACKER_DELAY_SECONDS`, default 30 s; February's real gap was 708 s) |
+| The attacker's delay | **Mocked**: a setting (`ATTACKER_DELAY_SECONDS`, default 30 s; in February the first borrow came 407 s after the oracle update, 708 s after the trade) |
 | The money | Test tokens only. No mainnet transaction is ever sent |
 | The wallet in the web app | **Demo keypair by default**: a throwaway key made in the browser tab (red banner). A "Connect Varial wallet (experimental)" button exists but was **not tested** with a real wallet pop-up; with no wallet installed it gives up after 10 s and says so. Its Disarm signing (`signMessage`) is untested too |
 | "Fire now" button | Demo mode only (`DEMO_MODE=1`); real fires come from the triggers |
@@ -336,7 +372,7 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 
 ## 8. How it is tested
 
-- `npm test`: 112 unit tests in 11 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
+- `npm test`: 116 unit tests in 12 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
   pool, mainnet passphrase), the ladder, the exit store (entry encryption), every validation rule, the detector, the
   watcher API (limits, size cap, duplicates, loans, the Host-header guard, signed Disarm), the ladder fallback, restarts and
   unconfirmed sends, all three triggers, the wallet timeout, and the

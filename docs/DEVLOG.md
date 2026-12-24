@@ -143,6 +143,9 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - `npm run replay:feb` (no keys, no network; `docs/evidence/step6-replay-feb.txt`), default parameters, not tuned:
   fires on the 00:10 candle, 9994% from the median 1.0574; worst-case submit 00:11:15 (end of minute + 15 s,
   an assumption); margin **10 min 54 s** before the first borrow. Same as the guide's arithmetic.
+  (Superseded on 2026-12-24, accuracy round: this margin is measured from the DEX trade, but the watcher reads the
+  pool's oracle, which took the price only at 00:15:22. Our watcher's margin is 6 min 27 s; 10 min 54 s is now the
+  labelled upside of a not-built DEX-market trigger. See the accuracy-round entries at the end.)
 - `npm run backtest` (`docs/evidence/step6-backtest.txt`): 33 quiet days, median 1.0569, worst quiet day
   5.13% (10 Feb). False-alarm days: 1 at limits 1-5%, 0 from 6% up. Attack (+9999% vs the daily median)
   caught at every limit. Matches the guide. (9994% in the replay vs 9999% here: different medians,
@@ -556,3 +559,20 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - `data/feb2026/replay-result.json` has both timelines and the named assumptions. New test
   `packages/core/test/replay.test.ts` (4) pins the numbers to the saved data. Output saved:
   `docs/evidence/step13-replay-two-timelines.txt`. Tests: 116 in 12 files.
+
+## 2026-12-24 Accuracy round, item 3: the new headline everywhere
+
+- Why: the old "fires 10 min 54 s before the first borrow" described a DEX-market trigger we did not build.
+  The headline is now (a), our oracle-reading watcher, **6 min 27 s**; (b) 10 min 54 s is shown only as the
+  labelled upside ("not implemented, a next step"). "11 min 48 s" stays only where it means trade to first borrow.
+- README: the "For judges" box, section 1 (new rows for the oracle update 00:15:22 and the attacker's supply
+  00:21:51 with stellar.expert links; "6 minutes 47 seconds between the oracle update and the first borrow"),
+  section 3 (the new replay output, verbatim from `docs/evidence/step13-replay-two-timelines.txt`, regenerated
+  because the timeline now also prints the oracle-update-to-borrow gap), section 4 and the mocked table (407 s
+  after the oracle update, computed by `scripts/run-demo.ts` from evidence.json, not typed), test count 116 in 12 files.
+- Web Replay tab: uses the same `febTimelines` as the script. The table gains "00:15:22 UTC, the oracle update:
+  the pool's price becomes about 106 USDC (106.7373, ...)" and the supply row, each with its stellar.expert link, and the
+  page shows both margins (headline and labelled upside). Both numbers are computed in the page from evidence.json, not typed.
+- `apps/web/index.html` og:description, AGENTS.md (replay line, test count), `docs/video-script.md` (narration
+  and "88" -> 116 tests), `scripts/run-demo.ts` (closing line and step 4 now quote the gap after the oracle
+  update, computed from evidence.json). Superseded note added to the old step-6 entry above.

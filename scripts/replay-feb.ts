@@ -44,7 +44,7 @@ console.log(hms(r.trade) + '  attack trade: ' + ev.attack_trade.base_amount + ' 
 console.log(hms(r.oracleAt) + '  oracle update: the pool\'s oracle publishes ' + r.headline.oraclePrice.toFixed(4) + ' (' + minSec(r.tradeToOracleS) + ' after the trade)   tx ' + ev.oracle_update.hash.slice(0, 16) + '...');
 console.log(hms(r.supplyAt) + '  attacker supplies collateral (' + r.supplyBeforeBorrowS + ' s before the first borrow)   tx ' + ev.attacker_supply.hash.slice(0, 16) + '...');
 console.log(hms(r.firstBorrow) + '  first borrow   tx ' + ev.borrows[0].hash.slice(0, 16) + '...');
-console.log('          trade to first borrow: ' + minSec(r.tradeToFirstBorrowS) + ' (what an attacker left; not our margin)');
+console.log('          trade to first borrow: ' + minSec(r.tradeToFirstBorrowS) + ';  oracle update to first borrow: ' + minSec(r.oracleToFirstBorrowS));
 
 const hm = r.headline;
 console.log('\n(a) HEADLINE: THE WATCHER WE BUILT (its OracleJump trigger reads the pool\'s oracle)');
@@ -78,6 +78,7 @@ writeFileSync(
     attackerSupply: iso(r.supplyAt),
     firstBorrow: iso(r.firstBorrow),
     tradeToFirstBorrowSeconds: r.tradeToFirstBorrowS,
+    oracleUpdateToFirstBorrowSeconds: r.oracleToFirstBorrowS,
     headline_watcher_reads_oracle: { oraclePrice: hm.oraclePrice, deviation: hm.dev, median: hm.base, exitBy: iso(hm.exitBy!), marginSeconds: hm.marginS },
     upside_not_implemented_market_trigger: { fireCandle: iso(up.fireCandle!), exitBy: iso(up.exitBy!), marginSeconds: up.marginS },
     worstQuietDeviation: worstQuiet,

@@ -64,6 +64,8 @@ export function febTimelines(candles: Candle[], ev: FebEvidence, params: DetectP
     firstBorrow,
     tradeToFirstBorrowS: (firstBorrow - trade) / 1000,
     tradeToOracleS: (oracleAt - trade) / 1000,
+    /** the time a watcher of the pool's own (oracle) price had, before any send and confirm */
+    oracleToFirstBorrowS: (firstBorrow - oracleAt) / 1000,
     supplyBeforeBorrowS: (firstBorrow - supplyAt) / 1000,
     headline: { fires: ov.fire, oraclePrice, dev: ov.dev, base: ov.base, exitBy: oracleExitBy, marginS: margin(oracleExitBy) },
     upside: { fireCandle, exitBy: marketExitBy, marginS: margin(marketExitBy) },

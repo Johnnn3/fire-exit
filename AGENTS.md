@@ -6,8 +6,9 @@ Stellar **testnet only**: every live command refuses any other network. No key i
 ## 1. Keyless (no .env, no network except npm)
 
     npm ci
-    npm test                  # 112 unit tests
-    npm run replay:feb        # the detector on the real February 2026 attack data: fires 10 min 54 s before the first borrow
+    npm test                  # 116 unit tests
+    npm run replay:feb        # the real February 2026 attack data: our watcher (it reads the pool's oracle) exits 6 min 27 s
+                              # before the first borrow; a DEX-market trigger (not built, a next step) would have had 10 min 54 s
     npm run backtest          # 33 quiet days before the attack: false alarms per limit
 
 ## 1b. Live testnet in about 1 minute (public Blend testnet pool, no market deploy)

@@ -2,11 +2,12 @@
 //
 // The two-lender attack demo on our own Blend test market:
 //   Alice is armed with Fire Exit, Bob is not. The (MOCK) oracle price of wETH jumps 100x.
-//   The attacker waits ATTACKER_DELAY_SECONDS (default 30; in February 2026 it was 708),
+//   The attacker waits ATTACKER_DELAY_SECONDS after the price jump (default 30; February 2026's real gaps are
+//   computed from data/feb2026/evidence.json and printed),
 //   then borrows all the USDC the pool allows against the fake price.
 //   The watcher sees the jump on its next tick and sends Alice's pre-signed exit.
 // One command: it starts its own watcher (DEMO_MODE=1) unless one is already running.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { RequestType } from '@blend-capital/blend-sdk';
 import { net, key, sleep } from './lib/env.js';
 import { loadMarket, resetMarket, marketSummary } from './lib/market.js';
@@ -17,6 +18,12 @@ import {
 } from '@fire-exit/core';
 
 const DELAY = Number(process.env.ATTACKER_DELAY_SECONDS ?? 30);
+// February 2026, from the saved mainnet data: seconds from the oracle update (the demo's price jump is an oracle
+// jump) and from the DEX trade to the first borrow
+const FEB = JSON.parse(readFileSync('data/feb2026/evidence.json', 'utf8'));
+const FEB_BORROW = Date.parse(FEB.borrows[0].created_at);
+const FEB_FROM_ORACLE_S = (FEB_BORROW - Date.parse(FEB.oracle_update.time)) / 1000;
+const FEB_FROM_TRADE_S = (FEB_BORROW - Date.parse(FEB.attack_trade.time)) / 1000;
 const PORT = Number(process.env.WATCHER_PORT ?? 8787);
 const W = 'http://127.0.0.1:' + PORT;
 const [admin, alice, bob, attacker] = ['ADMIN', 'ALICE', 'BOB', 'ATTACKER'].map(key);
@@ -58,7 +65,7 @@ try {
   const jumpAt = Date.now();
   log('   ' + clock() + ' price jump in ledger ' + jump.ledger + '   ' + txLink(jump.hash));
 
-  say('4. The attacker needs ' + DELAY + ' s before borrowing (in February 2026: 708 s). Fire Exit has its chance.');
+  say('4. The attacker needs ' + DELAY + ' s before borrowing (in February 2026: ' + FEB_FROM_ORACLE_S + ' s after the oracle update). Fire Exit has its chance.');
   let aliceExit: any;
   while (Date.now() - jumpAt < DELAY * 1000) {
     if (!aliceExit) {
@@ -140,7 +147,7 @@ try {
     ? '   RESULT: Alice got out before the attacker borrowed. Bob, who was not armed, is stuck.'
     : '   RESULT: the attacker borrowed before Alice\'s exit landed, so both lenders are stuck. Fire Exit needs the attack to be slower than one watcher tick plus one ledger.');
   log('\n   What is mocked: the oracle price jump (an admin-controlled mock oracle) and the attacker\'s delay (a setting).');
-  log('   The real February 2026 attack and its real 11 min 48 s delay are shown by: npm run replay:feb');
+  log('   The real February 2026 attack (first borrow ' + FEB_FROM_ORACLE_S + ' s after the oracle update, ' + FEB_FROM_TRADE_S + ' s after the trade) is replayed by: npm run replay:feb');
   writeFileSync('data/demo-last-run.txt', out.join('\n') + '\n');
 } catch (e) {
   log('\nDEMO FAILED: ' + String((e as Error).message ?? e));

@@ -18,6 +18,7 @@ describe('February 2026 replay: two timelines', () => {
     expect(ev.oracle_update.first_borrow_reads_this_oracle).toBe(true);
     expect(r.supplyBeforeBorrowS).toBe(18);
     expect(minSec(r.tradeToFirstBorrowS)).toBe('11 min 48 s');
+    expect(minSec(r.oracleToFirstBorrowS)).toBe('6 min 47 s');
   });
 
   it('(a) headline, the watcher we built: fires on the oracle price, exit by update + 5 s + 15 s = 6 min 27 s before the first borrow', () => {

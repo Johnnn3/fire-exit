@@ -14,6 +14,7 @@
   "attackerSupply": "2026-02-22T00:21:51Z",
   "firstBorrow": "2026-02-22T00:22:09Z",
   "tradeToFirstBorrowSeconds": 708,
+  "oracleUpdateToFirstBorrowSeconds": 407,
   "headline_watcher_reads_oracle": {
     "oraclePrice": 106.73728301028136,
     "deviation": 99.94057850266657,

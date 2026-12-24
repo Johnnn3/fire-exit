@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 // Only the light parts of core here (no Stellar SDK): the Replay and Proof tabs, which the hosted copy opens on,
 // load fast. Arm and Status, which need the SDKs and the wallet code, load when their tab is opened.
 import { txLink, EXPLORER_CONTRACT } from '@fire-exit/core/config';
-import { PriceWatch, DEFAULTS } from '@fire-exit/core/detect';
+import { DEFAULTS } from '@fire-exit/core/detect';
+import { febTimelines, minSec, type Candle, type FebEvidence } from '@fire-exit/core/replay';
 import { HOSTED_WITHOUT_WATCHER, REPO_URL } from './config';
 import type { Wallet } from './wallet';
 import { short } from './ui';
@@ -65,19 +66,12 @@ export default function App() {
 }
 
 // ------------------------------------------------------------------ Replay
-interface ReplayRow { t: number; high: number; low: number; fire: boolean; warm: boolean; dev?: number }
+// The same computation as npm run replay:feb (packages/core/src/replay.ts), on the saved mainnet data.
 function runReplay(limit: number) {
-  const w = new PriceWatch({ ...DEFAULTS, maxDeviation: limit });
-  const rows: ReplayRow[] = [];
-  let fireAt: number | undefined;
-  for (const c of candles as any[]) {
-    const t = Number(c.timestamp);
-    const v = w.feedRange(t, Number(c.high), Number(c.low));
-    rows.push({ t, high: Number(c.high), low: Number(c.low), fire: v.fire, warm: v.fire || v.warm, dev: v.dev });
-    if (v.fire && fireAt === undefined) fireAt = t + 60_000 + 15_000;
-  }
-  return { rows, fireAt };
+  return febTimelines(candles as Candle[], evidence as FebEvidence, { ...DEFAULTS, maxDeviation: limit });
 }
+
+const txA = (hash: string) => <a href={'https://stellar.expert/explorer/public/tx/' + hash} target="_blank" rel="noreferrer">tx</a>;
 
 function ReplayPage() {
   const [limit, setLimit] = useState(0.25);
@@ -87,24 +81,26 @@ function ReplayPage() {
   useEffect(() => setRes(runReplay(limit)), []);
   // the interesting minutes are at the end: show them first, the earlier ones are a scroll up
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [res]);
-  const trade = Date.parse(evidence.attack_trade.time);
-  const borrow = Date.parse(evidence.borrows[0].created_at!);
-  const margin = res?.fireAt ? (borrow - res.fireAt) / 1000 : undefined;
+  const t = febTimelines(candles as Candle[], evidence as FebEvidence); // the times, the same at any limit
+  const ou = evidence.oracle_update;
   const hm = (ms: number) => new Date(ms).toISOString().slice(11, 19);
   return (
     <section>
       <h2>The real attack, February 2026 (Stellar mainnet data)</h2>
       <table>
         <tbody>
-          <tr><td>{hm(trade)} UTC</td><td>A tiny trade: {evidence.attack_trade.base_amount} USTRY for {evidence.attack_trade.counter_amount} USDC. Price {evidence.attack_trade.price?.toFixed(4)} USDC, about 100x normal. <a href={'https://stellar.expert/explorer/public/tx/' + evidence.attack_trade.hash} target="_blank" rel="noreferrer">tx</a></td></tr>
+          <tr><td>{hm(t.trade)} UTC</td><td>A tiny trade on the Stellar DEX: {evidence.attack_trade.base_amount} USTRY for {evidence.attack_trade.counter_amount} USDC. Price {evidence.attack_trade.price?.toFixed(4)} USDC, about 100x normal. {txA(evidence.attack_trade.hash)}</td></tr>
+          <tr><td>{hm(t.oracleAt)} UTC</td><td>The oracle update: the pool's price becomes about {Math.floor(ou.price_matching_trade.value)} USDC ({ou.price_matching_trade.value.toFixed(4)}, one of the {ou.prices_in_update} prices in this update). The pool reads this oracle. {txA(ou.hash)}</td></tr>
+          <tr><td>{hm(t.supplyAt)} UTC</td><td>The attacker supplies collateral to the pool, {t.supplyBeforeBorrowS} s before the first borrow. {txA(evidence.attacker_supply.hash)}</td></tr>
           {evidence.borrows.map((b) => (
-            <tr key={b.hash ?? b.label}><td>{b.created_at?.slice(11, 19)} UTC</td><td>{b.label} <a href={'https://stellar.expert/explorer/public/tx/' + b.hash} target="_blank" rel="noreferrer">tx</a></td></tr>
+            <tr key={b.hash ?? b.label}><td>{b.created_at?.slice(11, 19)} UTC</td><td>{b.label} {b.hash && txA(b.hash)}</td></tr>
           ))}
-          <tr><td>gap</td><td><b>{Math.floor(evidence.gap_attack_trade_to_first_borrow_seconds / 60)} min {evidence.gap_attack_trade_to_first_borrow_seconds % 60} s</b> between the fake price and the first borrow</td></tr>
+          <tr><td>gaps</td><td><b>{minSec(t.oracleToFirstBorrowS)}</b> from the oracle update to the first borrow; {minSec(t.tradeToFirstBorrowS)} from the trade to the first borrow</td></tr>
         </tbody>
       </table>
+      <p className="muted">Times and hashes were fetched from public mainnet Horizon (scripts/find-feb-borrows.ts, scripts/fetch-oracle-update.ts). The two hashes of the oracle update and the supply come from <a href="https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain" target="_blank" rel="noreferrer">BlockSec's write-up</a>.</p>
       <h2>Run the detector on it</h2>
-      <p className="muted">This runs the same detector code the watcher uses, in your browser, on the {candles.length} saved minute candles (21 Feb 18:00 to 22 Feb 00:30 UTC). It judges each minute's high and low, not the last price, because the spike reverted within 36 seconds.</p>
+      <p className="muted">This runs the same detector code the watcher uses, in your browser. The oracle's own price history was not saved, so the detector is fed the {candles.length} saved minute candles of the market (21 Feb 18:00 to 22 Feb 00:30 UTC), which is what the oracle averages, and then the price the oracle published at its update (its averaging window held only the attack trade, per <a href="https://halborn.com/blog/post/explained-the-yieldblox-hack-february-2026" target="_blank" rel="noreferrer">Halborn's write-up</a>).</p>
       <div className="row">
         <label>Fire if a price is more than <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>{[0.06, 0.1, 0.25, 0.5, 0.9].map((l) => <option key={l} value={l}>{l * 100}%</option>)}</select> from the recent median</label>
         <button onClick={() => setRes(runReplay(limit))}>Run replay</button>
@@ -112,10 +108,19 @@ function ReplayPage() {
       {res && (
         <>
           <p>
-            {res.fireAt ? <>Fires on the <b>{new Date(res.fireAt - 75_000).toISOString().slice(11, 16)}</b> candle. Exit submitted by {hm(res.fireAt)} UTC at the latest (end of minute + 15 s, an assumption): <b>{Math.floor(margin! / 60)} min {Math.round(margin! % 60)} s before the first borrow.</b></> : <b>No fire.</b>}
+            <b>What the watcher we built would have done</b> (it reads the pool's oracle):{' '}
+            {res.headline.exitBy !== undefined && res.headline.marginS !== undefined
+              ? <>fires on the oracle update at {hm(res.oracleAt)}. Exit sent and confirmed by {hm(res.headline.exitBy)} UTC (one 5 s watcher check + 15 s to send and confirm, an assumption): <b>{minSec(res.headline.marginS)} before the first borrow.</b></>
+              : <b>No fire.</b>}
+          </p>
+          <p>
+            <b>Upside, not implemented (a next step):</b> a trigger that watched the DEX market itself{' '}
+            {res.upside.fireCandle !== undefined && res.upside.exitBy !== undefined && res.upside.marginS !== undefined
+              ? <>would fire on the {new Date(res.upside.fireCandle).toISOString().slice(11, 16)} candle; exit by {hm(res.upside.exitBy)} UTC (end of minute + 15 s): {minSec(res.upside.marginS)} before the first borrow.</>
+              : <>would not fire.</>}
           </p>
           <p className="muted">"Would have fired" is not "would have saved": an exit also needs free cash in the pool at that moment.</p>
-          <p className="muted">All {res.rows.length} minutes with trades, oldest first (scroll up for the earlier ones).</p>
+          <p className="muted">All {res.rows.length} market minutes with trades, oldest first (scroll up for the earlier ones).</p>
           <div className="scroll" ref={box}>
             <table>
               <thead><tr><th>minute (UTC)</th><th>high</th><th>low</th><th>verdict</th></tr></thead>
