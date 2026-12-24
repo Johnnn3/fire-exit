@@ -1,0 +1,10 @@
+Probe after adding the favicon: load the web app, create a demo wallet, log every HTTP status >= 400.
+(Headless Edge via playwright-core, 24 Dec 2026. Output copied verbatim.)
+
+loaded
+404 GET https://horizon-testnet.stellar.org/accounts/GDD7KMN4YRDPCK35YUYSDZ3QAAY3IST6USBFF4BZ3BFTHRAV4DIGSDRA
+404 GET https://horizon-testnet.stellar.org/accounts/GDD7KMN4YRDPCK35YUYSDZ3QAAY3IST6USBFF4BZ3BFTHRAV4DIGSDRA
+wallet funded
+
+Meaning: the two 404s are Horizon saying "this account does not exist yet" for the new demo wallet, asked
+before Friendbot funded it. Expected. The third 404 of the first run (favicon) is gone.

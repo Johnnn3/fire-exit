@@ -14,7 +14,7 @@ and the raw files are under `docs/evidence/`.
 - [x] STEP 5 Watcher (API, loop, ladder firing, alerts) + live forced-trigger run
 - [x] STEP 6 Detector + February 2026 replay (real mainnet data, read-only)
 - [x] STEP 7 Two-lender attack demo on our own Blend market
-- [ ] STEP 8 Web app (Arm, Status, Replay) + wallet check B
+- [x] STEP 8 Web app (Arm, Status, Replay); wallet check B NOT run (needs a human), demo keypair used
 - [ ] STEP 9 Extra triggers (LiquidityDrain, PoolStatus)
 - [ ] STEP 10 Docs, security checklist, fresh-clone test
 
@@ -184,3 +184,30 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
     scoreboard now waits for the watcher's report and lists each rung's error (run 5 shows it).
   - Time from the price-jump transaction to Alice's exit transaction in the 30 s runs: 10 to 30 s (one watcher
     tick of 5 s + simulate + one ledger), always inside the 30 s window.
+
+## 2026-12-24 STEP 8: web app (Arm, Status, Replay)
+
+- `apps/web`: Vite 8 + React 19 (MIT). `vite-plugin-node-polyfills` adds `Buffer` for the Stellar SDK in the browser.
+  Three tabs: **Arm** (wallet, pool + asset, free cash, plain-English box, 7 or 30 days, "Arm Fire Exit"),
+  **Status** (ARMED / NOT ARMED badge with the UK expiry time, amber warning under 5 days, exits table with
+  explorer links, Disarm, watcher info, "Fire now (demo mode)"), **Replay Feb 2026** (runs the watcher's own
+  `PriceWatch` in the browser on the saved mainnet candles, limit selectable).
+- Wallet: the DEFAULT is a demo keypair made in the browser tab (sessionStorage only) with a red banner
+  "Demo wallet: test money only". `wallet.ts` also has "Connect Varial wallet (experimental)"
+  (`@stellar/varial-sdk` 7.0.0: `requestAccess`, `getNetworkDetails`, `signAuthEntry`); it refuses any network but
+  testnet and verifies every returned signature before sending it to the watcher.
+- **Check B (Varial wallet) was NOT run.** It needs a person to install the extension and click "approve" in its
+  pop-up, which a headless script cannot do. Fallback used, as the plan allows: the demo keypair. This is a task
+  for the user (see the README) and is listed under "What is mocked".
+- Watcher API hardening checked by hand: CORS allows only `http://localhost:5173` and `http://127.0.0.1:5173`
+  (another origin gets no `Access-Control-Allow-Origin`), body limit 20 kB, binds to 127.0.0.1 only.
+- Headless browser test (installed Microsoft Edge driven by playwright-core, script kept outside the repo),
+  output `docs/evidence/step8-web-e2e.txt`, screenshots `docs/screenshots/web-*.png`. Real testnet run:
+  demo wallet funded by Friendbot, supply 100 XLM tx `341a661ccfe236b1a67e71122efc81456ac9be2d73c4192ca51ddcb6f8aff937`,
+  armed ALL + HALF + QUARTER until about 31 Dec 2026, "Fire now" -> ALL fired tx
+  `593bcd2e9aba240e81449e5da9fbe68c0673001f891f6847179308ae808a8875`, HALF and QUARTER marked "removed",
+  replay page shows "Fires on the 00:10 candle ... 10 min 54 s before the first borrow".
+- The browser console showed three 404s. Probed again with every 404 URL logged: one was a missing favicon (fixed:
+  inline SVG icon in `index.html`), two are Horizon answering "account not found" for the brand-new demo wallet
+  before Friendbot funds it (expected, harmless).
+- `npm run build -w apps/web` works (1,309 modules). Web typecheck clean.

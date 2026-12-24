@@ -1,0 +1,12 @@
+﻿11:55:32 page loaded: Fire Exit (testnet)
+11:57:03 demo wallet funded; banner visible: true
+11:57:10 supply: Supplied: https://stellar.expert/explorer/testnet/tx/341a661ccfe236b1a67e71122efc81456ac9be2d73c4192ca51ddcb6f8aff937
+11:57:24 arm: Armed. The money can only return to GCZRVN... | Armed ALL + HALF + QUARTER until about 31 Dec 2026, 11:57 UK time. See the Status page.
+11:57:24 status badge: ARMED until about 31 Dec 2026, 11:57 UK time
+11:57:31 fire now: GCZRVN...XLLL: ALL fired 593bcd2e9aba240e81449e5da9fbe68c0673001f891f6847179308ae808a8875
+11:57:31 replay: "Would have fired" is not "would have saved": an exit also needs free cash in the pool at that moment.
+11:57:31 DONE
+browser console errors:
+  Failed to load resource: the server responded with a status of 404 (Not Found)
+  Failed to load resource: the server responded with a status of 404 (Not Found)
+  Failed to load resource: the server responded with a status of 404 (Not Found)
