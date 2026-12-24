@@ -1,11 +1,286 @@
 # Fire Exit
 
-An emergency exit for people who lend money in Blend (a lending protocol on Stellar).
-A lender signs one pre-authorised withdrawal ahead of time; a watcher submits it when the
-pool looks like it is being attacked. The signature fixes the destination, so the money can
-only go back to the lender's own address.
+[![CI](https://github.com/Johnnn3/fire-exit/actions/workflows/ci.yml/badge.svg)](https://github.com/Johnnn3/fire-exit/actions/workflows/ci.yml)
 
-**Status: work in progress (Stellar Hacks: Full Orbit). Testnet only. Unaudited prototype.**
+**A pre-signed emergency exit for people who lend on Blend (Stellar).** You sign a withdrawal of your own
+money before you need it. A watcher sends it the moment the pool looks attacked. The signature fixes the
+destination, so the money can only go back to you.
 
-The full README is written at the end of the build, from real outputs. See `docs/DEVLOG.md`
-for progress.
+Stellar Hacks: Full Orbit. **Testnet only. Unaudited prototype. No real money.**
+Who it is for: lenders (suppliers) in Blend pools, and the people who run those pools.
+
+---
+
+## 1. The problem (real numbers, Stellar mainnet, 22 February 2026)
+
+- **00:10:21 UTC.** One trade of 0.0501003 USTRY for 5.3475699 USDC set the USTRY price to
+  106.74 USDC, about 100 times its normal 1.057
+  ([tx 60fe039e…](https://stellar.expert/explorer/public/tx/60fe039e96e88402d175c8de68e80651874ab125880dd384a1636914ba95bef1)).
+- **00:22:09 UTC.** The first borrow against that fake price took 1,000,196.70 USDC out of the pool
+  ([tx ae721cac…](https://stellar.expert/explorer/public/tx/ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff)).
+  **00:24:27 UTC.** The second took 61,249,278.31 XLM
+  ([tx 3e81a3f7…](https://stellar.expert/explorer/public/tx/3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657)).
+- **11 minutes 48 seconds** passed between the fake price and the first borrow. The borrowed cash was the
+  lenders' cash. About $10.97M was reported lost. (That dollar figure comes from earlier research for this
+  project; we did not re-check it. The times, amounts and hashes above we fetched ourselves, read-only, from
+  public mainnet Horizon: `npm run fetch:feb`, output in [docs/evidence/step6-fetch-feb.txt](docs/evidence/step6-fetch-feb.txt).)
+
+A lender who was watching had almost 12 minutes to withdraw. Nobody watches at 00:10. **Fire Exit watches
+for you, with a withdrawal you already signed.**
+
+## 2. What Fire Exit does: arm, watch, fire
+
+```mermaid
+flowchart LR
+  L["Lender's wallet"] -- "1. ARM: signs 3 withdrawals<br/>(ALL, HALF, QUARTER), to = lender" --> W["Watcher<br/>(local API)"]
+  W -- "checks every rule,<br/>stores encrypted" --> S[("exits store<br/>AES-256-GCM")]
+  P["Blend pool<br/>+ its oracle"] -- "2. WATCH: read every 5 s" --> T["Triggers:<br/>OracleJump · PoolStatus · LiquidityDrain"]
+  T -- "attack!" --> W
+  W -- "3. FIRE: wraps the signed entry,<br/>pays the fee, tries ALL then HALF then QUARTER" --> P
+  P -- "money goes to the lender, nowhere else" --> L
+```
+
+1. **Arm.** The lender signs one Soroban *authorisation entry* for
+   `pool.submit(from = lender, spender = lender, to = lender, [Withdraw amount])`, plus two smaller ones
+   (half, quarter) as backup, because Blend refuses a withdrawal that would push the pool's use of cash past
+   its limit. Each entry expires after 7 days (or 30) and can be used once.
+2. **Watch.** The watcher reads the pool every 5 seconds and runs three triggers:
+   - **OracleJump**: a price from the pool's oracle is more than 25% away from its recent median
+     (`packages/core/src/detect.ts`; the same pure function runs in the replay of February).
+   - **PoolStatus**: the pool leaves Active (put on ice or frozen, e.g. by its admin).
+   - **LiquidityDrain**: new borrowing takes 40% of the free cash within 10 minutes.
+3. **Fire.** The watcher puts the signed entry in a transaction it builds and pays for (about 0.002 XLM) and
+   sends it. It cannot change the entry: any change breaks the lender's signature.
+
+Why it is safe to hand the watcher this entry: the signature covers the pool, the function, every argument
+(`to` = the lender) and the expiry ledger. On testnet we checked that changing `to` to someone else is
+rejected (`Error(Auth, InvalidAction)`) and that sending the same entry twice is rejected
+(`Error(Auth, ExistingValue)`). The watcher also refuses any entry that is not a pure withdrawal to its own
+signer, and refuses lenders who have a loan in the pool (pulling their supply could liquidate them).
+
+## 3. Try it in about a minute, with no keys
+
+Needs Node 22.12 or newer and npm. Works in Windows PowerShell, macOS and Linux.
+
+```
+git clone https://github.com/Johnnn3/fire-exit.git
+cd fire-exit
+npm ci
+npm run replay:feb
+```
+
+This runs the watcher's own detector on the real February 2026 minute candles (saved in `data/feb2026/`).
+No network, no keys. Real output:
+
+```
+FIRE EXIT REPLAY  USTRY/USDC  real mainnet data, 21 Feb 18:00 to 22 Feb 00:30 UTC (38 minutes with trades)
+rule: fire if a minute's high or low is more than 25% from the median of the last 60 normal prices (warm-up 20)
+18:27  high    1.0583  ok  (warming up)
+20:02  high    1.0574  ok  (warming up)
+20:51  high    1.0574  ok  (0.08% from median)
+21:14  high    1.0584  ok  (0.01% from median)
+21:59  high    1.0584  ok  (0.00% from median)
+23:21  high    1.0574  ok  (0.09% from median)
+00:10  high  106.7373  >>> FIRE  9994% away from median 1.0574
+attack trade      2026-02-22T00:10:21Z   tx 60fe039e96e88402...
+detector fires on the 00:10 candle (high 106.7372828)
+exit submitted by 2026-02-22T00:11:15Z   (worst case: end of that minute + 15 s, an assumption)
+first borrow      2026-02-22T00:22:09Z   tx ae721cacee382bde...
+margin            10 min 54 s before the first borrow
+largest move on a non-firing price in this window: 0.09% from the median
+This shows the detector WOULD HAVE FIRED in time. It does not prove every exit would have succeeded:
+an exit also needs free cash in the pool at that moment.
+```
+
+Also keyless: `npm test` (88 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
+daily move was 5.13% from the median; the attack day was 9999%; a 25% limit gave no false alarms).
+
+## 4. Try it live on Stellar testnet
+
+Every live command refuses to run on anything but testnet. Keys are throwaway testnet keys, made and funded
+for you by `npm run keys` (Friendbot) and kept in `.env`, which git ignores. No key is ever printed.
+
+### A. Arm and fire an exit yourself, in the browser (about 5 minutes)
+
+```
+npm run keys                     # makes .env with throwaway testnet keys, funds them with Friendbot
+```
+Terminal 1 (the watcher, demo mode so the "Fire now" button works):
+```
+$env:DEMO_MODE='1'; npm run watcher        # Windows PowerShell
+DEMO_MODE=1 npm run watcher                # macOS / Linux
+```
+Terminal 2:
+```
+npm run web                      # then open http://localhost:5173
+```
+Press **Use a demo wallet** (a throwaway key made in the browser tab, funded by Friendbot; a red banner says
+so), **Supply 100 test XLM first**, **Arm Fire Exit**, then on the Status page **Fire now (demo mode)**. The
+exit is sent and paid for by the watcher; the table links to the transaction. This works on this project's
+test pool and on the Blend team's public testnet pool, with your own keys.
+
+![Status page after firing](docs/screenshots/web-status-fired.png)
+
+### B. The two-lender attack demo (one command, after a one-time market deploy)
+
+The attack needs a test market whose price oracle and test tokens you control, so you deploy your own
+once with the Blend team's `blend-utils` (MIT). The script clones it next to this folder, at the commit we
+tested:
+
+```
+npm run keys                     # if you have not already
+npm run market:deploy            # one time: deploys YOUR Blend test market (several minutes)
+npm run demo                     # the demo: about 2 minutes
+```
+
+`npm run demo` starts its own watcher, resets the market (Alice and Bob each lend 5,000 test USDC), arms
+Alice, makes the mock oracle's wETH price jump 100 times, lets the attacker wait `ATTACKER_DELAY_SECONDS`
+(30; in February it was 708), then has the attacker borrow everything it can. Real output of run 6,
+shortened (full: [docs/evidence/step9-demo-run6-delay30.txt](docs/evidence/step9-demo-run6-delay30.txt)):
+
+```
+=== 3. ATTACK: the mock oracle price of wETH jumps 100x (4,000 -> 400,000)
+   [ 64 s] price jump in ledger 6418228   https://stellar.expert/explorer/testnet/tx/b74f2f4e...
+    [watcher] TRIGGER oracle-jump fired on CDO5SS: CCYAGD oracle price 400000 is 9900% away from its median 4000.0000
+    [watcher] EXIT FIRED for GB73YI...XW6I (ALL) https://stellar.expert/explorer/testnet/tx/9a2ca8b1...
+   [ 69 s] watcher sent Alice's exit (ALL)
+=== 5. The attacker borrows all the USDC the pool allows against the fake price
+   [ 98 s] attacker borrowed 9203.81 USDC in ledger 6418235
+=== 7. Bob tries to withdraw everything
+   Bob STUCK: the pool refused (Error(Contract, #1207) = InvalidUtilRate: not enough free cash)
+=== 8. Scoreboard
+   ALICE (armed)    USDC in pool      0.00   USDC back in her wallet +5000.00
+   BOB   (not armed) USDC in pool   5000.03   USDC back in his wallet +0.00   STUCK
+   RESULT: Alice got out before the attacker borrowed. Bob, who was not armed, is stuck.
+```
+
+`npm run check:status` is a second live check: the pool's admin puts the pool on ice, the PoolStatus trigger
+fires Alice's exit, then the admin sets the pool back to Active.
+
+### Environment variables (names only; `npm run keys` fills the secrets; see `.env.example`)
+
+| Name | What it is |
+|---|---|
+| `NETWORK`, `RPC_URL`, `HORIZON_URL`, `NETWORK_PASSPHRASE`, `FRIENDBOT_URL` | Stellar testnet endpoints (defaults in `.env.example`) |
+| `WATCHER_SECRET` | the watcher's key: it pays the fees when it fires an exit |
+| `ADMIN_SECRET`, `WHALE_SECRET` | deploy and seed your own test market (`npm run market:deploy`) |
+| `ALICE_SECRET`, `BOB_SECRET`, `ATTACKER_SECRET` | the demo's two lenders and the attacker |
+| `EXIT_STORE_KEY` | 64 hex characters; encrypts the stored exits (AES-256-GCM) |
+| `WATCHER_PORT` (8787), `TICK_MS` (5000) | watcher API port (it listens on 127.0.0.1 only) and how often it checks |
+| `DEMO_MODE` | `1` enables `POST /demo/fire` and a 5-reading warm-up instead of 20 |
+| `ATTACKER_DELAY_SECONDS` | demo: seconds the attacker waits after the price jump (default 30) |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | optional alerts; without them alerts go to the console and `data/watcher.log` |
+| `WATCH_POOLS`, `EXIT_STORE_FILE`, `BLEND_UTILS_DIR` | optional overrides (pools to watch, store file, where blend-utils goes) |
+
+## 5. Proof it works (Stellar testnet)
+
+Every hash below comes from a run whose full output is saved in [docs/evidence/](docs/evidence/).
+Links open stellar.expert.
+
+| What | Transaction | Evidence file |
+|---|---|---|
+| Check A: plain supply to the Blend team's public testnet pool | [aaf6fb78…](https://stellar.expert/explorer/testnet/tx/aaf6fb785f19a1c62bb678bc2f67456283e680a232cfce11ac8e2aee573a675d) | check-a-roundtrip-public.txt |
+| Check A: plain withdraw-all from it | [0725faef…](https://stellar.expert/explorer/testnet/tx/0725faefc0fd4a9aa7c3bc6f5ee3ffdb2f643dfbed4e1bf6c039c95f2bcdc44e) | check-a-roundtrip-public.txt |
+| **Check C: Alice's pre-signed exit, sent and paid by the watcher** (Alice +100.0000576 XLM; the watcher paid 0.0019658 XLM) | [ec0a3302…](https://stellar.expert/explorer/testnet/tx/ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838) | check-c-exit-public.txt |
+| Check C: same signature with `to` = Bob | rejected in simulation: `Error(Auth, InvalidAction)` | check-c-exit-public.txt |
+| Check C: the same entry sent a second time | rejected in simulation: `Error(Auth, ExistingValue)` | check-c-replay-public.txt |
+| Watcher fires an armed ladder (forced trigger): ALL fired, HALF and QUARTER removed | [07621fd4…](https://stellar.expert/explorer/testnet/tx/07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956) | step5-milestone1-forced-trigger.txt |
+| **Attack demo run 6: mock oracle price jump** | [b74f2f4e…](https://stellar.expert/explorer/testnet/tx/b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9) | step9-demo-run6-delay30.txt |
+| **Attack demo run 6: Alice's exit (OracleJump trigger)** | [9a2ca8b1…](https://stellar.expert/explorer/testnet/tx/9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382) | step9-demo-run6-delay30.txt |
+| Attack demo run 6: attacker's borrow (after which Bob is refused with #1207) | [c48f2cfb…](https://stellar.expert/explorer/testnet/tx/c48f2cfb43563bfdb078701e140ecbdcf36d060356c83c60c821b4f7b419c50d) | step9-demo-run6-delay30.txt |
+| Attack demo run 4: Alice's exit | [4e3b69d9…](https://stellar.expert/explorer/testnet/tx/4e3b69d9aadf5cc2f3f7bac73e6f0909fa97dbb6f7550ba2ca9bf4cd3aef4859) | step7-demo-run4-delay30.txt |
+| Attack demo run 5, attacker delay 0 (failure case): attacker borrows first, all of Alice's rungs fail | [705864a4…](https://stellar.expert/explorer/testnet/tx/705864a4f57a314979a2a74dab77e21dc00aad318be2a243e6ffb3c0d1daa86e) | step7-demo-run5-delay0-failure-case.txt |
+| PoolStatus live: the admin puts the pool on ice | [0c692361…](https://stellar.expert/explorer/testnet/tx/0c692361d4b741374b26a34e0a5cea319ee86eb66df7558fced3f82ae90d09c9) | step9-pool-status-live.txt |
+| PoolStatus live: Alice's exit, about 9 s later, while the pool is on ice | [977c826d…](https://stellar.expert/explorer/testnet/tx/977c826de005f99b12451aded2b51d6134725386656002b694beda4aec76e8e6) | step9-pool-status-live.txt |
+| PoolStatus live: the admin sets the pool back to Active | [5037d02b…](https://stellar.expert/explorer/testnet/tx/5037d02b5db2b2e7aacae8ea781f36ecf948f48016d7ee87725d481fcefdcaf8) | step9-pool-status-live.txt |
+| Web app (headless browser test): demo wallet supplies 100 XLM | [341a661c…](https://stellar.expert/explorer/testnet/tx/341a661ccfe236b1a67e71122efc81456ac9be2d73c4192ca51ddcb6f8aff937) | step8-web-e2e.txt |
+| Web app: armed, then "Fire now": ALL fired | [593bcd2e…](https://stellar.expert/explorer/testnet/tx/593bcd2e9aba240e81449e5da9fbe68c0673001f891f6847179308ae808a8875) | step8-web-e2e.txt |
+
+Six attack-demo runs in total: with a 30 s attacker delay (runs 1, 2, 4, 6) Alice's exit landed every time,
+5 to 10 s after the price jump was confirmed, and Bob was stuck every time. With no delay (runs 3 and 5) the
+attacker borrowed first and both lenders were stuck: see Limits.
+
+**Contract IDs (testnet).** This project's test market, deployed with blend-utils by our admin key:
+
+| Contract | ID |
+|---|---|
+| Blend pool "TestnetV2" (ours) | `CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4` |
+| Mock price oracle | `CAZZKHGK7S465NFVQWTACGXM3AAFF62BX7CVNRPIUTQ2OUQIAKHQT2Z3` |
+| Test USDC | `CAWZKGTWHRDDXUXU7QFWX6EDWQOGTGTZ3BY3WFDRRM5MVYV2C2E3KRSR` |
+| Test wETH | `CCYAGDLZQDLIOOMF6ITLPNSXBG243STIODH6XFBXVS7SPFPWRVXS5D3O` |
+| XLM (native asset contract) | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
+| Backstop v2 / pool factory v2 | `CBVV4ZQ5YRQEMRKE6U4FVEMS6BZF6MINS3W3GDDQGVZPUIUXOW7YNXNH` / `CDORUFKWT6PBM7T5Y24SKS3HCXUTQ3CMFNA47IX5XPVCSTFZ6TSALHA4` |
+| Blend team's public testnet pool (Checks A and C) | `CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF` |
+
+All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
+
+## 6. What is mocked, what is real
+
+| Part | Real or mocked |
+|---|---|
+| Blend pool, backstop, tokens, signatures, auth checks, fees | **Real** Blend v2 contracts and Soroban auth on Stellar testnet |
+| The February 2026 attack data (replay, backtest) | **Real** mainnet data, read-only from public Horizon |
+| The price jump in the live demo | **Mocked**: an admin-controlled mock oracle (`set_price_stable`); on mainnet the jump would come from a manipulated market |
+| The attacker's delay | **Mocked**: a setting (`ATTACKER_DELAY_SECONDS`, default 30 s; February's real gap was 708 s) |
+| The money | Test tokens only. No mainnet transaction is ever sent |
+| The wallet in the web app | **Demo keypair by default**: a throwaway key made in the browser tab (red banner). A "Connect Varial wallet (experimental)" button exists but was **not tested** with a real wallet pop-up |
+| "Fire now" button | Demo mode only (`DEMO_MODE=1`); real fires come from the triggers |
+
+## 7. Limits (honest)
+
+- **It needs free cash in the pool.** If borrowers have already taken the cash, no exit works: Blend refuses
+  it with `#1207 InvalidUtilRate`. The HALF and QUARTER rungs help only when some cash is left.
+- **It must be faster than the attacker.** It needs one watcher check (5 s) plus one ledger (about 5 s). An
+  attacker who borrows in the same ledger as the price jump wins: demo runs 3 and 5 show it.
+- **One fee payer, one transaction at a time.** The watcher sends exits one after another from one account.
+  Many armed lenders in one pool means a queue.
+- **The detector looks for price jumps.** A slow manipulation that stays under 25% would not trigger it.
+  The 25% limit was tested on one asset (USTRY/USDC, 33 quiet days + the attack day).
+- **LiquidityDrain is a late signal** (the cash is already partly gone) and **PoolStatus** fires only on a
+  change it saw (not if the watcher starts while the pool is already frozen).
+- **Exits expire** (7 or 30 days): the lender must re-arm. The Status page warns when fewer than 5 days are left.
+- **Disarm only deletes the watcher's copy.** A signed entry stays valid on chain until it expires or is used.
+  The watcher's API is not authenticated: it listens on 127.0.0.1 only and lets the web page on
+  localhost:5173 talk to it. Anyone with access to that machine could disarm (not steal: the money can only
+  go to the lender).
+- **Lenders only.** A lender with any loan in the pool is refused.
+- **Unaudited prototype.** Do not use it with real money.
+
+## 8. How it is tested
+
+- `npm test`: 88 unit tests in 8 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
+  pool, mainnet passphrase), the ladder, the encrypted store, every validation rule, the detector, the
+  watcher API (limits, size cap, duplicates, loans), the ladder fallback, and all three triggers.
+- `npm run typecheck`: TypeScript strict mode. CI runs both on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- `npm run replay:feb` and `npm run backtest`: the detector on real mainnet data.
+- Live testnet runs, saved in [docs/evidence/](docs/evidence/): Checks A and C, the watcher's forced fire,
+  six attack-demo runs, the PoolStatus check, and a headless-browser test of the web app
+  ([screenshots](docs/screenshots/)).
+- Not done: a Rust policy contract (optional in the plan; skipped).
+
+**Security checks** (24 Dec 2026): no Stellar secret key (`S` + 55 characters) in any tracked file
+(`git grep`); `.env` is git-ignored and only `.env.example`, with empty values, is tracked; stored exits are
+encrypted (AES-256-GCM); the watcher API listens on 127.0.0.1 only, accepts the web app's origin only
+(CORS), limits bodies to 20 kB and exits to 10 per owner, and never returns a stack trace. `npm audit`:
+6 low-severity reports, all from `elliptic` inside the browser polyfills of the web app (no fix published);
+the axios and semver advisories in the Stellar SDKs' pinned versions are fixed with npm `overrides`.
+
+## 9. Project layout and next steps
+
+```
+packages/core/     the library: sign and decode exits, validate, ladder, encrypted store, detector, Blend helpers
+apps/watcher/      the watcher: API (Express), engine, triggers, firing the ladder, alerts
+apps/web/          the web app (Vite + React): Arm, Status, Replay Feb 2026
+scripts/           keys, market deploy and reset, live checks, the demo, the February fetch, replay and backtest
+data/              testnet contract IDs, saved February 2026 mainnet data
+docs/              DEVLOG.md (every step and every change from the plan), evidence/, screenshots/
+```
+
+Next steps: test the wallet flow with a real Stellar wallet; several fee payers; more assets in the backtest;
+an audit before any mainnet use.
+
+Fire Exit itself uses no AI model and no database: the exits live in one encrypted file.
+
+Licence: MIT. Dependencies: Stellar JS SDK and Varial SDK (Apache-2.0), Blend SDK (MIT), dotenv
+(BSD-2-Clause), Express, cors, React, Vite, vitest, tsx (MIT), TypeScript (Apache-2.0). `npm run market:deploy`
+uses Blend's blend-utils (MIT), which it clones next to this folder; it is not copied into this repository.

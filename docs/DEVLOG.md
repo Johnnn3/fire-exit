@@ -182,8 +182,9 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
     so the watcher paid a fee for nothing). Both lenders stuck. This is the documented limit.
   - Run 3's scoreboard wrongly said "not fired" (it printed before the watcher finished the ladder). Fixed: the
     scoreboard now waits for the watcher's report and lists each rung's error (run 5 shows it).
-  - Time from the price-jump transaction to Alice's exit transaction in the 30 s runs: 10 to 30 s (one watcher
-    tick of 5 s + simulate + one ledger), always inside the 30 s window.
+  - Time from the price-jump transaction to Alice's exit transaction in the 30 s runs, on the demo script's clock:
+    10 s, 10 s, 10 s (runs 1, 2, 4) and 5 s (run 6, Step 9): one watcher tick of 5 s + simulate + one ledger,
+    always inside the 30 s window. (Corrected on 24 Dec: this line first said "10 to 30 s", which was too loose.)
 
 ## 2026-12-24 STEP 8: web app (Arm, Status, Replay)
 
@@ -250,3 +251,25 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   with 9203.81 of new borrowing in 10 min (no armed exits on this pool)". (The 95% includes Alice's own exit;
   the trigger fired because the new borrowing alone, 9,203.81, is over 40% of the 15,000 peak.)
 - Rust policy contract: skipped, as the plan says (optional, and not needed for anything judges can check).
+
+## 2026-12-24 STEP 10: docs and quality
+
+- **Gap found: a stranger cannot run the attack demo on OUR market.** Its test tokens and mock oracle obey our
+  ADMIN key only; a judge's `npm run keys` makes different keys, and `loadMarket` refuses. Fix:
+  `npm run market:deploy` (`scripts/deploy-market.ts`) automates what Step 7 did by hand (clone blend-utils at
+  commit b05242df next to the project, `npm ci`, `npx tsc`, write its `.env` from ADMIN and WHALE, run
+  mock-example on testnet, copy the IDs to `data/testnet.addresses.json`, check the pool is Active). It refuses
+  to deploy twice with the same admin. The error messages of `loadMarket` now point to it.
+  Without deploying anything, anyone can still arm and fire an exit through the web app (XLM reserve) on our
+  pool or on the Blend team's public pool.
+- README.md (guide 15.2 outline), AGENTS.md (one-command run, env var names). Every hash and contract ID in the
+  README was checked by a script against `docs/evidence/` and `data/` (17 hashes, 8 IDs, none missing).
+  The "$10.97M reported lost" figure is marked as not re-checked by us (it is from the guide's research).
+- Security checklist: `git grep` for `S[A-Z2-7]{55}` in tracked files: none. Only `.env.example` is tracked.
+  `npm audit` before: 11 (3 high: axios GHSA-6746-99mh-37fc via the Stellar SDK's exact pin 1.20.0;
+  2 moderate: axios GHSA-26pv-57r2-4g6r, semver ReDoS via Varial SDK 7.8.4; 6 low: elliptic via
+  vite-plugin-node-polyfills). Fixed with scoped npm `overrides` (axios ^1.23.0 under @stellar/stellar-sdk,
+  semver ^7.8.6 under @stellar/varial-sdk; `npm update semver` was needed to move the lockfile).
+  After: 6 low (elliptic, browser bundle only, no fix published). Typecheck, 88 tests and the web build pass
+  with the new versions.
+- Dependency licences checked: MIT, Apache-2.0 (Stellar SDK, Varial SDK, TypeScript), BSD-2-Clause (dotenv).

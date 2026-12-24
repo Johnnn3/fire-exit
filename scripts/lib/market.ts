@@ -28,13 +28,13 @@ export interface Market {
 
 export function loadMarket(net: Net, admin: Keypair): Market {
   if (!existsSync(ADDRESSES_FILE)) {
-    throw new Error(ADDRESSES_FILE + ' is missing. Deploy the test market first (README: "Deploy your own test market").');
+    throw new Error(ADDRESSES_FILE + ' is missing. Deploy your own test market first: npm run market:deploy');
   }
   const ids = JSON.parse(readFileSync(ADDRESSES_FILE, 'utf8')).ids;
   const usdcAsset = new Asset('USDC', admin.publicKey());
   const wethAsset = new Asset('wETH', admin.publicKey());
   if (usdcAsset.contractId(net.passphrase) !== ids.USDC || wethAsset.contractId(net.passphrase) !== ids.wETH) {
-    throw new Error('The test tokens in ' + ADDRESSES_FILE + ' were not issued by ADMIN_SECRET. Use the admin key that deployed the market.');
+    throw new Error('The market in ' + ADDRESSES_FILE + ' was deployed by a different ADMIN key (its test tokens and mock oracle are not yours to control). Deploy your own: npm run market:deploy');
   }
   return { pool: ids.TestnetV2, usdc: ids.USDC, weth: ids.wETH, xlm: ids.XLM, oracle: ids.oraclemock, admin: admin.publicKey(), usdcAsset, wethAsset };
 }
