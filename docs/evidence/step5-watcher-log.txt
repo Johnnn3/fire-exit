@@ -1,0 +1,7 @@
+﻿
+Fire Exit watcher on http://127.0.0.1:8787  (testnet, DEMO_MODE on)
+fee payer GBAKKW6VRSZVO3V2GVLWZ2ENOVBYUDQ42SQPQYY6R2FX7HT665IPMBXW   tick every 5000 ms
+watching  CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF
+0 armed exit(s) in the store
+2026-12-24T11:20:35.596Z DEMO: forced trigger on CCEBVD
+2026-12-24T11:20:40.295Z EXIT FIRED for GB73YI...XW6I (ALL) https://stellar.expert/explorer/testnet/tx/07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956

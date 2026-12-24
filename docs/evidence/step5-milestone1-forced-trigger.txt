@@ -1,0 +1,16 @@
+﻿watcher http://127.0.0.1:8787 fee payer GBAKKW6VRSZVO3V2GVLWZ2ENOVBYUDQ42SQPQYY6R2FX7HT665IPMBXW 
+
+1. Alice supplied 100  tx f9d69aca60ff256fa7d11b07231c6efd12f69cec5ced454499b6f9dcd890ab33  position 100.0000056
+   Signing exit 1 of 3 (ALL)
+   Signing exit 2 of 3 (HALF)
+   Signing exit 3 of 3 (QUARTER)
+   Armed. The money can only return to GB73YI...
+2. Armed ALL + HALF + QUARTER valid until ledger 6527413
+3. Forced trigger: POST /demo/fire
+4. Watcher result: {"owner":"GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I","asset":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","ok":true,"firedRung":"ALL","txHash":"07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956","attempts":[{"id":"203abf4d-cc1c-45a0-a023-814769bfe361","rung":"ALL","ok":true,"txHash":"07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956"}]}
+5. Alice position 100.0000056 -> 0   XLM balance 9899.9423731 -> 9999.9424598 (+100.0000867)
+   stored exits: ALL=fired, HALF=removed, QUARTER=removed
+https://stellar.expert/explorer/testnet/tx/07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956
+
+{"milestone":1,"poolId":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF","asset":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","lender":"GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I","supplyTx":"f9d69aca60ff256fa7d11b07231c6efd12f69cec5ced454499b6f9dcd890ab33","exitTx":"07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956","firedRung":"ALL","finalSupply":"0"}
+PASS: armed, forced trigger, the watcher sent the exit, Alice has her money back.

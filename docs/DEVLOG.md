@@ -11,7 +11,7 @@ and the raw files are under `docs/evidence/`.
 - [x] STEP 2 Check A: public TestnetV2 pool supply + withdraw
 - [x] STEP 3 Check C: a different account (the watcher) submits Alice's pre-signed exit
 - [x] STEP 4 Core library + unit tests (exit, ladder, store, validateEntry, tamper, expiry)
-- [ ] STEP 5 Watcher (API, loop, ladder firing, alerts) + live forced-trigger run
+- [x] STEP 5 Watcher (API, loop, ladder firing, alerts) + live forced-trigger run
 - [ ] STEP 6 Detector + February 2026 replay (real mainnet data, read-only)
 - [ ] STEP 7 Two-lender attack demo on our own Blend market
 - [ ] STEP 8 Web app (Arm, Status, Replay) + wallet check B
@@ -92,3 +92,33 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - Windows note: vitest fails to start from Git Bash (`/d/docs/...` path style) with
   "Cannot read properties of undefined (reading 'config')". It works from PowerShell and on Linux CI.
   Use PowerShell (or Windows Terminal) on Windows.
+
+## 2026-12-24 STEP 5: watcher (Milestone 1) PASSED
+
+- `apps/watcher`: `chain.ts` (one interface to the blockchain, a fake in tests; `SerialQueue` so the single
+  fee payer sends one transaction at a time), `engine.ts` (tick loop, expiry sweep, trigger -> ladder),
+  `fire.ts` (ALL -> HALF -> QUARTER, status written BEFORE sending, other rungs marked removed),
+  `api.ts`, `notify.ts` (console + `data/watcher.log`, Telegram optional), `triggers/oracle.ts`
+  (OracleJump), `triggers/feed.ts` (reads a pool once per tick for all triggers).
+- `packages/core/src/arm.ts`: shared arm() (position -> ladder -> sign -> POST /exits), used by scripts and
+  later the web app. `detect.ts` was written now because OracleJump needs it (tests in Step 6).
+- Changes from the guide:
+  - API listens on 127.0.0.1 only. CORS allows only http://localhost:5173 and http://127.0.0.1:5173.
+    Body limit 20 kB, 10 armed exits per owner, duplicate entries refused (409), no stack traces.
+  - POST /exits stores the pool, asset, kind and amount DECODED from the signed entry, not from the body.
+  - POST /exits refuses an owner with any loan in the pool (pure lenders only), and refuses an entry whose
+    dry run fails with an Auth error. Other dry-run errors are kept as a note on the stored exit.
+  - The engine checks every watched pool every tick (not only pools with armed exits), so triggers are
+    already warm when a lender arms.
+  - Disarm (DELETE /exits/:id) is not authenticated: anyone who can reach the local API can disarm.
+    Acceptable for a local prototype; listed as a limit.
+- Offline watcher tests (`apps/watcher/test/watcher.test.ts`, fake chain): validation, cap, size limit,
+  disarm, warm flag after 5 demo ticks, ALL fired first, HALF used when ALL fails, OracleJump fires on a
+  100x jump on the next tick, no fire on normal prices. `npm test`: 6 files, 61 tests passed.
+- LIVE run (`scripts/milestone1.ts`, output `docs/evidence/step5-milestone1-forced-trigger.txt`,
+  watcher log `docs/evidence/step5-watcher-log.txt`), public pool, XLM reserve:
+  supply tx `f9d69aca60ff256fa7d11b07231c6efd12f69cec5ced454499b6f9dcd890ab33`; Alice armed ALL + HALF + QUARTER
+  (valid until ledger 6,527,413); forced trigger POST /demo/fire; the watcher fired ALL:
+  tx `07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956`. Alice position 100.0000056 -> 0,
+  XLM +100.0000867. Stored statuses: ALL=fired, HALF=removed, QUARTER=removed.
+  `data/exits.json` holds entries as `iv:tag:ciphertext` hex (checked: not readable base64 XDR).

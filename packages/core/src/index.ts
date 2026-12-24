@@ -6,3 +6,5 @@ export * from './blend.js';
 export * from './ladder.js';
 export * from './validate.js';
 export * from './trigger.js';
+export * from './detect.js';
+export * from './arm.js';
