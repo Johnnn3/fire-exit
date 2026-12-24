@@ -1,6 +1,6 @@
 // The Status page: loaded only when its tab is opened (React.lazy in App.tsx).
 import { useEffect, useState } from 'react';
-import { watcherClient, ledgerToDate, txLink } from '@fire-exit/core';
+import { watcherClient, ledgerToDate, txLink, disarmAuth } from '@fire-exit/core';
 import { WATCHER_URL, assetName, HOSTED_WITHOUT_WATCHER } from './config';
 import type { Wallet } from './wallet';
 import { Log, short, fmtDate } from './ui';
@@ -14,6 +14,7 @@ export default function StatusPage({ wallet }: { wallet?: Wallet }) {
   const [exits, setExits] = useState<any[]>([]);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState<string[]>([]);
+  const [disarmLog, setDisarmLog] = useState<string[]>([]);
 
   async function load() {
     try {
@@ -36,6 +37,17 @@ export default function StatusPage({ wallet }: { wallet?: Wallet }) {
     return () => clearInterval(t);
   }, [owner]);
 
+  // Disarm needs a signature by the lender's key: only the wallet that armed the exit can do it.
+  async function disarm(id: string) {
+    if (!wallet) return;
+    try {
+      const r = await watcher.disarm(id, await disarmAuth(id, wallet.signMessage));
+      setDisarmLog([r.error ? 'Disarm refused: ' + r.error : 'Disarmed (signed by ' + short(wallet.address) + ').']);
+    } catch (e) {
+      setDisarmLog(['Disarm failed: ' + String((e as Error).message ?? e)]);
+    }
+    void load();
+  }
   const armed = exits.filter((x) => x.status === 'armed');
   const unconfirmed = exits.filter((x) => x.status === 'unconfirmed');
   const groupText = (g: any) => short(g.owner) + (g.ok ? ' out (' + g.firedRung + ')' : g.unconfirmed ? ' sent, not confirmed yet' : ' failed');
@@ -71,12 +83,17 @@ export default function StatusPage({ wallet }: { wallet?: Wallet }) {
                   {x.txHash && <a href={txLink(x.txHash)} target="_blank" rel="noreferrer">{short(x.txHash)}</a>}
                   {x.note && <span className="muted">{x.txHash ? ' · ' : ''}{x.note}</span>}
                 </td>
-                <td>{x.status === 'armed' && <button className="link" onClick={async () => { await watcher.disarm(x.id); void load(); }}>Disarm</button>}</td>
+                <td>
+                  {x.status === 'armed' && (wallet?.address === x.owner
+                    ? <button className="link" onClick={() => void disarm(x.id)}>Disarm</button>
+                    : <span className="muted" title="Disarm needs a signature by the lender's key">use the wallet that armed it (Arm page) to disarm</span>)}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
+      <Log lines={disarmLog} />
 
       {status && (
         <>

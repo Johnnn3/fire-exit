@@ -114,7 +114,7 @@ This shows the detector WOULD HAVE FIRED in time. It does not prove every exit w
 an exit also needs free cash in the pool at that moment.
 ```
 
-Also keyless: `npm test` (108 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
+Also keyless: `npm test` (112 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
 daily move was 5.13% from the median; the attack day was 9999%; a 25% limit gave no false alarms).
 
 ## 4. Try it live on Stellar testnet
@@ -289,7 +289,7 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 | The price jump in the live demo | **Mocked**: an admin-controlled mock oracle (`set_price_stable`); on mainnet the jump would come from a manipulated market |
 | The attacker's delay | **Mocked**: a setting (`ATTACKER_DELAY_SECONDS`, default 30 s; February's real gap was 708 s) |
 | The money | Test tokens only. No mainnet transaction is ever sent |
-| The wallet in the web app | **Demo keypair by default**: a throwaway key made in the browser tab (red banner). A "Connect Varial wallet (experimental)" button exists but was **not tested** with a real wallet pop-up; with no wallet installed it gives up after 10 s and says so |
+| The wallet in the web app | **Demo keypair by default**: a throwaway key made in the browser tab (red banner). A "Connect Varial wallet (experimental)" button exists but was **not tested** with a real wallet pop-up; with no wallet installed it gives up after 10 s and says so. Its Disarm signing (`signMessage`) is untested too |
 | "Fire now" button | Demo mode only (`DEMO_MODE=1`); real fires come from the triggers |
 
 ## 7. Limits (honest)
@@ -307,11 +307,14 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
   change it saw (not if the watcher starts while the pool is already frozen).
 - **Exits expire** (7 or 30 days): the lender must re-arm. The Status page warns when fewer than 5 days are left.
 - **Disarm only deletes the watcher's copy.** A signed entry stays valid on chain until it expires or is used.
-  Disarm needs no signature: the watcher's API is not authenticated. It listens on 127.0.0.1 only, answers
-  only requests addressed to `127.0.0.1:<port>` or `localhost:<port>` (so a web page on another site cannot
-  reach it by pointing its own domain name at this computer, "DNS rebinding"), and lets only the web page on
-  localhost:5173 read its answers (CORS). Anyone with access to that machine could still disarm (not steal:
-  the money can only go to the lender).
+  Disarm needs the lender's signature: a SEP-53 signed message `fire-exit:disarm:<id>:<expiry>`, valid for at
+  most 5 minutes and accepted once. With the demo wallet this is done and tested (unit tests, and in the web app
+  against the real watcher: [step12-signed-disarm-web.txt](docs/evidence/step12-signed-disarm-web.txt)); the Varial button uses the
+  wallet SDK's `signMessage`, which was **not tested** with a real wallet. Arming needs no extra signature
+  (each exit is itself signed by the lender), and reading the list of exits needs none. The watcher listens on
+  127.0.0.1 only, answers only requests addressed to `127.0.0.1:<port>` or `localhost:<port>` (so a web page
+  on another site cannot reach it by pointing its own domain name at this computer, "DNS rebinding"), and lets
+  only the web page on localhost:5173 read its answers (CORS).
 - **Restarts and slow confirmations.** If the watcher stops while sending an exit, on restart an exit left
   "firing" for over 2 minutes is armed again (safe: the network refuses a second use of the same signed exit,
   `Error(Auth, ExistingValue)`). If a sent exit is not confirmed within about 60 s, it is shown as
@@ -331,9 +334,9 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 
 ## 8. How it is tested
 
-- `npm test`: 108 unit tests in 10 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
+- `npm test`: 112 unit tests in 11 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
   pool, mainnet passphrase), the ladder, the exit store (entry encryption), every validation rule, the detector, the
-  watcher API (limits, size cap, duplicates, loans, the Host-header guard), the ladder fallback, restarts and
+  watcher API (limits, size cap, duplicates, loans, the Host-header guard, signed Disarm), the ladder fallback, restarts and
   unconfirmed sends, all three triggers, the wallet timeout, and the
   evidence (every hash in the proof table is in its evidence file and has a saved Horizon record).
 - `npm run typecheck`: TypeScript strict mode. CI runs both on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).

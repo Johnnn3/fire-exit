@@ -1,7 +1,7 @@
 // The Arm page does not care whether the signer is a real wallet or the demo wallet.
-import { requestAccess, signAuthEntry, getNetworkDetails } from '@stellar/varial-sdk';
+import { requestAccess, signAuthEntry, signMessage, getNetworkDetails } from '@stellar/varial-sdk';
 import { Keypair, type SigningCallback } from '@stellar/stellar-sdk';
-import { withTimeout } from '@fire-exit/core';
+import { withTimeout, keypairMessageSigner, type MessageSigner } from '@fire-exit/core';
 import { NET, FRIENDBOT } from './config';
 
 /** With no Varial extension installed, requestAccess() never returns: give up after this long. */
@@ -14,6 +14,8 @@ const errText = (e: unknown) => (typeof e === 'object' && e && 'message' in e ? 
 export interface Wallet {
   address: string;
   signer: Keypair | SigningCallback;
+  /** signs a text message the SEP-53 way (used to prove a Disarm comes from the lender) */
+  signMessage: MessageSigner;
   kind: 'varial' | 'demo';
   /** demo wallet only: the key can also sign ordinary transactions (to supply test money) */
   keypair?: Keypair;
@@ -32,7 +34,7 @@ export function demoWallet(): Wallet {
     sessionStorage.setItem(DEMO_KEY, secret);
   }
   const kp = Keypair.fromSecret(secret);
-  return { address: kp.publicKey(), signer: kp, kind: 'demo', keypair: kp };
+  return { address: kp.publicKey(), signer: kp, signMessage: keypairMessageSigner(kp), kind: 'demo', keypair: kp };
 }
 
 export function forgetDemoWallet() {
@@ -71,5 +73,20 @@ export async function connectVarial(log: (s: string) => void = () => undefined):
     if (!ok) throw new Error('The wallet signature does not match what the network expects.');
     return sig;
   };
-  return { address, signer, kind: 'varial' };
+  // Disarm: the SDK's signMessage. Checked here against the SEP-53 format the watcher verifies, because this was
+  // never tried with a real wallet (README): if the wallet signs another way, the user sees why.
+  const signMsg: MessageSigner = async (message) => {
+    const r = await withTimeout(
+      signMessage(message, { address, networkPassphrase: NET.passphrase }),
+      SIGN_TIMEOUT_MS,
+      'The Varial wallet gave no answer to the signing request within 2 minutes.',
+    );
+    if (r.error || !r.signedMessage) throw new Error('Wallet refused to sign: ' + errText(r.error));
+    const sig = typeof r.signedMessage === 'string' ? Uint8Array.from(atob(r.signedMessage), (c) => c.charCodeAt(0)) : new Uint8Array(r.signedMessage);
+    if (!Keypair.fromPublicKey(address).verifyMessage(message, sig)) {
+      throw new Error('The wallet signed the disarm message in a format the watcher does not check (not SEP-53).');
+    }
+    return sig;
+  };
+  return { address, signer, signMessage: signMsg, kind: 'varial' };
 }

@@ -1,0 +1,19 @@
+Signed Disarm in the web app, 24 Dec 2026, Stellar TESTNET. Production build of commit cbb8b44 plus the item 11 changes
+(committed next), served on 127.0.0.1:5173 and driven by headless Edge; the real watcher ran locally (npm run watcher,
+demo endpoints off, its own throwaway store file). Demo wallet: a new throwaway key made in the browser tab, funded by
+Friendbot. The two 404s are Horizon saying the new demo wallet's account does not exist yet, before Friendbot funded it
+(see step8-404-probe.txt). Output verbatim:
+
+14:57:13 opened the local copy on tab: Arm
+14:57:15 demo wallet GDCLDS...VQZ2 funded by Friendbot
+14:57:24 supply: Supplied: https://stellar.expert/explorer/testnet/tx/169f71607cbe7768c97f2a878e10b54828119d70d25a7a711e6c40a5b903a593
+14:57:33 arm: Armed. The money can only return to GDCLDS... | Armed ALL + HALF + QUARTER until about 31 Dec 2026, 14:57 UK time. See the Status page.
+14:57:33 unsigned DELETE of the HALF exit: HTTP 401 {"error":"disarm needs the lender's signature: send { expires, signature } signed over \"fire-exit:disarm:<id>:<expires>\" (SEP-53)"}
+14:57:33 status rows before: ALL XLM CDO5SS...QQZ4 armed / HALF XLM CDO5SS...QQZ4 armed / QUARTER XLM CDO5SS...QQZ4 armed
+14:57:34 disarm message: Disarmed (signed by GDCLDS...VQZ2).
+14:57:34 status rows after: ALL XLM CDO5SS...QQZ4 removed / HALF XLM CDO5SS...QQZ4 armed / QUARTER XLM CDO5SS...QQZ4 armed
+14:57:38 without the wallet: Disarm buttons 0, hint shown: 2 times
+14:57:38 DONE
+browser errors:
+  console: Failed to load resource: the server responded with a status of 404 (Not Found)
+  console: Failed to load resource: the server responded with a status of 404 (Not Found)

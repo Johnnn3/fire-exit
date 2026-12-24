@@ -6,7 +6,9 @@ import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { request, type Server } from 'node:http';
 import { Keypair, Networks, type xdr } from '@stellar/stellar-sdk';
-import { signExit, entryToB64, rungSpecs, statusName, ALL, UnconfirmedTx, type ExitSpec, type TxStatus } from '@fire-exit/core';
+import {
+  signExit, entryToB64, rungSpecs, statusName, ALL, UnconfirmedTx, disarmAuth, keypairMessageSigner, type ExitSpec, type TxStatus,
+} from '@fire-exit/core';
 import { ExitStore } from '@fire-exit/core/node';
 import { Engine, UNCONFIRMED_GIVE_UP_MS } from '../src/engine.js';
 import { createApi, MAX_EXITS_PER_OWNER } from '../src/api.js';
@@ -83,6 +85,8 @@ afterEach(() => new Promise<void>((r) => server.close(() => r())));
 
 const post = (path: string, body: unknown) =>
   fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const del = (id: string, body?: unknown) =>
+  fetch(base + '/exits/' + id, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
 const arm = async (rung: string, amount: bigint) =>
   post('/exits', { owner: alice.publicKey(), poolId: POOL, asset: ASSET, rung, entry: await signed(amount) });
 
@@ -141,11 +145,40 @@ describe('POST /exits', () => {
 });
 
 describe('disarm and status', () => {
-  it('DELETE marks the exit removed', async () => {
+  it('DELETE with the lender\'s signature marks the exit removed', async () => {
     const { id } = await (await arm('ALL', ALL)).json() as any;
-    const r = await fetch(base + '/exits/' + id, { method: 'DELETE' });
+    const r = await del(id, await disarmAuth(id, keypairMessageSigner(alice)));
+    expect(r.status).toBe(200);
     expect((await r.json() as any).status).toBe('removed');
     expect(store.armed()).toHaveLength(0);
+  });
+
+  it('refuses a disarm with no signature, another key, an expired or too-long signature, or one for another exit', async () => {
+    const { id } = await (await arm('ALL', ALL)).json() as any;
+    const { id: id2 } = await (await arm('ALL', ALL - 1n)).json() as any;
+    const bob = Keypair.random();
+    const cases: [string, unknown, string][] = [
+      ['no signature', undefined, 'disarm needs the lender'],
+      ['wrong key', await disarmAuth(id, keypairMessageSigner(bob)), 'not by the lender'],
+      ['expired', await disarmAuth(id, keypairMessageSigner(alice), Date.now() - 10 * 60_000), 'has expired'],
+      ['too far ahead', await disarmAuth(id, keypairMessageSigner(alice), Date.now(), 3600), 'too far ahead'],
+      ['signed for another exit', await disarmAuth(id2, keypairMessageSigner(alice)), 'not by the lender'],
+    ];
+    for (const [what, body, error] of cases) {
+      const r = await del(id, body);
+      expect(r.status, what).toBe(401);
+      expect((await r.json() as any).error, what).toContain(error);
+    }
+    expect(store.get(id)!.status).toBe('armed');
+  });
+
+  it('a disarm signature works once: sent again it is refused', async () => {
+    const { id } = await (await arm('ALL', ALL)).json() as any;
+    const auth = await disarmAuth(id, keypairMessageSigner(alice));
+    expect((await del(id, auth)).status).toBe(200);
+    const again = await del(id, auth);
+    expect(again.status).toBe(409);
+    expect((await again.json() as any).error).toBe('this disarm signature was already used');
   });
 
   it('GET /status reports warm only after enough ticks (5 in demo mode)', async () => {

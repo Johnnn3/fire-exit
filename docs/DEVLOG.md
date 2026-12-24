@@ -490,3 +490,26 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - Checked in headless Edge: hosted copy (as a non-local name) loads only `index-*.js` until Arm or Status is
   opened; Replay, Proof, Status, Arm and the Varial timeout all work as before; local copy (127.0.0.1) opens on
   Arm, loads the Arm and SDK chunks and reads the pool from testnet ("Pool status: Active"); no page errors.
+
+## 2026-12-24 Review round, item 11: signed Disarm
+
+- `DELETE /exits/:id` now needs `{ expires, signature }`: the lender's signature over
+  `fire-exit:disarm:<id>:<expires>` (expires = unix seconds, at most 300 s ahead), signed as a SEP-53 message
+  (ed25519 over SHA-256("Stellar Signed Message:\n" + message)), checked against the exit's owner
+  (`packages/core/src/disarm.ts`: `disarmMessage`, `disarmAuth`, `checkDisarm`). The watcher keeps each used
+  signature until it expires and refuses it a second time (409). Missing, wrong-key, other-exit, expired or
+  too-long signatures get 401 and the exit stays armed.
+- Demo wallet: `Keypair.signMessage` (the Stellar SDK's SEP-53). Varial: the SDK has `signMessage`, so the
+  Varial wallet object uses it (2-minute timeout); the signature is checked in the page against the same SEP-53
+  format before it is sent, so a wallet that signs another way gets a plain error. NOT tested with a real wallet;
+  the README says so.
+- Status page: the Disarm button appears only when the connected wallet is the exit's owner; otherwise it says
+  "use the wallet that armed it (Arm page) to disarm". The disarm result goes to its own log under the table.
+- Tests: `packages/core/test/disarm.test.ts` (2: the signature is SEP-53, checked by hand with SHA-256; right
+  key in time accepted, wrong exit / wrong key / expired / too long / short / missing refused) and 2 new plus
+  1 updated in the watcher tests (signed DELETE works; 5 bad cases get 401 and change nothing; a replayed
+  signature gets 409). Tests: 112 in 11 files.
+- Checked in the real web app against the real local watcher on testnet
+  (`docs/evidence/step12-signed-disarm-web.txt`): new demo wallet, supply 100 XLM (tx `169f7160…`), armed; an
+  unsigned DELETE got 401; Disarm on the Status page signed and removed only ALL; a second browser without the
+  wallet saw no Disarm button.

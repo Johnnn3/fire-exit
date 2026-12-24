@@ -59,7 +59,11 @@ export async function arm(o: ArmOptions): Promise<{ position: bigint; validUntil
 export const watcherClient = (url: string) => ({
   status: async () => (await fetch(url + '/status')).json() as Promise<any>,
   exits: async (owner: string) => (await fetch(url + '/exits?owner=' + owner)).json() as Promise<any[]>,
-  disarm: async (id: string) => (await fetch(url + '/exits/' + id, { method: 'DELETE' })).json() as Promise<any>,
+  /** Disarm needs the lender's signature (see disarm.ts). Returns the watcher's answer; `error` is set if refused. */
+  disarm: async (id: string, auth: { expires: number; signature: string }) => {
+    const r = await fetch(url + '/exits/' + id, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify(auth) });
+    return (await r.json().catch(() => ({ error: 'HTTP ' + r.status }))) as any;
+  },
   demoFire: async (poolId: string) => {
     const r = await fetch(url + '/demo/fire', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ poolId }) });
     const j = (await r.json()) as any;

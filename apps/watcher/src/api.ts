@@ -1,14 +1,15 @@
 // The watcher's small HTTP API, used by the web app and the demo script.
 //   POST   /exits          store a signed exit (after strict checks)
 //   GET    /exits?owner=G  a lender's exits and their status (never the entry itself)
-//   DELETE /exits/:id      disarm: mark the exit removed
+//   DELETE /exits/:id      disarm: mark the exit removed. Body { expires, signature }: the lender's SEP-53
+//                          signature over "fire-exit:disarm:<id>:<expires>" (core/disarm.ts); each one works once
 // Every request must be addressed to 127.0.0.1:<port> or localhost:<port> (Host header), or it gets 403.
 //   GET    /status         triggers, warm flag, pools, prices, counts
 //   POST   /demo/fire      DEMO_MODE=1 only: fire now for a pool
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
 import { StrKey } from '@stellar/stellar-sdk';
-import { entryFromB64, entryToB64, validateEntry, InvalidEntry, RUNGS, type Rung } from '@fire-exit/core';
+import { entryFromB64, entryToB64, validateEntry, InvalidEntry, RUNGS, checkDisarm, type Rung } from '@fire-exit/core';
 import { toPublic } from '@fire-exit/core/node';
 import type { Engine } from './engine.js';
 
@@ -27,6 +28,8 @@ export function createApi(engine: Engine) {
   const { store, chain, pools, demoMode } = engine.o;
   const app = express();
   app.disable('x-powered-by');
+  /** disarm signatures already used -> their expiry (unix s); kept until they expire, so none works twice */
+  const usedDisarm = new Map<string, number>();
   // DNS-rebinding guard: a page on another site can make its own domain name point at 127.0.0.1, but its
   // requests still carry that name in the Host header. Answer only requests addressed to this computer.
   app.use((req: Request, res: Response, next: NextFunction) => {
@@ -89,7 +92,13 @@ export function createApi(engine: Engine) {
     const id = String(req.params.id);
     const ex = store.get(id);
     if (!ex) throw new HttpError(404, 'no such exit');
+    const c = checkDisarm(ex.owner, id, req.body);
+    if (!c.ok) throw new HttpError(401, c.error);
+    const now = Math.floor(Date.now() / 1000);
+    for (const [s, exp] of usedDisarm) if (exp < now) usedDisarm.delete(s);
+    if (usedDisarm.has(c.signature)) throw new HttpError(409, 'this disarm signature was already used');
     if (ex.status !== 'armed') throw new HttpError(409, 'exit is ' + ex.status + ', not armed');
+    usedDisarm.set(c.signature, c.expires);
     res.json(toPublic(store.update(id, { status: 'removed', note: 'disarmed by the lender' })!));
   });
 
