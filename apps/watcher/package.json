@@ -1,0 +1,13 @@
+{
+  "name": "@fire-exit/watcher",
+  "version": "0.1.0",
+  "description": "Fire Exit watcher: stores signed exits encrypted, runs triggers, submits exits and pays the fee.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@fire-exit/core": "*",
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}

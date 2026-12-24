@@ -1,0 +1,17 @@
+{
+  "name": "@fire-exit/core",
+  "version": "0.1.0",
+  "description": "Fire Exit shared library: build, sign, validate, store and fire pre-authorised Blend exits.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
+  "dependencies": {
+    "@blend-capital/blend-sdk": "^4.0.0",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "dotenv": "^18.0.10"
+  }
+}
