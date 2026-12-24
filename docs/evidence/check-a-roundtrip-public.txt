@@ -1,0 +1,12 @@
+﻿Check A on pool CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC lender Alice GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I 
+
+before     supply 100.0033908 collateral 0 liabilities 0
+supply 100 tx aaf6fb785f19a1c62bb678bc2f67456283e680a232cfce11ac8e2aee573a675d (ledger 6417358)
+after supply supply 200.0034429 collateral 0 liabilities 0
+withdraw ALL tx 0725faefc0fd4a9aa7c3bc6f5ee3ffdb2f643dfbed4e1bf6c039c95f2bcdc44e (ledger 6417359)
+after withdraw supply 0 collateral 0 liabilities 0
+
+{"check":"A","poolId":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF","asset":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","lender":"GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I","supplyTx":"aaf6fb785f19a1c62bb678bc2f67456283e680a232cfce11ac8e2aee573a675d","withdrawTx":"0725faefc0fd4a9aa7c3bc6f5ee3ffdb2f643dfbed4e1bf6c039c95f2bcdc44e","finalSupply":"0"}
+https://stellar.expert/explorer/testnet/tx/aaf6fb785f19a1c62bb678bc2f67456283e680a232cfce11ac8e2aee573a675d
+https://stellar.expert/explorer/testnet/tx/0725faefc0fd4a9aa7c3bc6f5ee3ffdb2f643dfbed4e1bf6c039c95f2bcdc44e
+PASS: supplied and withdrew everything.

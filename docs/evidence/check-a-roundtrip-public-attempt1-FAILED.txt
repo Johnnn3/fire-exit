@@ -1,0 +1,21 @@
+﻿Check A on pool CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC lender Alice GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I 
+
+before     supply 0 collateral 0 liabilities 0
+supply 100 tx f1617cf8cad735d7b2fcaf502219b413bbc4fe7d627961f3099c159d0efb5a45 (ledger 6417240)
+after supply supply 100.0000054 collateral 0 liabilities 0
+node.exe : D:\docs\fire-exit\packages\core\src\chain.ts:54
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\docs\fire-ex...src\chain.ts:54:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    throw new Error('tx ' + sent.hash + ' ended as ' + done.status);
+          ^
+
+Error: tx ea74e225b01aab5da5e6cb2193a78436883709e136b1a936a5784bf4324fea26 ended as FAILED
+    at sendOperation (D:\docs\fire-exit\packages\core\src\chain.ts:54:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (D:\docs\fire-exit\scripts\check-a-roundtrip.ts:25:11)
+
+Node.js v24.19.0

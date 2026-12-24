@@ -8,7 +8,7 @@ and the raw files are under `docs/evidence/`.
 ## Task list
 
 - [x] STEP 1 Setup: workspace, keys script, CI workflow, first commit
-- [ ] STEP 2 Check A: public TestnetV2 pool supply + withdraw
+- [x] STEP 2 Check A: public TestnetV2 pool supply + withdraw
 - [ ] STEP 3 Check C: a different account (the watcher) submits Alice's pre-signed exit
 - [ ] STEP 4 Core library + unit tests (exit, ladder, store, validateEntry, tamper, expiry)
 - [ ] STEP 5 Watcher (API, loop, ladder firing, alerts) + live forced-trigger run
@@ -34,3 +34,24 @@ and the raw files are under `docs/evidence/`.
   - npm 11 prints "allow-scripts" warnings for esbuild's postinstall. Harmless: tsx and vitest run.
 - Result: `npm test` 4 passed, `npm run typecheck` clean, `npm run keys` funded 6 accounts
   (10,000 test XLM each). Output: `docs/evidence/step1-keys.txt` (public keys only).
+
+## 2026-12-24 STEP 2: Check A (public TestnetV2 pool)
+
+- `scripts/check-a-pool.ts` on pool `CCEBVDYM...44HGF` (output: `docs/evidence/check-a-pool-public.txt`):
+  status 0 (Active), name "TestnetV2", oracle `CAZOKR2Y...5PKI` (the Blend team's mock oracle; we do not control it).
+  XLM reserve: 92.5% utilised, max 95%, about 14.8M test XLM free. USDC 90.9%. wETH and wBTC are above 95%.
+  The pool contract IDs in the guide are correct.
+- First round trip: supply 100 XLM worked (tx `f1617cf8...`), but the withdraw tx `ea74e225...` FAILED on chain
+  with `resource_limit_exceeded`. Diagnostic event: "operation instructions exceeds amount specified",
+  used 2,048,216 vs budget 2,048,151 (65 instructions short). Interest accrues between simulation and
+  execution, so the simulated CPU budget was slightly too small.
+  **Guide vs reality:** the guide's `sendOperation` uses `prepareTransaction` with no margin. Fixed in
+  `packages/core/src/chain.ts`: simulate with `{ cpuInstructions: 1_000_000 }` leeway, then
+  `rpc.assembleTransaction`. Also added retries for network-level failures ("fetch failed" happened once).
+  Output of the failed attempt: `docs/evidence/check-a-roundtrip-public-attempt1-FAILED.txt`.
+- Second round trip PASSED (`docs/evidence/check-a-roundtrip-public.txt`): Alice had 100.0033908 XLM left from
+  attempt 1, supplied 100 more (tx `aaf6fb785f19a1c62bb678bc2f67456283e680a232cfce11ac8e2aee573a675d`),
+  withdrew ALL with amount 10^30 (tx `0725faefc0fd4a9aa7c3bc6f5ee3ffdb2f643dfbed4e1bf6c039c95f2bcdc44e`),
+  position back to 0. Over-asking withdraws the whole position, as the guide says.
+- Note: SDK 17 XDR objects are property-style (`res.result.results` is not a function). Debug script
+  `scripts/tx-info.ts` prints base64 XDR; decode with `stellar xdr decode --type TransactionResult`.
