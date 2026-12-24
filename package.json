@@ -24,7 +24,8 @@
     "typecheck": "tsc --noEmit",
     "backtest": "tsx scripts/backtest.ts",
     "check:status": "tsx scripts/check-pool-status.ts",
-    "market:deploy": "tsx scripts/deploy-market.ts"
+    "market:deploy": "tsx scripts/deploy-market.ts",
+    "deploy:web": "npm run build -w apps/web && npx vercel deploy apps/web/dist --prod"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

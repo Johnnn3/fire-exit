@@ -21,3 +21,4 @@ data/e2e-exits.json.tmp
 data/status-check-exits.json
 data/status-check-exits.json.tmp
 data/status-check-last-run.txt
+.vercel

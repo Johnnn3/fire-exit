@@ -1,0 +1,12 @@
+# Never upload secrets, local stores or logs to Vercel, whatever is deployed.
+.env
+.env.*
+!.env.example
+node_modules
+data/exits.json*
+data/demo-exits.json*
+data/e2e-exits.json*
+data/status-check-*
+data/*.log
+data/demo-last-run.txt
+data/*.entry.json

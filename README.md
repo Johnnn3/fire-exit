@@ -34,7 +34,7 @@ for you, with a withdrawal you already signed.**
 ```mermaid
 flowchart LR
   L["Lender's wallet"] -- "1. ARM: signs 3 withdrawals<br/>(ALL, HALF, QUARTER), to = lender" --> W["Watcher<br/>(local API)"]
-  W -- "checks every rule,<br/>stores encrypted" --> S[("exits store<br/>AES-256-GCM")]
+  W -- "checks every rule,<br/>stores the signed entry encrypted" --> S[("exits store<br/>entries AES-256-GCM")]
   P["Blend pool<br/>+ its oracle"] -- "2. WATCH: read every 5 s" --> T["Triggers:<br/>OracleJump · PoolStatus · LiquidityDrain"]
   T -- "attack!" --> W
   W -- "3. FIRE: wraps the signed entry,<br/>pays the fee, tries ALL then HALF then QUARTER" --> P
@@ -123,8 +123,10 @@ test pool and on the Blend team's public testnet pool, with your own keys.
 
 ![Status page after firing](docs/screenshots/web-status-fired.png)
 
-**Hosted copy (Vercel or any static host).** `vercel.json` builds only the web app (`npm run build -w apps/web`,
-output `apps/web/dist`); import the repository with the root folder as it is. A hosted copy opens on the
+**Hosted copy (Vercel or any static host).** Either import the GitHub repository in Vercel with the root folder
+as it is (`vercel.json` builds only the web app into `apps/web/dist`), or upload just the built site from your
+computer with `npm run deploy:web` (builds, then runs the Vercel CLI on `apps/web/dist`; it asks you to log in
+to Vercel the first time). Do not deploy a parent folder: Vercel would publish every file in it. A hosted copy opens on the
 **Replay Feb 2026** tab, which works fully in the browser. Arm and Status need the watcher, which runs on your own
 computer (it holds the fee-paying key and only answers pages served from localhost), so the hosted copy says so
 and turns arming off.
@@ -173,7 +175,7 @@ fires Alice's exit, then the admin sets the pool back to Active.
 | `WATCHER_SECRET` | the watcher's key: it pays the fees when it fires an exit |
 | `ADMIN_SECRET`, `WHALE_SECRET` | deploy and seed your own test market (`npm run market:deploy`) |
 | `ALICE_SECRET`, `BOB_SECRET`, `ATTACKER_SECRET` | the demo's two lenders and the attacker |
-| `EXIT_STORE_KEY` | 64 hex characters; encrypts the stored exits (AES-256-GCM) |
+| `EXIT_STORE_KEY` | 64 hex characters; encrypts the signed entries in the exit store (AES-256-GCM) |
 | `WATCHER_PORT` (8787), `TICK_MS` (5000) | watcher API port (it listens on 127.0.0.1 only) and how often it checks |
 | `DEMO_MODE` | `1` enables `POST /demo/fire` and a 5-reading warm-up instead of 20 |
 | `ATTACKER_DELAY_SECONDS` | demo: seconds the attacker waits after the price jump (default 30) |
@@ -259,7 +261,7 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 ## 8. How it is tested
 
 - `npm test`: 88 unit tests in 8 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
-  pool, mainnet passphrase), the ladder, the encrypted store, every validation rule, the detector, the
+  pool, mainnet passphrase), the ladder, the exit store (entry encryption), every validation rule, the detector, the
   watcher API (limits, size cap, duplicates, loans), the ladder fallback, and all three triggers.
 - `npm run typecheck`: TypeScript strict mode. CI runs both on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - `npm run replay:feb` and `npm run backtest`: the detector on real mainnet data.
@@ -269,8 +271,10 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 - Not done: a Rust policy contract (optional in the plan; skipped).
 
 **Security checks** (24 Dec 2026): no Stellar secret key (`S` + 55 characters) in any tracked file
-(`git grep`); `.env` is git-ignored and only `.env.example`, with empty values, is tracked; stored exits are
-encrypted (AES-256-GCM); the watcher API listens on 127.0.0.1 only, accepts the web app's origin only
+(`git grep`); `.env` is git-ignored and only `.env.example`, with empty values, is tracked; in the exit store
+the signed entries are encrypted (AES-256-GCM), while owner address, pool, amount, status and transaction hash
+are plain text (all of them are public on chain anyway); `.vercelignore` keeps `.env`, stores and logs out of
+any Vercel upload; the watcher API listens on 127.0.0.1 only, accepts the web app's origin only
 (CORS), limits bodies to 20 kB and exits to 10 per owner, and never returns a stack trace. `npm audit`:
 6 low-severity reports, all from `elliptic` inside the browser polyfills of the web app (no fix published);
 the axios and semver advisories in the Stellar SDKs' pinned versions are fixed with npm `overrides`.
@@ -278,7 +282,7 @@ the axios and semver advisories in the Stellar SDKs' pinned versions are fixed w
 ## 9. Project layout and next steps
 
 ```
-packages/core/     the library: sign and decode exits, validate, ladder, encrypted store, detector, Blend helpers
+packages/core/     the library: sign and decode exits, validate, ladder, exit store, detector, Blend helpers
 apps/watcher/      the watcher: API (Express), engine, triggers, firing the ladder, alerts
 apps/web/          the web app (Vite + React): Arm, Status, Replay Feb 2026
 scripts/           keys, market deploy and reset, live checks, the demo, the February fetch, replay and backtest
@@ -289,7 +293,7 @@ docs/              DEVLOG.md (every step and every change from the plan), eviden
 Next steps: test the wallet flow with a real Stellar wallet; several fee payers; more assets in the backtest;
 an audit before any mainnet use.
 
-Fire Exit itself uses no AI model and no database: the exits live in one encrypted file.
+Fire Exit itself uses no AI model and no database: the exits live in one JSON file whose signed entries are encrypted.
 
 Licence: MIT. Dependencies: Stellar JS SDK and Varial SDK (Apache-2.0), Blend SDK (MIT), dotenv
 (BSD-2-Clause), Express, cors, React, Vite, vitest, tsx (MIT), TypeScript (Apache-2.0). `npm run market:deploy`
