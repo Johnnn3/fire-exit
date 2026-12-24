@@ -15,7 +15,7 @@ and the raw files are under `docs/evidence/`.
 - [x] STEP 6 Detector + February 2026 replay (real mainnet data, read-only)
 - [x] STEP 7 Two-lender attack demo on our own Blend market
 - [x] STEP 8 Web app (Arm, Status, Replay); wallet check B NOT run (needs a human), demo keypair used
-- [ ] STEP 9 Extra triggers (LiquidityDrain, PoolStatus)
+- [x] STEP 9 Extra triggers (LiquidityDrain, PoolStatus) + live checks
 - [ ] STEP 10 Docs, security checklist, fresh-clone test
 
 ## 2026-12-24 STEP 1: setup
@@ -211,3 +211,42 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   inline SVG icon in `index.html`), two are Horizon answering "account not found" for the brand-new demo wallet
   before Friendbot funds it (expected, harmless).
 - `npm run build -w apps/web` works (1,309 modules). Web typecheck clean.
+
+## 2026-12-24 STEP 9: extra triggers (LiquidityDrain, PoolStatus)
+
+- `apps/watcher/src/triggers/liquidity.ts` and `status.ts`. Both read the shared `PoolFeed`, so the three
+  triggers of a pool cost one pool read per tick. Added to `makeTriggers` after OracleJump.
+- **Change from the guide (LiquidityDrain):** the guide fires on any 40% fall of free cash within 10 minutes.
+  Then one big honest withdrawal, or our own exits, would set off every other lender's exit: a bank run caused
+  by the tool. Ours fires only if free cash fell by 40% of its recent peak AND new borrowing rose by at least
+  that much. A withdrawal alone (free cash falls, no borrowing) or a supply-and-borrow loop (borrowing rises,
+  free cash does not fall) does not fire. It is a LATE signal: the cash is already partly gone; the ladder takes
+  what is left. OracleJump stays the early signal.
+- PoolStatus fires when the pool goes from Active (0/1) to On ice (2/3) or Frozen (4/5), not to Setup (6).
+  It reacts to a change it saw: if the watcher starts while the pool is already on ice, it does not fire.
+- **Engine change:** every trigger is now asked on every tick (each keeps its own history), then the first
+  that fired wins. Before, a firing trigger stopped the loop and the later triggers missed readings.
+  A trigger that fires on a pool with no armed exits is now logged ONCE (on the change), not on every tick.
+- Tests: `apps/watcher/test/triggers.test.ts` (13 unit tests: 40% fires, 39% does not, withdrawal and loop do
+  not fire, slow drain over more than 10 min does not fire, peak-based small steps fire, every reserve watched,
+  own limits; status changes 0->2/3/4/5 fire once, first reading / 4->1 / 0->6 do not, one shared read) and 4
+  engine tests in `watcher.test.ts` (drain fires the ladder, a big withdrawal does not, on-ice fires the ladder,
+  logged once with no armed exits). `npm test`: 8 files, 88 tests passed. One earlier run had 2 files not run
+  because a vitest worker process aborted (exit code 134) while the machine was busy (47 s run); the immediate
+  rerun passed all 8 files in 20 s. Noted, not hidden.
+- `scripts/lib/watcher-proc.ts`: the demo's "start a demo-mode watcher" code moved into a shared helper, used by
+  `npm run demo` and the new live check.
+- **Live PoolStatus check** `npm run check:status` (`docs/evidence/step9-pool-status-live.txt`): Alice armed,
+  the pool admin put our test pool on ice (set_status 2, tx `0c692361d4b741374b26a34e0a5cea319ee86eb66df7558fced3f82ae90d09c9`),
+  the watcher fired the pool-status trigger and Alice's ALL exit landed about 9 s later while the pool was on ice
+  (tx `977c826de005f99b12451aded2b51d6134725386656002b694beda4aec76e8e6`, +5,000.03 USDC), then the admin set the
+  pool back to Active (tx `5037d02b5db2b2e7aacae8ea781f36ecf948f48016d7ee87725d481fcefdcaf8`). This also shows
+  live that Blend allows withdrawals while a pool is on ice.
+- **Demo run 6** after these changes (`docs/evidence/step9-demo-run6-delay30.txt`, 106 s): same result as runs
+  1, 2 and 4. Price jump `b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9`, Alice exit
+  `9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382` (5 s after the trigger), attacker borrow
+  `c48f2cfb43563bfdb078701e140ecbdcf36d060356c83c60c821b4f7b419c50d`, Bob STUCK (#1207). The new LiquidityDrain
+  trigger shows live in the watcher log after the borrow: "free cash of CAWZKG fell from 15000.06 to 796.26 (95%)
+  with 9203.81 of new borrowing in 10 min (no armed exits on this pool)". (The 95% includes Alice's own exit;
+  the trigger fired because the new borrowing alone, 9,203.81, is over 40% of the 15,000 peak.)
+- Rust policy contract: skipped, as the plan says (optional, and not needed for anything judges can check).

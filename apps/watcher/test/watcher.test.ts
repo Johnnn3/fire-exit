@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { Keypair, Networks, type xdr } from '@stellar/stellar-sdk';
-import { signExit, entryToB64, rungSpecs, ALL, type ExitSpec } from '@fire-exit/core';
+import { signExit, entryToB64, rungSpecs, statusName, ALL, type ExitSpec } from '@fire-exit/core';
 import { ExitStore } from '@fire-exit/core/node';
 import { Engine } from '../src/engine.js';
 import { createApi, MAX_EXITS_PER_OWNER } from '../src/api.js';
@@ -33,8 +33,17 @@ class FakeChain implements Chain {
     this.fired.push(amount.toString());
     return { hash: 'hash' + this.fired.length, ledger: NOW_LEDGER + 1 };
   };
+  status = 0;
+  supplied = 10_000;
+  borrowed = 0;
   poolState = async (): Promise<PoolState> => ({
-    snapshot: { name: 'Fake', status: 0, statusName: 'Active', oracle: 'O', admin: 'A', latestLedger: NOW_LEDGER, reserves: [] },
+    snapshot: {
+      name: 'Fake', status: this.status, statusName: statusName(this.status), oracle: 'O', admin: 'A', latestLedger: NOW_LEDGER,
+      reserves: [{
+        asset: ASSET, supplied: this.supplied, borrowed: this.borrowed, free: this.supplied - this.borrowed,
+        utilisation: this.borrowed / this.supplied, maxUtilisation: 0.95,
+      }],
+    },
     prices: { [ASSET]: this.price },
   });
 }
@@ -178,6 +187,44 @@ describe('firing the ladder', () => {
       chain.price = 1 + (i % 3) * 0.01;
       await engine.tick(new Date(3_000_000 + i * 5000));
     }
+    expect(chain.fired).toEqual([]);
+  });
+
+  it('the liquidity-drain trigger fires when borrowers take the free cash', async () => {
+    await armLadder();
+    for (let i = 0; i < 2; i++) await engine.tick(new Date(4_000_000 + i * 5000));
+    chain.borrowed = 9_200; // free cash 10,000 -> 800
+    await engine.tick(new Date(4_000_000 + 2 * 5000));
+    expect(chain.fired).toEqual([ALL.toString()]);
+    expect(engine.fires[0].trigger).toBe('liquidity-drain');
+    expect(engine.fires[0].reason).toContain('92%');
+  });
+
+  it('a big honest withdrawal does not fire (no cascade of exits)', async () => {
+    await armLadder();
+    for (let i = 0; i < 2; i++) await engine.tick(new Date(5_000_000 + i * 5000));
+    chain.supplied = 4_000; // free cash 10,000 -> 4,000, but nobody borrowed
+    for (let i = 2; i < 6; i++) await engine.tick(new Date(5_000_000 + i * 5000));
+    expect(chain.fired).toEqual([]);
+  });
+
+  it('the pool-status trigger fires when the pool goes on ice', async () => {
+    await armLadder();
+    for (let i = 0; i < 2; i++) await engine.tick(new Date(6_000_000 + i * 5000));
+    chain.status = 2;
+    await engine.tick(new Date(6_000_000 + 2 * 5000));
+    expect(chain.fired).toEqual([ALL.toString()]);
+    expect(engine.fires[0]).toMatchObject({ trigger: 'pool-status', reason: 'pool status changed from Active (0) to On ice (2)' });
+  });
+
+  it('with no armed exits, a trigger is logged once, not on every tick', async () => {
+    const lines: string[] = [];
+    const e2 = new Engine({ chain, store, notify: async (m) => { lines.push(m); }, pools: [POOL], demoMode: true, feePayer: 'GFEE' });
+    await e2.tick(new Date(7_000_000));
+    chain.borrowed = 9_000;
+    for (let i = 1; i < 5; i++) await e2.tick(new Date(7_000_000 + i * 5000));
+    expect(lines.filter((l) => l.includes('liquidity-drain'))).toHaveLength(1);
+    expect(lines[0]).toContain('(no armed exits on this pool)');
     expect(chain.fired).toEqual([]);
   });
 });

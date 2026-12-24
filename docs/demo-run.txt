@@ -1,7 +1,3 @@
-﻿
-> fire-exit@0.1.0 demo
-> tsx scripts/run-demo.ts
-
 FIRE EXIT: two-lender attack demo on Stellar TESTNET (test money only)
 pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4   attacker delay 30 s
     [watcher] Fire Exit watcher on http://127.0.0.1:8787  (testnet, DEMO_MODE on)
@@ -10,12 +6,12 @@ pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4   attacker delay 3
     [watcher] 0 armed exit(s) in the store
 
 === 0. Reset the test market (normal prices, Alice and Bob lend 5,000 USDC each)
-   oracle prices -> normal: c175bfdca987c826f7bfc1669f3a21d339fd92b9f5f93664a9f86e86ea2b83d1
-   attacker repaid 13930.01 USDC of old debt: 6377654042c68f17d333e3e63d9a12543e2742a1e308e3a1be10e4e5c4f62cec
+   oracle prices -> normal: e28318cd9c7b53f750cbc65b0fcf67add776913c4e1bf9ddb93e55f2c439f239
+   Alice supplied 5000.00 USDC: ff48c34d234a9b9c0cbd2c2340b69ff114116430d10663c525b945973e4804d1
    pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4 "TestnetV2" status 0 (Active)
-   USDC reserve: supplied 20000.02, borrowed 5000.01, free 15000.01, utilisation 25.0% (max 95%)
-   Alice    USDC in pool    5000.00   USDC debt       0.00   USDC in wallet       0.00
-   Bob      USDC in pool    5000.01   USDC debt       0.00   USDC in wallet       0.00
+   USDC reserve: supplied 20000.10, borrowed 5000.04, free 15000.06, utilisation 25.0% (max 95%)
+   Alice    USDC in pool    5000.00   USDC debt       0.00   USDC in wallet       0.03
+   Bob      USDC in pool    5000.03   USDC debt       0.00   USDC in wallet       0.00
    Attacker USDC in pool       0.00   USDC debt       0.00   USDC in wallet     140.30
 
 === 1. Alice arms Fire Exit (three signed exits: ALL, HALF, QUARTER). Bob does nothing.
@@ -23,38 +19,39 @@ pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4   attacker delay 3
    Signing exit 2 of 3 (HALF)
    Signing exit 3 of 3 (QUARTER)
    Armed. The money can only return to GB73YI...
-   valid until ledger 6527751 (about 7 days)
+   valid until ledger 6528125 (about 7 days)
 
 === 2. Waiting for the watcher to warm up (it needs 5 normal price readings in demo mode)
-   [ 70 s] watcher is warm
+   [ 56 s] watcher is warm
 
 === 3. ATTACK: the mock oracle price of wETH jumps 100x (4,000 -> 400,000)
-   [ 73 s] price jump in ledger 6417853   https://stellar.expert/explorer/testnet/tx/33ec4b48045cea6b47556405f7a100f226895d77f4ad3a4376665f0a83ba49ad
+   [ 64 s] price jump in ledger 6418228   https://stellar.expert/explorer/testnet/tx/b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9
 
 === 4. The attacker needs 30 s before borrowing (in February 2026: 708 s). Fire Exit has its chance.
-    [watcher] 2026-12-24T11:48:48.981Z TRIGGER oracle-jump fired on CDO5SS: CCYAGD oracle price 400000 is 9900% away from its median 4000.0000
-    [watcher] 2026-12-24T11:48:55.123Z EXIT FIRED for GB73YI...XW6I (ALL) https://stellar.expert/explorer/testnet/tx/4e3b69d9aadf5cc2f3f7bac73e6f0909fa97dbb6f7550ba2ca9bf4cd3aef4859
-   [ 83 s] watcher sent Alice's exit (ALL)   https://stellar.expert/explorer/testnet/tx/4e3b69d9aadf5cc2f3f7bac73e6f0909fa97dbb6f7550ba2ca9bf4cd3aef4859
+    [watcher] 2026-12-24T12:20:01.549Z TRIGGER oracle-jump fired on CDO5SS: CCYAGD oracle price 400000 is 9900% away from its median 4000.0000
+    [watcher] 2026-12-24T12:20:06.013Z EXIT FIRED for GB73YI...XW6I (ALL) https://stellar.expert/explorer/testnet/tx/9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382
+   [ 69 s] watcher sent Alice's exit (ALL)   https://stellar.expert/explorer/testnet/tx/9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382
 
 === 5. The attacker borrows all the USDC the pool allows against the fake price
-   pool USDC before the borrow: supplied 15000.02, borrowed 5000.01, so about 9203.76 can be borrowed
-   [108 s] attacker borrowed 9203.76 USDC in ledger 6417860   https://stellar.expert/explorer/testnet/tx/50a550be0e9afba39f271258086b3a60e325d18dea5c688dc884195c627120e8
+   pool USDC before the borrow: supplied 15000.10, borrowed 5000.04, so about 9203.81 can be borrowed
+   [ 98 s] attacker borrowed 9203.81 USDC in ledger 6418235   https://stellar.expert/explorer/testnet/tx/c48f2cfb43563bfdb078701e140ecbdcf36d060356c83c60c821b4f7b419c50d
 
 === 6. The attack is over: the price goes back to normal. The attacker's loan is now worth far more than its collateral.
-   https://stellar.expert/explorer/testnet/tx/c219b05bb31a6d4fc5ad49e5bdb44f1d36ea79a6972c07484fc0b7be82220ddf
+   https://stellar.expert/explorer/testnet/tx/f267e05decb7c1a84f3ff8ec62430f6930502ff34920b30d58d7e69a9c188ad8
 
 === 7. Bob tries to withdraw everything
    Bob STUCK: the pool refused (Error(Contract, #1207) = InvalidUtilRate: not enough free cash)
 
 === 8. Scoreboard
+    [watcher] 2026-12-24T12:20:41.772Z TRIGGER liquidity-drain fired on CDO5SS: free cash of CAWZKG fell from 15000.06 to 796.26 (95%) with 9203.81 of new borrowing in 10 min (no armed exits on this pool)
    ALICE (armed)    USDC in pool      0.00   USDC back in her wallet +5000.00
-   BOB   (not armed) USDC in pool   5000.01   USDC back in his wallet +0.00   STUCK
-   pool USDC free cash left: 796.25 (Bob is owed 5000.01)
+   BOB   (not armed) USDC in pool   5000.03   USDC back in his wallet +0.00   STUCK
+   pool USDC free cash left: 796.26 (Bob is owed 5000.03)
 
-   price jump      https://stellar.expert/explorer/testnet/tx/33ec4b48045cea6b47556405f7a100f226895d77f4ad3a4376665f0a83ba49ad
-   Alice exit      https://stellar.expert/explorer/testnet/tx/4e3b69d9aadf5cc2f3f7bac73e6f0909fa97dbb6f7550ba2ca9bf4cd3aef4859 (ALL, sent and paid for by the watcher)
-   attacker borrow https://stellar.expert/explorer/testnet/tx/50a550be0e9afba39f271258086b3a60e325d18dea5c688dc884195c627120e8
-   total time 118 s
+   price jump      https://stellar.expert/explorer/testnet/tx/b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9
+   Alice exit      https://stellar.expert/explorer/testnet/tx/9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382 (ALL, sent and paid for by the watcher)
+   attacker borrow https://stellar.expert/explorer/testnet/tx/c48f2cfb43563bfdb078701e140ecbdcf36d060356c83c60c821b4f7b419c50d
+   total time 106 s
 
    RESULT: Alice got out before the attacker borrowed. Bob, who was not armed, is stuck.
 

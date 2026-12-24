@@ -28,6 +28,8 @@ export class Engine {
   readonly triggers;
   private queue = new SerialQueue();
   private busy = false;
+  /** pool -> name of the trigger that fired on the last tick (for "say it once" logging) */
+  private firing = new Map<string, string>();
   ticks = 0;
   lastTick?: string;
   lastError?: string;
@@ -52,15 +54,24 @@ export class Engine {
       const expired = this.o.store.expire(this.ledger);
       if (expired) await this.o.notify(expired + ' exit(s) expired. The lender must re-arm.');
       for (const poolId of this.o.pools) {
+        // Ask EVERY trigger (each keeps its own history; they share one pool read), then act on the first that fired.
+        let hit: { name: string; r: Extract<TriggerResult, { fire: true }> } | undefined;
         for (const t of this.triggers.forPool(poolId).triggers) {
           const r: TriggerResult = await t.check(now);
-          if (!r.fire) continue;
-          if (this.o.store.armed(poolId).length) {
-            await this.o.notify('TRIGGER ' + t.name + ' fired on ' + poolId.slice(0, 6) + ': ' + r.reason);
-            await this.fireNow(poolId, t.name, r.reason);
-          }
-          break; // one trigger is enough
+          if (r.fire && !hit) hit = { name: t.name, r };
         }
+        if (!hit) {
+          this.firing.delete(poolId);
+          continue;
+        }
+        if (this.o.store.armed(poolId).length) {
+          await this.o.notify('TRIGGER ' + hit.name + ' fired on ' + poolId.slice(0, 6) + ': ' + hit.r.reason);
+          await this.fireNow(poolId, hit.name, hit.r.reason);
+        } else if (this.firing.get(poolId) !== hit.name) {
+          // nothing to fire, but say so once (not every tick) so the log shows what the watcher saw
+          await this.o.notify('TRIGGER ' + hit.name + ' fired on ' + poolId.slice(0, 6) + ': ' + hit.r.reason + ' (no armed exits on this pool)');
+        }
+        this.firing.set(poolId, hit.name);
       }
       this.ticks++;
       this.lastTick = now.toISOString();

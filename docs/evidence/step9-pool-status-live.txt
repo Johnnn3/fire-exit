@@ -1,0 +1,36 @@
+FIRE EXIT: live check of the PoolStatus trigger on Stellar TESTNET (test money only)
+pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4
+    [watcher] Fire Exit watcher on http://127.0.0.1:8787  (testnet, DEMO_MODE on)
+    [watcher] fee payer GBAKKW6VRSZVO3V2GVLWZ2ENOVBYUDQ42SQPQYY6R2FX7HT665IPMBXW   tick every 5000 ms
+    [watcher] watching  CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4
+    [watcher] 0 armed exit(s) in the store
+
+=== 0. Reset the test market (Alice lends 5,000 USDC)
+   oracle prices -> normal: 7d275558d71c5eb95bb16b42f08d8907c62d68e06b0ac9ef2a22d41e7bc3e131
+   attacker repaid 13930.10 USDC of old debt: 06cee4b044dd7129f42bb59e43275d16bd7fcaae3a661990a383b6b959323003
+   pool status: Active (0)
+
+=== 1. Alice arms Fire Exit
+   Signing exit 1 of 3 (ALL)
+   Signing exit 2 of 3 (HALF)
+   Signing exit 3 of 3 (QUARTER)
+   Armed. The money can only return to GB73YI...
+
+=== 2. Waiting until the pool-status trigger has seen the pool once (it reacts to a CHANGE)
+   ready
+
+=== 3. The pool ADMIN puts the pool on ice (set_status 2). Borrowing stops; withdrawals are still allowed.
+   https://stellar.expert/explorer/testnet/tx/0c692361d4b741374b26a34e0a5cea319ee86eb66df7558fced3f82ae90d09c9
+   pool status now: On ice (2)
+
+=== 4. Waiting (up to 60 s) for the watcher to send Alice's exit
+    [watcher] 2026-12-24T12:18:03.386Z TRIGGER pool-status fired on CDO5SS: pool status changed from Active (0) to On ice (2)
+    [watcher] 2026-12-24T12:18:09.608Z EXIT FIRED for GB73YI...XW6I (ALL) https://stellar.expert/explorer/testnet/tx/977c826de005f99b12451aded2b51d6134725386656002b694beda4aec76e8e6
+   about 9 s after the status change: Alice's exit (ALL)   https://stellar.expert/explorer/testnet/tx/977c826de005f99b12451aded2b51d6134725386656002b694beda4aec76e8e6
+   Alice: USDC in pool 0.00, USDC back in her wallet +5000.03
+
+   RESULT: PASS. The pool left Active, the pool-status trigger fired, Alice's exit landed while the pool was on ice.
+
+=== Restore: the admin sets the pool back to Active (set_status 0)
+   https://stellar.expert/explorer/testnet/tx/5037d02b5db2b2e7aacae8ea781f36ecf948f48016d7ee87725d481fcefdcaf8
+   pool status now: Active (0)

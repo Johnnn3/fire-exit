@@ -6,13 +6,13 @@
 //   then borrows all the USDC the pool allows against the fake price.
 //   The watcher sees the jump on its next tick and sends Alice's pre-signed exit.
 // One command: it starts its own watcher (DEMO_MODE=1) unless one is already running.
-import { spawn, type ChildProcess } from 'node:child_process';
-import { rmSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { RequestType } from '@blend-capital/blend-sdk';
 import { net, key, sleep } from './lib/env.js';
 import { loadMarket, resetMarket, marketSummary } from './lib/market.js';
+import { startDemoWatcher, type DemoWatcher } from './lib/watcher-proc.js';
 import {
-  sendOperation, submitOp, positionOf, poolSnapshot, balances, setPricesOp, arm, watcherClient,
+  sendOperation, submitOp, positionOf, poolSnapshot, balances, setPricesOp, arm,
   NORMAL, ATTACK, ALL, txLink, fromStroops,
 } from '@fire-exit/core';
 
@@ -21,7 +21,6 @@ const PORT = Number(process.env.WATCHER_PORT ?? 8787);
 const W = 'http://127.0.0.1:' + PORT;
 const [admin, alice, bob, attacker] = ['ADMIN', 'ALICE', 'BOB', 'ATTACKER'].map(key);
 const m = loadMarket(net, admin);
-const watcher = watcherClient(W);
 const out: string[] = [];
 const log = (s = '') => {
   console.log(s);
@@ -32,38 +31,13 @@ const t0 = Date.now();
 const clock = () => '[' + ((Date.now() - t0) / 1000).toFixed(0).padStart(3) + ' s]';
 const usdcWallet = async (pub: string) => (await balances(net, pub))['USDC:' + m.admin] ?? 0;
 
-// ---------------------------------------------------------------- start the watcher
-let child: ChildProcess | undefined;
-async function ensureWatcher() {
-  const s = await watcher.status().catch(() => undefined);
-  if (s) {
-    if (!s.demoMode || !s.pools.some((p: any) => p.poolId === m.pool)) {
-      throw new Error('A watcher is already running on port ' + PORT + ' but not in demo mode for pool ' + m.pool + '. Stop it first.');
-    }
-    log('Using the watcher already running at ' + W);
-    return;
-  }
-  rmSync('data/demo-exits.json', { force: true });
-  child = spawn(process.execPath, ['--import', 'tsx', 'apps/watcher/src/index.ts'], {
-    env: { ...process.env, DEMO_MODE: '1', WATCH_POOLS: m.pool, EXIT_STORE_FILE: 'data/demo-exits.json', WATCHER_PORT: String(PORT) },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  const relay = (b: Buffer) => b.toString().split(/\r?\n/).filter(Boolean).forEach((l) => log('    [watcher] ' + l));
-  child.stdout?.on('data', relay);
-  child.stderr?.on('data', relay);
-  for (let i = 0; i < 60; i++) {
-    if (await watcher.status().catch(() => undefined)) return;
-    await sleep(1);
-  }
-  throw new Error('the watcher did not start');
-}
-const stopWatcher = () => child?.kill();
-process.on('exit', stopWatcher);
+let w: DemoWatcher | undefined;
 
 try {
   log('FIRE EXIT: two-lender attack demo on Stellar TESTNET (test money only)');
   log('pool ' + m.pool + '   attacker delay ' + DELAY + ' s');
-  await ensureWatcher();
+  w = await startDemoWatcher({ poolId: m.pool, storeFile: 'data/demo-exits.json', port: PORT, log });
+  const watcher = w.client;
 
   say('0. Reset the test market (normal prices, Alice and Bob lend 5,000 USDC each)');
   await resetMarket(net, m, { admin, alice, bob, attacker }, (l) => log('   ' + l));
@@ -173,5 +147,5 @@ try {
   writeFileSync('data/demo-last-run.txt', out.join('\n') + '\n');
   process.exitCode = 1;
 } finally {
-  stopWatcher();
+  w?.stop();
 }
