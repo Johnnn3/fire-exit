@@ -518,3 +518,21 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 
 - README, under the intro: "Built with AI assistance (Claude Code); every on-chain result comes from a saved
   real run." (The user may delete it.)
+
+## 2026-12-24 Accuracy round, item 1: the oracle update, fetched from mainnet Horizon
+
+- Why: the replay fed the detector the DEX trade prices, but the watcher we built (OracleJump) reads the pool's
+  ORACLE. The oracle only carried the attack price after its own update, so the headline margin was measured
+  from the wrong moment.
+- `scripts/fetch-oracle-update.ts` (read-only, public mainnet Horizon; run once with `npx tsx`). Inputs: two
+  hashes from BlockSec's write-up ("Tx 3, Price Update" and "Supply 1"). Everything else it fetches or computes.
+  Output: `docs/evidence/step13-oracle-update.txt`; new fields `oracle_update` and `attacker_supply` in
+  `data/feb2026/evidence.json`.
+- What Horizon says (matches the numbers in the request):
+  - oracle update `56466ad6…`: successful, ledger 61340315, 2026-02-22T00:15:22Z, 301 s after the attack trade.
+    It is `set_price` on the Reflector contract `CALI2BYU…LE6M` with 49 prices (round time 00:15:00); one of
+    them is 106.73728301 (14 decimals), the attack trade's price (106.7372828). We did not map that position to
+    USTRY (that needs the oracle's asset list, not on Horizon).
+  - the first borrow's signed footprint lists that oracle contract and the pool, so the borrow read this oracle.
+  - attacker's supply `b810ba4a…`: successful, ledger 61340381, 00:21:51Z, `submit` on the pool
+    `CCCCIQSD…GYFS` with one request of type 2 (supply collateral), same account as the first borrow, 18 s before it.
