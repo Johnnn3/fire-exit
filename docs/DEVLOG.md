@@ -311,3 +311,13 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   name mapped to 127.0.0.1): notice shown, Replay tab works ("Fires on the 00:10 candle ... 10 min 54 s before the
   first borrow"), Status says the hosted copy cannot reach a watcher, Arm button disabled, no page errors. Opened
   as 127.0.0.1: no notice, Arm tab, Arm button present, no page errors.
+- **Blank page on the user's Vercel deployment** (`docs-pi-one-86.vercel.app`, project "docs"). Diagnosis by
+  fetching it: it served the UNBUILT `index.html` (`<script src="/src/main.tsx">`, which a browser cannot run), so
+  nothing rendered. The deployment root was the whole `D:\docs` folder (`/fire-exit/package.json` answered 200)
+  with no build step. It also publicly served the private build-guide PDF and `data/exits.json` /
+  `data/demo-exits.json`. Both `.env` files answered 404 (not exposed). In the exit store only the signed entry is
+  encrypted; owner address, pool, amount, status and tx hash are plain (all public on chain): README wording
+  corrected (it said "stored exits are encrypted").
+  Fix: `npm run deploy:web` builds the web app and uploads ONLY `apps/web/dist` with the Vercel CLI (the user logs
+  in); `.vercelignore` keeps `.env`, stores and logs out of any upload of the project folder; `.vercel` git-ignored.
+  The user should delete the "docs" Vercel project.
