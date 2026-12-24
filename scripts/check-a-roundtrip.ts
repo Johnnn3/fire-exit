@@ -1,13 +1,10 @@
-// scripts/check-a-roundtrip.ts   run: npx tsx scripts/check-a-roundtrip.ts <POOL_ID> <ASSET_ID> [amount]
+// scripts/check-a-roundtrip.ts   run: npm run check:a   (or: npx tsx scripts/check-a-roundtrip.ts [POOL_ID] [ASSET_ID] [amount])
+//   Defaults: the Blend team's public testnet pool and native XLM, 100 XLM. Needs only `npm run keys`.
 // Check A: Alice supplies a small amount the normal way, then withdraws everything.
-import { net, key, json } from './lib/env.js';
+import { net, key, json, PUBLIC_POOL, XLM_CONTRACT } from './lib/env.js';
 import { sendOperation, positionOf, submitOp, supplyRequest, withdrawRequest, ALL, txLink, fromStroops } from '@fire-exit/core';
 
-const [poolId, asset, amountText = '100'] = process.argv.slice(2);
-if (!poolId || !asset) {
-  console.error('usage: npx tsx scripts/check-a-roundtrip.ts <POOL_ID> <ASSET_ID> [amount]');
-  process.exit(1);
-}
+const [poolId = PUBLIC_POOL, asset = XLM_CONTRACT, amountText = '100'] = process.argv.slice(2);
 const alice = key('ALICE');
 const me = alice.publicKey();
 const amount = BigInt(Math.round(Number(amountText) * 1e7));

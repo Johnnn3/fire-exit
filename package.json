@@ -25,7 +25,10 @@
     "backtest": "tsx scripts/backtest.ts",
     "check:status": "tsx scripts/check-pool-status.ts",
     "market:deploy": "tsx scripts/deploy-market.ts",
-    "deploy:web": "npm run build -w apps/web && npx vercel deploy apps/web/dist --prod"
+    "deploy:web": "npm run build -w apps/web && npx vercel deploy apps/web/dist --prod",
+    "check:a": "tsx scripts/check-a-roundtrip.ts",
+    "check:c": "tsx scripts/check-c-exit.ts",
+    "check:c-replay": "tsx scripts/check-c-replay.ts"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

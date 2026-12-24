@@ -1,4 +1,5 @@
-// scripts/check-c-exit.ts     run: npx tsx scripts/check-c-exit.ts <POOL_ID> <ASSET_ID> [amount]
+// scripts/check-c-exit.ts     run: npm run check:c   (or: npx tsx scripts/check-c-exit.ts [POOL_ID] [ASSET_ID] [amount])
+//   Defaults: the Blend team's public testnet pool and native XLM, 100 XLM. Needs only `npm run keys`.
 //
 // Check C, the heart of Fire Exit:
 //   1. Alice supplies to the pool the normal way.
@@ -10,18 +11,14 @@
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { xdr } from '@stellar/stellar-sdk';
 import { PoolContractV2, RequestType } from '@blend-capital/blend-sdk';
-import { net, key, json } from './lib/env.js';
+import { net, key, json, PUBLIC_POOL, XLM_CONTRACT } from './lib/env.js';
 import {
   sendOperation, simulateOperation, positionOf, submitOp, supplyRequest, signExit, describeEntry,
   entryToB64, entryFromB64, fireExit, fireOperation, exitInvocation, latestLedger, xlmBalance,
   ALL, LEDGERS_PER_DAY, DEFAULT_EXPIRY_DAYS, txLink, fromStroops,
 } from '@fire-exit/core';
 
-const [poolId, asset, amountText = '100'] = process.argv.slice(2);
-if (!poolId || !asset) {
-  console.error('usage: npx tsx scripts/check-c-exit.ts <POOL_ID> <ASSET_ID> [amount]');
-  process.exit(1);
-}
+const [poolId = PUBLIC_POOL, asset = XLM_CONTRACT, amountText = '100'] = process.argv.slice(2);
 const alice = key('ALICE');
 const watcher = key('WATCHER');
 const bob = key('BOB');
