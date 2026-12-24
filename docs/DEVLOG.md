@@ -321,3 +321,10 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   Fix: `npm run deploy:web` builds the web app and uploads ONLY `apps/web/dist` with the Vercel CLI (the user logs
   in); `.vercelignore` keeps `.env`, stores and logs out of any upload of the project folder; `.vercel` git-ignored.
   The user should delete the "docs" Vercel project.
+
+## 2026-12-24 Pushed to GitHub
+
+- The user removed the saved JOHN-STUDIO login and signed in as Johnnn3 (Git Credential Manager window).
+  GitHub `Johnnn3/fire-exit` main = local main (`8083be7`). First CI run on GitHub (ubuntu, Node 22:
+  `npm ci`, `npm run typecheck`, `npm test`) on `8083be7`: **success**.
+- Commits so far carry the author name JOHN-STUDIO (the git `user.name` on this PC); the code is the same.
