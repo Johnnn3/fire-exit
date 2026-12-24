@@ -2,6 +2,26 @@
 
 [![CI](https://github.com/Johnnn3/fire-exit/actions/workflows/ci.yml/badge.svg)](https://github.com/Johnnn3/fire-exit/actions/workflows/ci.yml)
 
+> **For judges**
+>
+> - **Live site:** https://fire-exit-blush.vercel.app/ (the Replay tab works there; the hosted copy has no
+>   watcher, so arming an exit needs a local run).
+> - **No keys, about 2 minutes:** the watcher's detector on the real February 2026 attack data. It fires
+>   10 min 54 s before the first borrow.
+>
+>   ```
+>   git clone https://github.com/Johnnn3/fire-exit.git
+>   cd fire-exit
+>   npm ci
+>   npm run replay:feb
+>   ```
+>
+> - **One-minute live check on Stellar testnet** (the Blend team's public testnet pool, no market deploy):
+>   `npm run keys`, then `npm run check:c`. Alice signs her exit; the watcher's key sends it; the money goes
+>   back to Alice only, and a tampered copy (to = Bob) is refused. Details: [Option 0](#option-0-about-1-minute-on-the-blend-teams-public-testnet-pool-needs-only-npm-run-keys).
+> - **Proof:** every testnet transaction with its saved output and Horizon record:
+>   [section 5, Proof it works](#5-proof-it-works-stellar-testnet).
+
 **A pre-signed emergency exit for people who lend on Blend (Stellar).** You sign a withdrawal of your own
 money before you need it. A watcher sends it the moment the pool looks attacked. The signature fixes the
 destination, so the money can only go back to you.
@@ -285,6 +305,13 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
   The watcher's API is not authenticated: it listens on 127.0.0.1 only and lets the web page on
   localhost:5173 talk to it. Anyone with access to that machine could disarm (not steal: the money can only
   go to the lender).
+- **A false alarm costs yield, not funds.** If a trigger fires when there is no attack, the lender's position
+  is withdrawn to the lender's own account. To keep earning, the lender must supply and arm again (a new
+  supply transaction and new signatures). Nothing is lost except the interest missed in between and that fee.
+- **Stellar resets its testnet from time to time.** After a reset the stellar.expert links, our contracts and
+  the public test pool can disappear, and the live commands need a new deploy. The saved outputs in
+  [docs/evidence/](docs/evidence/) and the Horizon records in [docs/evidence/tx-records/](docs/evidence/tx-records/)
+  are the permanent record (`npm test` checks them offline).
 - **Lenders only.** A lender with any loan in the pool is refused.
 - **Unaudited prototype.** Do not use it with real money.
 

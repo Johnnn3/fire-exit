@@ -362,3 +362,14 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   saved signed envelope hashes (testnet passphrase) to its file name, so a record cannot be hand-edited to fit.
   The proof-table parser is shared (`scripts/lib/proof-table.ts`). Root `vitest.config.ts` and `tsconfig.json`
   now include `test/`. Tests: 93 in 9 files.
+
+## 2026-12-24 Review round, item 1: README "For judges" box and two more limits
+
+- A "For judges" box right under the title: the live site (Replay tab; the hosted copy has no watcher), the
+  keyless commands (`git clone`, `cd`, `npm ci`, `npm run replay:feb`; on separate lines because `&&` does not
+  work in Windows PowerShell 5.1), the one-minute live check (`npm run keys`, `npm run check:c`, Option 0 of
+  section 4), and a link to section 5 "Proof it works". The Proof tab is not mentioned yet: it arrives with
+  item 4, which updates this line. No video link (the user will give it later).
+- Limits gains: (a) a false alarm withdraws the lender's position to the lender, so they must supply and arm
+  again: it costs yield and a fee, not funds; (b) testnet resets can erase links and contracts; the saved
+  outputs in docs/evidence/ and the Horizon records in docs/evidence/tx-records/ are the permanent record.
