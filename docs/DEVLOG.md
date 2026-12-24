@@ -10,7 +10,7 @@ and the raw files are under `docs/evidence/`.
 - [x] STEP 1 Setup: workspace, keys script, CI workflow, first commit
 - [x] STEP 2 Check A: public TestnetV2 pool supply + withdraw
 - [x] STEP 3 Check C: a different account (the watcher) submits Alice's pre-signed exit
-- [ ] STEP 4 Core library + unit tests (exit, ladder, store, validateEntry, tamper, expiry)
+- [x] STEP 4 Core library + unit tests (exit, ladder, store, validateEntry, tamper, expiry)
 - [ ] STEP 5 Watcher (API, loop, ladder firing, alerts) + live forced-trigger run
 - [ ] STEP 6 Detector + February 2026 replay (real mainnet data, read-only)
 - [ ] STEP 7 Two-lender attack demo on our own Blend market
@@ -72,3 +72,23 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   REJECTED with `Error(Auth, ExistingValue)` (the nonce is used up).
 - Guide vs reality: V2 (address-bound) credentials worked first time on testnet; no need for
   `authV2: false`. The guide's fallback list for Check C was not needed.
+
+## 2026-12-24 STEP 4: core library and unit tests
+
+- Added `ladder.ts` (ALL / HALF / QUARTER, zero amounts dropped), `store.ts` (AES-256-GCM, atomic
+  write, clear error on a wrong key, `expire()`), `validate.ts`, `trigger.ts`.
+- Checked the SDK 17 XDR shape before writing `validateEntry` (the guide flagged this as unsure):
+  `entry.rootInvocation.function` is `{ type: 'sorobanAuthorizedFunctionTypeContractFn', contractFn }`,
+  `contractFn.functionName` is an `XdrString` (String() gives "submit"), and `scValToNative` on the request
+  list gives `[{ address, amount (bigint), request_type (number) }]`. The guide's sketch was right.
+- `validateEntry` is stricter than the guide's sketch: exactly 4 arguments, exactly one request, amount > 0,
+  optional asset match, refuses source-account credentials, and returns what the entry does so the API
+  stores the decoded values rather than trusting the request body.
+- Tamper tests verify the real ed25519 signature against the payload the entry's current contents imply
+  (`buildAuthorizationEntryPreimage` + SHA-256), the same check the network does. Changing `to`, adding a
+  Borrow, changing the pool, or using another network passphrase all break it.
+- The guide said the legacy (`authV2: false`) test was unrun: it passes (credential type `address`).
+- `npm test`: 5 files, 48 tests passed. `npm run typecheck` clean.
+- Windows note: vitest fails to start from Git Bash (`/d/docs/...` path style) with
+  "Cannot read properties of undefined (reading 'config')". It works from PowerShell and on Linux CI.
+  Use PowerShell (or Windows Terminal) on Windows.

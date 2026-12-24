@@ -99,11 +99,10 @@ export function describeEntry(entry: xdr.SorobanAuthorizationEntry, nowLedger: n
 
 /** 5. The watcher rebuilds the host function from the stored entry alone. */
 export function fireHostFunction(entry: xdr.SorobanAuthorizationEntry): xdr.HostFunction {
+  // SDK 17 union shape (checked): { type: 'sorobanAuthorizedFunctionTypeContractFn', contractFn }
   const fn = entry.rootInvocation.function as any;
-  const type = fn.switch?.().name ?? fn.type;
-  if (type !== 'sorobanAuthorizedFunctionTypeContractFn') throw new Error('not a contract call');
-  const contractFn = fn.contractFn ?? fn.value;
-  return xdr.HostFunction.hostFunctionTypeInvokeContract(contractFn);
+  if (fn.type !== 'sorobanAuthorizedFunctionTypeContractFn' || !fn.contractFn) throw new Error('not a contract call');
+  return xdr.HostFunction.hostFunctionTypeInvokeContract(fn.contractFn);
 }
 
 /** The operation the watcher sends: the rebuilt call plus the lender's signed entry. */
