@@ -17,6 +17,7 @@
     "apps/watcher/src",
     "apps/watcher/test",
     "scripts",
+    "test",
     "vitest.config.ts"
   ]
 }

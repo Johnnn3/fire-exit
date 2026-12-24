@@ -1,0 +1,39 @@
+{
+  "note": "Public record of a Stellar TESTNET transaction, saved by npm run snapshot:evidence. Testnet resets can erase the original; this copy is the permanent record.",
+  "network": "testnet",
+  "horizon": "https://horizon-testnet.stellar.org",
+  "fetched_at": "2026-12-24T14:22:19.373Z",
+  "cited_as": "PoolStatus live: the admin sets the pool back to Active",
+  "evidence_file": "docs/evidence/step9-pool-status-live.txt",
+  "hash": "5037d02b5db2b2e7aacae8ea781f36ecf948f48016d7ee87725d481fcefdcaf8",
+  "ledger": 6418207,
+  "created_at": "2026-12-24T12:18:14Z",
+  "source_account": "GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR",
+  "successful": true,
+  "fee_charged": "5708",
+  "operation_count": 1,
+  "operations": [
+    {
+      "type": "invoke_host_function",
+      "source_account": "GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR",
+      "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+      "parameters": [
+        {
+          "value": "AAAAEgAAAAHd2UsS7lMe70fa/CdOswt3wiMODLuxcGClhksDjwFy2A==",
+          "type": "Address"
+        },
+        {
+          "value": "AAAADwAAAApzZXRfc3RhdHVzAAA=",
+          "type": "Sym"
+        },
+        {
+          "value": "AAAAAwAAAAA=",
+          "type": "U32"
+        }
+      ],
+      "asset_balance_changes": null
+    }
+  ],
+  "envelope_xdr": "AAAAAgAAAADj0d0ekb4xHtOYXqR8n6MXnN5Ld8YsMu/Zs5krKzHKMwAPaxoAYerpAAAAUwAAAAEAAAAAAAAAAAAAAABrLQ37AAAAAAAAAAEAAAAAAAAAGAAAAAAAAAAB3dlLEu5THu9H2vwnTrMLd8IjDgy7sXBgpYZLA48BctgAAAAKc2V0X3N0YXR1cwAAAAAAAQAAAAMAAAAAAAAAAQAAAAAAAAAAAAAAAd3ZSxLuUx7vR9r8J06zC3fCIw4Mu7FwYKWGSwOPAXLYAAAACnNldF9zdGF0dXMAAAAAAAEAAAADAAAAAAAAAAAAAAABAAAAAAAAAAgAAAAGAAAAAWteZh3EYEZFRPU4WpGS8HJfMQ2W7bMMcDVy+iKXdb+GAAAAEAAAAAEAAAACAAAADwAAAAtQb29sQmFsYW5jZQAAAAASAAAAAd3ZSxLuUx7vR9r8J06zC3fCIw4Mu7FwYKWGSwOPAXLYAAAAAQAAAAYAAAABa15mHcRgRkVE9ThakZLwcl8xDZbtswxwNXL6Ipd1v4YAAAAUAAAAAQAAAAYAAAABvi612hCHymfub03a+gzbfoyd3dHeWQaJNJABH9BfWpkAAAAQAAAAAQAAAAEAAAAPAAAADUFsbFJlY29yZERhdGEAAAAAAAABAAAABgAAAAG+LrXaEIfKZ+5vTdr6DNt+jJ3d0d5ZBok0kAEf0F9amQAAABAAAAABAAAAAQAAAA8AAAALVG90YWxTaGFyZXMAAAAAAQAAAAYAAAABvi612hCHymfub03a+gzbfoyd3dHeWQaJNJABH9BfWpkAAAAUAAAAAQAAAAeKvCiRMDXAdBHtXRNOa/6rRyPZfd1NGiKgYF01yU0aNgAAAAekH8U9Z1O2wE6xWwIcVQUjZqTI4OIbxycA9GEmTsE1DgAAAAfB9FAqdX4lxhH1oVm8GrDu9kCFraxsaBI9ymbof6/7wgAAAAEAAAAGAAAAAd3ZSxLuUx7vR9r8J06zC3fCIw4Mu7FwYKWGSwOPAXLYAAAAFAAAAAEAQ133AAAAAAAAAgwAAAAAAAAo2gAAAAErMcozAAAAQCtjMYnnI04rN0h6qE09IbVUd5XZ+rqDHbFAvOJlDUjSQ0ZgZ+d7Hd9b6YpbP6p8VNzm3L6/iFBBeTQOiN8puAQ=",
+  "result_xdr": "AAAAAAAAFkwAAAAAAAAAAQAAAAAAAAAYAAAAAIeulWVC33LA0DhoRCVgYpFoSe+cxZThcDvGwwki8MmqAAAAAA=="
+}

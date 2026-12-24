@@ -6,7 +6,7 @@ Stellar **testnet only**: every live command refuses any other network. No key i
 ## 1. Keyless (no .env, no network except npm)
 
     npm ci
-    npm test                  # 88 unit tests
+    npm test                  # 93 unit tests
     npm run replay:feb        # the detector on the real February 2026 attack data: fires 10 min 54 s before the first borrow
     npm run backtest          # 33 quiet days before the attack: false alarms per limit
 
@@ -16,6 +16,11 @@ Stellar **testnet only**: every live command refuses any other network. No key i
     npm run check:c           # about 30 s: Alice signs her exit, the watcher's key sends it, the money goes back to Alice
     npm run check:c-replay    # the same signed exit sent again is refused (Error(Auth, ExistingValue))
     npm run check:a           # plain supply + withdraw-all by Alice herself, for comparison
+
+Evidence (no keys; reads Horizon testnet):
+
+    npm run verify:evidence   # re-checks every hash in the README proof table on Horizon testnet
+    npm run snapshot:evidence # saves Horizon's record of each one to docs/evidence/tx-records/<hash>.json
 
 ## 2. Live testnet: the attack demo (THE one command is `npm run demo`)
 

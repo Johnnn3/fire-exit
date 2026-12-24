@@ -345,3 +345,20 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - Local test runs: this laptop ran out of memory (Figma, Chrome and VS Code hold most of its 6 GB); my own
   leftover web server and watcher (about 540 MB) were still running from the earlier session and were stopped.
   Tests now run locally with `npm test -- --maxWorkers=2`; CI runs them normally.
+
+## 2026-12-24 Review round, item 3: permanent evidence
+
+- Why: Stellar resets its testnet from time to time; then stellar.expert links and contracts disappear. The saved
+  records make the proof independent of the live network.
+- `npm run snapshot:evidence` (`scripts/snapshot-evidence.ts`): for every testnet hash in the README proof table
+  (and, once it exists, in `data/testnet-proof.json`) it fetches the transaction and its operations from Horizon
+  testnet and saves `docs/evidence/tx-records/<hash>.json` (ledger, created_at, source account, successful, fee,
+  operations, and the signed envelope and result XDR). Run now: 16 of 16 saved, all `successful: true`.
+- `npm run verify:evidence` (`scripts/verify-evidence.ts`): re-checks each hash on Horizon and prints a table
+  (hash, ledger, time, ok, saved record, evidence file). Run now: 16 of 16 found and successful.
+- `test/evidence.test.ts` (keyless, offline, 5 tests): every proof-table row names an evidence file that exists;
+  every hash in a row appears in that row's evidence file; a row without a hash (a rejection) quotes an error
+  that appears in its evidence file; every cited hash has a saved record marked testnet and successful; and each
+  saved signed envelope hashes (testnet passphrase) to its file name, so a record cannot be hand-edited to fit.
+  The proof-table parser is shared (`scripts/lib/proof-table.ts`). Root `vitest.config.ts` and `tsconfig.json`
+  now include `test/`. Tests: 93 in 9 files.

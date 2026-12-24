@@ -94,7 +94,7 @@ This shows the detector WOULD HAVE FIRED in time. It does not prove every exit w
 an exit also needs free cash in the pool at that moment.
 ```
 
-Also keyless: `npm test` (88 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
+Also keyless: `npm test` (93 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
 daily move was 5.13% from the median; the attack day was 9999%; a 25% limit gave no false alarms).
 
 ## 4. Try it live on Stellar testnet
@@ -209,7 +209,11 @@ fires Alice's exit, then the admin sets the pool back to Active.
 ## 5. Proof it works (Stellar testnet)
 
 Every hash below comes from a run whose full output is saved in [docs/evidence/](docs/evidence/).
-Links open stellar.expert.
+Links open stellar.expert. Horizon's record of each of these transactions (ledger, time, source account,
+result, operations, and the signed envelope) is saved in [docs/evidence/tx-records/](docs/evidence/tx-records/),
+so the proof survives a testnet reset. `npm run verify:evidence` re-checks every hash on Horizon testnet and
+prints a table; `npm test` checks offline that each hash appears in the evidence file named in its row and that
+each saved envelope hashes to its transaction hash.
 
 | What | Transaction | Evidence file |
 |---|---|---|
@@ -286,9 +290,10 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 
 ## 8. How it is tested
 
-- `npm test`: 88 unit tests in 8 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
+- `npm test`: 93 unit tests in 9 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
   pool, mainnet passphrase), the ladder, the exit store (entry encryption), every validation rule, the detector, the
-  watcher API (limits, size cap, duplicates, loans), the ladder fallback, and all three triggers.
+  watcher API (limits, size cap, duplicates, loans), the ladder fallback, all three triggers, and the evidence
+  (every hash in the proof table is in its evidence file and has a saved Horizon record).
 - `npm run typecheck`: TypeScript strict mode. CI runs both on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - `npm run replay:feb` and `npm run backtest`: the detector on real mainnet data.
 - Live testnet runs, saved in [docs/evidence/](docs/evidence/): Checks A and C, the watcher's forced fire,

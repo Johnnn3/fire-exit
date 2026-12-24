@@ -28,7 +28,9 @@
     "deploy:web": "npm run build -w apps/web && npx vercel deploy apps/web/dist --prod",
     "check:a": "tsx scripts/check-a-roundtrip.ts",
     "check:c": "tsx scripts/check-c-exit.ts",
-    "check:c-replay": "tsx scripts/check-c-replay.ts"
+    "check:c-replay": "tsx scripts/check-c-replay.ts",
+    "snapshot:evidence": "tsx scripts/snapshot-evidence.ts",
+    "verify:evidence": "tsx scripts/verify-evidence.ts"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

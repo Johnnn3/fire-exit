@@ -1,0 +1,39 @@
+{
+  "note": "Public record of a Stellar TESTNET transaction, saved by npm run snapshot:evidence. Testnet resets can erase the original; this copy is the permanent record.",
+  "network": "testnet",
+  "horizon": "https://horizon-testnet.stellar.org",
+  "fetched_at": "2026-12-24T14:22:15.864Z",
+  "cited_as": "Attack demo run 6: mock oracle price jump",
+  "evidence_file": "docs/evidence/step9-demo-run6-delay30.txt",
+  "hash": "b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9",
+  "ledger": 6418228,
+  "created_at": "2026-12-24T12:19:59Z",
+  "source_account": "GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR",
+  "successful": true,
+  "fee_charged": "16057",
+  "operation_count": 1,
+  "operations": [
+    {
+      "type": "invoke_host_function",
+      "source_account": "GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR",
+      "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+      "parameters": [
+        {
+          "value": "AAAAEgAAAAEzlRzK/LnutLWFpgEa7NgAUvtBv8VWxeik4adSCAKPCQ==",
+          "type": "Address"
+        },
+        {
+          "value": "AAAADwAAABBzZXRfcHJpY2Vfc3RhYmxl",
+          "type": "Sym"
+        },
+        {
+          "value": "AAAAEAAAAAEAAAAEAAAACgAAAAAAAAAAAAAAAACYloAAAAAKAAAAAAAAAAAAAAAAAEAWQAAAAAoAAAAAAAAAAAAAA6NSlEAAAAAACgAAAAAAAAAAAAAA6NSlEAA=",
+          "type": "Vec"
+        }
+      ],
+      "asset_balance_changes": null
+    }
+  ],
+  "envelope_xdr": "AAAAAgAAAADj0d0ekb4xHtOYXqR8n6MXnN5Ld8YsMu/Zs5krKzHKMwAPlxQAYerpAAAAVQAAAAEAAAAAAAAAAAAAAABrLQ5hAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABM5Ucyvy57rS1haYBGuzYAFL7Qb/FVsXopOGnUggCjwkAAAAQc2V0X3ByaWNlX3N0YWJsZQAAAAEAAAAQAAAAAQAAAAQAAAAKAAAAAAAAAAAAAAAAAJiWgAAAAAoAAAAAAAAAAAAAAAAAQBZAAAAACgAAAAAAAAAAAAADo1KUQAAAAAAKAAAAAAAAAAAAAADo1KUQAAAAAAEAAAAAAAAAAAAAAAEzlRzK/LnutLWFpgEa7NgAUvtBv8VWxeik4adSCAKPCQAAABBzZXRfcHJpY2Vfc3RhYmxlAAAAAQAAABAAAAABAAAABAAAAAoAAAAAAAAAAAAAAAAAmJaAAAAACgAAAAAAAAAAAAAAAABAFkAAAAAKAAAAAAAAAAAAAAOjUpRAAAAAAAoAAAAAAAAAAAAAAOjUpRAAAAAAAAAAAAEAAAAAAAAAAgAAAAYAAAABM5Ucyvy57rS1haYBGuzYAFL7Qb/FVsXopOGnUggCjwkAAAAUAAAAAQAAAAdmwLh7XrSBvllBddWeZuyamsiUW+D+xOCfbCi/ehcIvgAAAAUAAAAGAAAAATOVHMr8ue60tYWmARrs2ABS+0G/xVbF6KThp1IIAo8JAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAEzlRzK/LnutLWFpgEa7NgAUvtBv8VWxeik4adSCAKPCQAAAAkAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAYAAAABM5Ucyvy57rS1haYBGuzYAFL7Qb/FVsXopOGnUggCjwkAAAAJAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAGAAAAATOVHMr8ue60tYWmARrs2ABS+0G/xVbF6KThp1IIAo8JAAAACQAAAAAAAAAAAAAAAAAAAAMAAAAAAAAABgAAAAEzlRzK/LnutLWFpgEa7NgAUvtBv8VWxeik4adSCAKPCQAAAA8AAAAJdGltZXN0YW1wAAAAAAAAAAAaXc8AAAAAAAAB2AAAAAAAAFTUAAAAASsxyjMAAABAuv9kP6Td3lbeGZHjbO/UVNodJbTsuEc+0HW5qXjrdeH2Ofo0is707VVZ2ofELlgaWlciS281idCGpsyCc+0SBg==",
+  "result_xdr": "AAAAAAAAPrkAAAAAAAAAAQAAAAAAAAAYAAAAAMu8SHUN67hTUJOz3q+IrH9M/4dCVXaljeK6x1Ss20YWAAAAAA=="
+}
