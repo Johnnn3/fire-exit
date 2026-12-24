@@ -4,7 +4,7 @@ import {
   ledgerToDate, fromStroops, txLink, EXPLORER_CONTRACT, PriceWatch, DEFAULTS, type PoolSnapshot,
 } from '@fire-exit/core';
 import { NET, WATCHER_URL, POOLS, assetName, HOSTED_WITHOUT_WATCHER, REPO_URL } from './config';
-import { demoWallet, forgetDemoWallet, fundWithFriendbot, connectVarial, type Wallet } from './wallet';
+import { demoWallet, forgetDemoWallet, fundWithFriendbot, connectVarial, WALLET_TIMEOUT_MS, type Wallet } from './wallet';
 import candles from '../../../data/feb2026/ustry_usdc_1m.json';
 import evidence from '../../../data/feb2026/evidence.json';
 import backtest from '../../../data/feb2026/backtest-result.json';
@@ -106,7 +106,14 @@ function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWallet: (w?: Walle
     await refresh(w);
   });
   const useVarial = run(async () => {
-    const w = await connectVarial(add);
+    add('Asking the Varial wallet (experimental; gives up after ' + WALLET_TIMEOUT_MS / 1000 + ' s)...');
+    let w: Wallet;
+    try {
+      w = await connectVarial(add);
+    } catch (e) {
+      add(String((e as Error).message ?? e)); // plain message; the finally in run() re-enables both buttons
+      return;
+    }
     setWallet(w);
     add('Connected Varial wallet ' + short(w.address) + ' (testnet).');
     await refresh(w);

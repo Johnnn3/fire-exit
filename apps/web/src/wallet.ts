@@ -1,7 +1,15 @@
 // The Arm page does not care whether the signer is a real wallet or the demo wallet.
 import { requestAccess, signAuthEntry, getNetworkDetails } from '@stellar/varial-sdk';
 import { Keypair, type SigningCallback } from '@stellar/stellar-sdk';
+import { withTimeout } from '@fire-exit/core';
 import { NET, FRIENDBOT } from './config';
+
+/** With no Varial extension installed, requestAccess() never returns: give up after this long. */
+export const WALLET_TIMEOUT_MS = 10_000;
+export const NO_WALLET_ANSWER = 'Varial wallet not found or no answer. Use the demo wallet.';
+/** Signing waits for a person to read and approve the request in the wallet, so it gets longer. */
+const SIGN_TIMEOUT_MS = 120_000;
+const errText = (e: unknown) => (typeof e === 'object' && e && 'message' in e ? String((e as any).message) : JSON.stringify(e));
 
 export interface Wallet {
   address: string;
@@ -42,16 +50,20 @@ export async function fundWithFriendbot(address: string): Promise<boolean> {
  * Every signature the wallet returns is verified against the payload the SDK expects.
  */
 export async function connectVarial(log: (s: string) => void = () => undefined): Promise<Wallet> {
-  const a = await requestAccess();
-  if (a.error) throw new Error('Wallet refused access: ' + JSON.stringify(a.error));
+  const a = await withTimeout(requestAccess(), WALLET_TIMEOUT_MS, NO_WALLET_ANSWER);
+  if (a.error || !a.address) throw new Error('Varial wallet refused access (' + errText(a.error) + '). Use the demo wallet.');
   const address = a.address;
-  const nd = await getNetworkDetails();
-  if (nd.error) throw new Error('Could not read the wallet network: ' + JSON.stringify(nd.error));
+  const nd = await withTimeout(getNetworkDetails(), WALLET_TIMEOUT_MS, NO_WALLET_ANSWER);
+  if (nd.error) throw new Error('Could not read the Varial wallet network (' + errText(nd.error) + '). Use the demo wallet.');
   if (nd.networkPassphrase !== NET.passphrase) {
     throw new Error('Your wallet is on "' + nd.network + '". Switch it to Testnet. Fire Exit is testnet only.');
   }
   const signer: SigningCallback = async (preimage, payload) => {
-    const r = await signAuthEntry(preimage.toXDR('base64'), { address, networkPassphrase: NET.passphrase });
+    const r = await withTimeout(
+      signAuthEntry(preimage.toXDR('base64'), { address, networkPassphrase: NET.passphrase }),
+      SIGN_TIMEOUT_MS,
+      'The Varial wallet gave no answer to the signing request within 2 minutes. Nothing was armed.',
+    );
     if (r.error || !r.signedAuthEntry) throw new Error('Wallet refused to sign: ' + JSON.stringify(r.error));
     const sig = Uint8Array.from(atob(r.signedAuthEntry), (c) => c.charCodeAt(0));
     const ok = Keypair.fromPublicKey(address).verify(Buffer.from(payload), Buffer.from(sig));

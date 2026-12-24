@@ -6,7 +6,7 @@ Stellar **testnet only**: every live command refuses any other network. No key i
 ## 1. Keyless (no .env, no network except npm)
 
     npm ci
-    npm test                  # 93 unit tests
+    npm test                  # 101 unit tests
     npm run replay:feb        # the detector on the real February 2026 attack data: fires 10 min 54 s before the first borrow
     npm run backtest          # 33 quiet days before the attack: false alarms per limit
 

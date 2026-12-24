@@ -412,3 +412,18 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - Checked: production build opened headless as a non-local host: replay ran on open (fires on the 00:10 candle,
   10 min 54 s before the first borrow), 38 rows, FIRE row visible, the panel shows 33 quiet days and the 9 limits,
   25% highlighted, no page errors.
+
+## 2026-12-24 Review round, item 6: the Varial button no longer hangs
+
+- Problem: with no Varial extension installed, `requestAccess()` never returns, so the busy flag kept both wallet
+  buttons disabled for good.
+- `withTimeout(promise, ms, message)` in `packages/core/src/timeout.ts` (exported from core; it does not cancel the
+  call, it stops waiting). The web app wraps `requestAccess()` and `getNetworkDetails()` in a 10 s timeout. On a
+  timeout the log says "Varial wallet not found or no answer. Use the demo wallet."; on a refusal it says
+  "Varial wallet refused access (...). Use the demo wallet." In both cases both wallet buttons come back.
+  Signing (`signAuthEntry`) also gets a timeout, but of 2 minutes, because a person has to read and approve each
+  request in the wallet; 10 s would cut off a careful user. The button stays labelled experimental.
+- Tests: `packages/core/test/timeout.test.ts` (4: answer in time, refusal passes through, gives up after 10 s
+  with the plain message, timer cleared when the answer comes first).
+- Checked in headless Edge (no wallet extension) on the production build: right after the click both buttons were
+  disabled; after 10.4 s the message appeared and both were enabled again; no page errors.
