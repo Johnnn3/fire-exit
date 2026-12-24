@@ -9,7 +9,8 @@
 > - **No keys, about 2 minutes:** the watcher's detector on the real February 2026 attack data. The watcher we
 >   built reads the pool's oracle, which showed the fake price from 00:15:22 UTC: it would have sent the exit
 >   by about 00:15:42, **6 min 27 s before the first borrow**. A trigger on the DEX market itself (not built;
->   a next step) would have had 10 min 54 s.
+>   a next step) would have had 10 min 54 s. Sources: the public write-ups by [BlockSec](https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain) and
+>   [Halborn](https://halborn.com/blog/post/explained-the-yieldblox-hack-february-2026); we checked every transaction time ourselves on mainnet Horizon.
 >
 >   ```
 >   git clone https://github.com/Johnnn3/fire-exit.git
@@ -52,13 +53,19 @@ Built with AI assistance (Claude Code); every on-chain result comes from a saved
   **00:24:27 UTC.** The second took 61,249,278.31 XLM
   ([tx 3e81a3f7…](https://stellar.expert/explorer/public/tx/3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657)).
 - **11 minutes 48 seconds** passed between the fake trade and the first borrow, and **6 minutes 47 seconds**
-  between the oracle update and the first borrow. The borrowed cash was the
-  lenders' cash. About $10.97M was reported lost. (That dollar figure comes from earlier research for this
-  project; we did not re-check it. The times, amounts and hashes above we fetched ourselves, read-only, from
-  public mainnet Horizon with `npm run fetch:feb`, `scripts/find-feb-borrows.ts` and
-  `scripts/fetch-oracle-update.ts`; outputs in [step6-fetch-feb.txt](docs/evidence/step6-fetch-feb.txt),
-  [step6-find-feb-borrows.txt](docs/evidence/step6-find-feb-borrows.txt) and
-  [step13-oracle-update.txt](docs/evidence/step13-oracle-update.txt).)
+  between the oracle update and the first borrow. The borrowed cash was the lenders' cash: the public
+  write-ups put the loss at over $10M ([BlockSec](https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain)) and about $10.2M ([Halborn](https://halborn.com/blog/post/explained-the-yieldblox-hack-february-2026)).
+
+Sources. [BlockSec's write-up](https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain) lists the attack's transactions, including the oracle update ("Tx 3, Price
+Update") and the attacker's supply ("Supply 1"). [Halborn's write-up](https://halborn.com/blog/post/explained-the-yieldblox-hack-february-2026) explains why the oracle took the
+trade's price: the pool's Reflector oracle averages trades over a time window (VWAP), and the attack trade was
+the only trade in that window. Neither gives the time of the oracle update. **We checked every transaction
+time ourselves**, read-only, on public mainnet Horizon with `npm run fetch:feb`, `scripts/find-feb-borrows.ts`
+and `scripts/fetch-oracle-update.ts` (it also checks that the update succeeded and contains the trade's price);
+outputs in [step6-fetch-feb.txt](docs/evidence/step6-fetch-feb.txt),
+[step6-find-feb-borrows.txt](docs/evidence/step6-find-feb-borrows.txt) and
+[step13-oracle-update.txt](docs/evidence/step13-oracle-update.txt). The loss figures are the write-ups'; we
+did not compute them.
 
 A lender watching the pool's own price had 6 minutes 47 seconds to withdraw after the oracle update (someone
 watching the DEX market itself, almost 12). Nobody watches at a quarter past midnight. **Fire Exit watches for
@@ -339,6 +346,11 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
   1 and 3 ledgers after the price jump, before the watcher's exit, and both lenders were stuck.
 - **One fee payer, one transaction at a time.** The watcher sends exits one after another from one account.
   Many armed lenders in one pool means a queue.
+- **Our trigger reads the pool's oracle price, so it can fire no earlier than the oracle updates**; an oracle
+  that smooths prices (an average over a long time) could hide a jump or delay it. In February the oracle
+  took the attack price 5 min 1 s after the trade (section 1).
+- **Whoever runs the watcher can send your signed exit at any time before it expires.** They cannot steal (the
+  money can only go to you), but they can end your position early.
 - **The detector looks for price jumps.** A slow manipulation that stays under 25% would not trigger it.
   The 25% limit was tested on one asset (USTRY/USDC, 33 quiet days + the attack day).
 - **LiquidityDrain is a late signal** (the cash is already partly gone) and **PoolStatus** fires only on a
@@ -404,8 +416,9 @@ data/              testnet contract IDs, saved February 2026 mainnet data
 docs/              DEVLOG.md (every step and every change from the plan), evidence/, screenshots/
 ```
 
-Next steps: test the wallet flow with a real Stellar wallet; several fee payers; more assets in the backtest;
-an audit before any mainnet use.
+Next steps: a MarketJump trigger that watches the Stellar DEX trades an oracle averages would have given about
+4 more minutes in February (4 min 27 s in the replay, section 3); test the wallet flow with a real Stellar
+wallet; several fee payers; more assets in the backtest; an audit before any mainnet use.
 
 Fire Exit itself uses no AI model and no database: the exits live in one JSON file whose signed entries are encrypted.
 

@@ -576,3 +576,18 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - `apps/web/index.html` og:description, AGENTS.md (replay line, test count), `docs/video-script.md` (narration
   and "88" -> 116 tests), `scripts/run-demo.ts` (closing line and step 4 now quote the gap after the oracle
   update, computed from evidence.json). Superseded note added to the old step-6 entry above.
+
+## 2026-12-24 Accuracy round, items 4 and 5: sources and two new limits (README)
+
+- Item 4, sources next to the claim: links to BlockSec's and Halborn's public write-ups in the "For judges" box
+  and in section 1, with what each one says (BlockSec lists the transactions, including the oracle update and
+  the attacker's supply; Halborn explains that the attack trade was the only trade in the Reflector oracle's
+  VWAP window) and a plain statement that we checked every transaction time ourselves on mainnet Horizon.
+- The loss figure: the README said "About $10.97M was reported lost" (from earlier research, marked as not
+  re-checked). Next to the new links it now quotes the two write-ups instead: over $10M (BlockSec), about
+  $10.2M (Halborn). `evidence.json`'s `loss_note` keeps its old wording (it records what the fetch said then).
+- Item 5, Limits: "Our trigger reads the pool's oracle price, so it can fire no earlier than the oracle
+  updates; an oracle that smooths prices ... could hide a jump or delay it" (with February's 5 min 1 s from
+  the saved data) and "Whoever runs the watcher can send your signed exit at any time before it expires ...".
+  Next steps: "a MarketJump trigger that watches the Stellar DEX trades an oracle averages would have given
+  about 4 more minutes in February" (4 min 27 s in the replay). Nothing was built for it.
