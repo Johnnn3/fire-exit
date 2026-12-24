@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   arm, watcherClient, positionOf, poolSnapshot, xlmBalance, sendOperation, submitOp, supplyRequest,
   ledgerToDate, fromStroops, txLink, EXPLORER_CONTRACT, PriceWatch, DEFAULTS, type PoolSnapshot,
@@ -7,6 +7,7 @@ import { NET, WATCHER_URL, POOLS, assetName, HOSTED_WITHOUT_WATCHER, REPO_URL } 
 import { demoWallet, forgetDemoWallet, fundWithFriendbot, connectVarial, type Wallet } from './wallet';
 import candles from '../../../data/feb2026/ustry_usdc_1m.json';
 import evidence from '../../../data/feb2026/evidence.json';
+import backtest from '../../../data/feb2026/backtest-result.json';
 import proof from '../../../data/testnet-proof.json';
 
 type Page = 'replay' | 'proof' | 'arm' | 'status';
@@ -271,7 +272,7 @@ function StatusPage({ wallet }: { wallet?: Wallet }) {
 }
 
 // ------------------------------------------------------------------ Replay
-interface ReplayRow { t: number; high: number; low: number; fire: boolean; dev?: number }
+interface ReplayRow { t: number; high: number; low: number; fire: boolean; warm: boolean; dev?: number }
 function runReplay(limit: number) {
   const w = new PriceWatch({ ...DEFAULTS, maxDeviation: limit });
   const rows: ReplayRow[] = [];
@@ -279,7 +280,7 @@ function runReplay(limit: number) {
   for (const c of candles as any[]) {
     const t = Number(c.timestamp);
     const v = w.feedRange(t, Number(c.high), Number(c.low));
-    rows.push({ t, high: Number(c.high), low: Number(c.low), fire: v.fire, dev: v.dev });
+    rows.push({ t, high: Number(c.high), low: Number(c.low), fire: v.fire, warm: v.fire || v.warm, dev: v.dev });
     if (v.fire && fireAt === undefined) fireAt = t + 60_000 + 15_000;
   }
   return { rows, fireAt };
@@ -288,6 +289,11 @@ function runReplay(limit: number) {
 function ReplayPage() {
   const [limit, setLimit] = useState(0.25);
   const [res, setRes] = useState<ReturnType<typeof runReplay>>();
+  const box = useRef<HTMLDivElement>(null);
+  // run once when the tab opens, with the default limit
+  useEffect(() => setRes(runReplay(limit)), []);
+  // the interesting minutes are at the end: show them first, the earlier ones are a scroll up
+  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [res]);
   const trade = Date.parse(evidence.attack_trade.time);
   const borrow = Date.parse(evidence.borrows[0].created_at!);
   const margin = res?.fireAt ? (borrow - res.fireAt) / 1000 : undefined;
@@ -316,17 +322,58 @@ function ReplayPage() {
             {res.fireAt ? <>Fires on the <b>{new Date(res.fireAt - 75_000).toISOString().slice(11, 16)}</b> candle. Exit submitted by {hm(res.fireAt)} UTC at the latest (end of minute + 15 s, an assumption): <b>{Math.floor(margin! / 60)} min {Math.round(margin! % 60)} s before the first borrow.</b></> : <b>No fire.</b>}
           </p>
           <p className="muted">"Would have fired" is not "would have saved": an exit also needs free cash in the pool at that moment.</p>
-          <table>
-            <thead><tr><th>minute (UTC)</th><th>high</th><th>low</th><th>verdict</th></tr></thead>
-            <tbody>
-              {res.rows.slice(-8).map((r) => (
-                <tr key={r.t} className={r.fire ? 'hot' : ''}><td>{new Date(r.t).toISOString().slice(0, 16).replace('T', ' ')}</td><td>{r.high.toFixed(4)}</td><td>{r.low.toFixed(4)}</td><td>{r.fire ? 'FIRE ' + ((r.dev ?? 0) * 100).toFixed(0) + '% from median' : 'ok'}</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <p className="muted">All {res.rows.length} minutes with trades, oldest first (scroll up for the earlier ones).</p>
+          <div className="scroll" ref={box}>
+            <table>
+              <thead><tr><th>minute (UTC)</th><th>high</th><th>low</th><th>verdict</th></tr></thead>
+              <tbody>
+                {res.rows.map((r) => (
+                  <tr key={r.t} className={r.fire ? 'hot' : ''}>
+                    <td>{new Date(r.t).toISOString().slice(0, 16).replace('T', ' ')}</td><td>{r.high.toFixed(4)}</td><td>{r.low.toFixed(4)}</td>
+                    <td>{r.fire ? 'FIRE ' + ((r.dev ?? 0) * 100).toFixed(0) + '% from median' : r.warm ? 'ok (' + ((r.dev ?? 0) * 100).toFixed(2) + '% from median)' : 'ok (warming up)'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
+      <CriedWolf />
     </section>
+  );
+}
+
+// The false-alarm backtest (npm run backtest). Every number comes from data/feb2026/backtest-result.json.
+const pct = (x: number, digits = 0) => (x * 100).toFixed(digits) + '%';
+const ukDay = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+function CriedWolf() {
+  const b = backtest;
+  return (
+    <>
+      <h2>Would it have cried wolf? The {b.quietDays} quiet days before the attack</h2>
+      <p className="muted">
+        Real {b.pair} daily candles from {ukDay(b.firstQuietDay)} to {ukDay(b.lastQuietDay)} (Stellar mainnet). For each limit:
+        on how many quiet days would a price have been further than that from the median (a false alarm), and is the
+        attack day ({ukDay(b.attackDay)}) caught? A day's high and low bound every trade of that day.
+      </p>
+      <table>
+        <thead><tr><th>fire if more than</th><th>false-alarm days</th><th>attack caught</th></tr></thead>
+        <tbody>
+          {b.rows.map((r) => (
+            <tr key={r.limit} className={r.limit === b.defaultLimit ? 'chosen' : ''}>
+              <td>{pct(r.limit)} from the median{r.limit === b.defaultLimit && <b> (the watcher's default)</b>}</td>
+              <td>{r.falseAlarmDays.length}{r.falseAlarmDays.length > 0 && ' (' + r.falseAlarmDays.map(ukDay).join(', ') + ')'}</td>
+              <td>{r.caught ? 'yes' : 'NO'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Worst quiet day: <b>{ukDay(b.worstQuietDay)}</b>, a price {pct(b.worstQuietDeviation, 2)} from the median. The attack day:{' '}
+        <b>{pct(b.attackDeviation)}</b>.
+      </p>
+      <p className="muted">One asset, {b.quietDays} days: a small sample. A slow manipulation that stays under the limit would not be caught (see the README's limits).</p>
+    </>
   );
 }
 

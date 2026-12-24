@@ -395,3 +395,20 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   ledgers (run 5) after the jump, before the watcher's exit. The line now says that.
 - Checked: production build opened headless as a non-local host: tab order Replay | Proof | Arm | Status, the
   banner link opens Proof, 13 testnet tx links and 13 record links, 9 contract links, no page errors.
+
+## 2026-12-24 Review round, item 5: Replay tab fixes
+
+- (a) The table showed only the last 8 rows while the text said 38 candles. It now shows all of them in a
+  scrollable box ("All 38 minutes with trades, oldest first"), scrolled to the end so the FIRE row is in view; the
+  verdict column now says "ok (warming up)" or "ok (0.09% from median)" like `npm run replay:feb`.
+- (b) The replay runs once by itself when the tab opens (default limit 25%); "Run replay" still re-runs it with
+  another limit.
+- (c) New panel "Would it have cried wolf? The 33 quiet days before the attack": limit, false-alarm days (with
+  dates) and attack caught, the watcher's default limit highlighted, plus the worst quiet day (10 Feb 2026, 5.13%
+  from the median) and the attack day (9999%). Every number is read from `data/feb2026/backtest-result.json`.
+  That file did not hold the day count, the date range or the default limit, so `scripts/backtest.ts` now writes
+  them too (`quietDays`, `firstQuietDay`, `lastQuietDay`, `attackDay`, `defaultLimit` = `DEFAULTS.maxDeviation`,
+  `pair`); `npm run backtest` was re-run and the existing numbers came out identical (6 lines added, none changed).
+- Checked: production build opened headless as a non-local host: replay ran on open (fires on the 00:10 candle,
+  10 min 54 s before the first borrow), 38 rows, FIRE row visible, the panel shows 33 quiet days and the 9 limits,
+  25% highlighted, no page errors.

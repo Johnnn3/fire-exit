@@ -33,3 +33,7 @@ pre.log a { color: #93c5fd; }
 h3 { font-size: 16px; margin: 4px 0; }
 td.step { width: 30%; }
 td.links { white-space: nowrap; }
+div.scroll { max-height: 340px; overflow-y: auto; border: 1px solid #e5e5e5; border-radius: 6px; }
+div.scroll table { margin: 0; }
+div.scroll thead th { position: sticky; top: 0; background: #fafafa; }
+tr.chosen td { background: #ecfdf5; }

@@ -1,4 +1,10 @@
 {
+  "pair": "USTRY/USDC",
+  "quietDays": 33,
+  "firstQuietDay": "2026-01-20",
+  "lastQuietDay": "2026-02-21",
+  "attackDay": "2026-02-22",
+  "defaultLimit": 0.25,
   "median": 1.0568993,
   "worstQuietDay": "2026-02-10",
   "worstQuietDeviation": 0.051293249981337,

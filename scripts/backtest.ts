@@ -3,7 +3,7 @@
 // for each limit, how many quiet days would have false-alarmed, and is the attack caught?
 // A day's high and low bound every trade of that day, so this is a bound on every trade.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { median } from '@fire-exit/core';
+import { median, DEFAULTS } from '@fire-exit/core';
 
 const days: any[] = JSON.parse(readFileSync('data/feb2026/ustry_usdc_1d.json', 'utf8'));
 const ATTACK_DAY = Date.parse('2026-02-22T00:00:00Z');
@@ -28,4 +28,18 @@ const rows = [0.01, 0.02, 0.03, 0.05, 0.06, 0.1, 0.25, 0.5, 0.9].map((limit) => 
   console.log((limit * 100 + '%').padStart(5) + String(falseDays.length).padStart(13) + (falseDays.length ? ' (' + falseDays.join(', ') + ')' : '').padEnd(15) + (caught ? 'yes' : 'NO').padStart(10));
   return { limit, falseAlarmDays: falseDays, caught };
 });
-writeFileSync('data/feb2026/backtest-result.json', JSON.stringify({ median: base, worstQuietDay: day(worst), worstQuietDeviation: devOf(worst), attackDeviation: devOf(attack), rows }, null, 2) + '\n');
+// read by the web app's Replay tab ("Would it have cried wolf?"): it shows these numbers, it does not retype them
+const result = {
+  pair: 'USTRY/USDC',
+  quietDays: quiet.length,
+  firstQuietDay: day(quiet[0]),
+  lastQuietDay: day(quiet[quiet.length - 1]),
+  attackDay: day(attack),
+  defaultLimit: DEFAULTS.maxDeviation,
+  median: base,
+  worstQuietDay: day(worst),
+  worstQuietDeviation: devOf(worst),
+  attackDeviation: devOf(attack),
+  rows,
+};
+writeFileSync('data/feb2026/backtest-result.json', JSON.stringify(result, null, 2) + '\n');

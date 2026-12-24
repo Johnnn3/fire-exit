@@ -171,7 +171,9 @@ test pool and on the Blend team's public testnet pool, with your own keys.
 as it is (`vercel.json` builds only the web app into `apps/web/dist`), or upload just the built site from your
 computer with `npm run deploy:web` (builds, then runs the Vercel CLI on `apps/web/dist`; it asks you to log in
 to Vercel the first time). Do not deploy a parent folder: Vercel would publish every file in it. A hosted copy opens on the
-**Replay Feb 2026** tab, which works fully in the browser. Arm and Status need the watcher, which runs on your own
+**Replay Feb 2026** tab, which works fully in the browser: it runs the detector on the attack data by itself and
+shows the false-alarm backtest of the 33 quiet days before it. The **Proof** tab (the real testnet transactions,
+with their saved evidence) works there too. Arm and Status need the watcher, which runs on your own
 computer (it holds the fee-paying key and only answers pages served from localhost), so the hosted copy says so
 and turns arming off.
 
@@ -345,7 +347,7 @@ the axios and semver advisories in the Stellar SDKs' pinned versions are fixed w
 ```
 packages/core/     the library: sign and decode exits, validate, ladder, exit store, detector, Blend helpers
 apps/watcher/      the watcher: API (Express), engine, triggers, firing the ladder, alerts
-apps/web/          the web app (Vite + React): Arm, Status, Replay Feb 2026
+apps/web/          the web app (Vite + React): Replay Feb 2026, Proof, Arm, Status
 scripts/           keys, market deploy and reset, live checks, the demo, the February fetch, replay and backtest
 data/              testnet contract IDs, saved February 2026 mainnet data
 docs/              DEVLOG.md (every step and every change from the plan), evidence/, screenshots/
