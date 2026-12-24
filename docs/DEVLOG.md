@@ -513,3 +513,8 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   (`docs/evidence/step12-signed-disarm-web.txt`): new demo wallet, supply 100 XLM (tx `169f7160…`), armed; an
   unsigned DELETE got 401; Disarm on the Status page signed and removed only ALL; a second browser without the
   wallet saw no Disarm button.
+
+## 2026-12-24 Review round, item 12: one honest line
+
+- README, under the intro: "Built with AI assistance (Claude Code); every on-chain result comes from a saved
+  real run." (The user may delete it.)

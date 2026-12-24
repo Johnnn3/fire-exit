@@ -29,6 +29,8 @@ destination, so the money can only go back to you.
 Stellar Hacks: Full Orbit. **Testnet only. Unaudited prototype. No real money.**
 Who it is for: lenders (suppliers) in Blend pools, and the people who run those pools.
 
+Built with AI assistance (Claude Code); every on-chain result comes from a saved real run.
+
 ---
 
 ## 1. The problem (real numbers, Stellar mainnet, 22 February 2026)
