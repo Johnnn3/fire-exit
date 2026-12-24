@@ -459,4 +459,19 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 
 - `.github/workflows/ci.yml`: after `npm test`, CI now also runs `npm run build -w apps/web`,
   `npm run replay:feb` and `npm run backtest`. All three are keyless (no .env, no testnet). A 5-minute job
-  timeout guards against a hang; the run itself is expected well under 2 minutes (result below).
+  timeout guards against a hang. Result on GitHub: the run for ca7fe96 succeeded in 31 s (the run before, without
+  the three new steps, took 27 s).
+
+## 2026-12-24 Review round, item 9: accessibility and metadata
+
+- The pool and asset dropdowns on the Arm page had no accessible name: `aria-label="Pool"` and `"Asset"`.
+- The log box is `role="log" aria-live="polite"`, and it now stays in the page while empty (collapsed by CSS):
+  screen readers announce lines added to a live region only if that region already exists.
+- `index.html`: meta description, Open Graph title, description and type.
+- Footer: link to the GitHub repository, "Stellar testnet only, unaudited", and the build's short commit hash
+  (linked to that commit). `vite.config.ts` injects it with `define` (`__COMMIT__`): Vercel's
+  `VERCEL_GIT_COMMIT_SHA` or GitHub's `GITHUB_SHA` if set, else `git rev-parse --short=7 HEAD`, else "dev".
+  It is the commit the build was made from; uncommitted changes are not in it.
+- Checked: production build opened headless: footer "GitHub: Johnnn3/fire-exit · Stellar testnet only,
+  unaudited · build ca7fe96" with the commit link; one combobox named Pool, one named Asset, one log region;
+  meta and og tags present; no page errors.

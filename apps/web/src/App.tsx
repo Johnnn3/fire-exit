@@ -53,6 +53,11 @@ export default function App() {
       {page === 'status' && <StatusPage wallet={wallet} />}
       {page === 'replay' && <ReplayPage />}
       {page === 'proof' && <ProofPage />}
+      <footer>
+        <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub: Johnnn3/fire-exit</a> · Stellar testnet only, unaudited ·
+        build{' '}
+        {__COMMIT__ === 'dev' ? <code>dev</code> : <a href={REPO_URL + '/commit/' + __COMMIT__} target="_blank" rel="noreferrer"><code>{__COMMIT__}</code></a>}
+      </footer>
     </div>
   );
 }
@@ -149,10 +154,10 @@ function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWallet: (w?: Walle
 
       <h2>2. Pool and asset</h2>
       <div className="row">
-        <select value={poolId} onChange={(e) => setPoolId(e.target.value)}>
+        <select aria-label="Pool" value={poolId} onChange={(e) => setPoolId(e.target.value)}>
           {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <select value={asset} onChange={(e) => setAsset(e.target.value)} disabled={!pool}>
+        <select aria-label="Asset" value={asset} onChange={(e) => setAsset(e.target.value)} disabled={!pool}>
           {pool?.reserves.map((r) => <option key={r.asset} value={r.asset}>{assetName(r.asset)}</option>)}
         </select>
       </div>
@@ -451,10 +456,10 @@ function ProofPage() {
   );
 }
 
+// Always in the page, even when empty: screen readers announce lines added to a live region that already exists.
 function Log({ lines }: { lines: string[] }) {
-  if (!lines.length) return null;
   return (
-    <pre className="log">
+    <pre className={lines.length ? 'log' : 'log empty'} role="log" aria-live="polite">
       {lines.map((l, i) => {
         const m = l.match(/https:\/\/stellar\.expert\S+/);
         return <div key={i}>{m ? <>{l.slice(0, m.index)}<a href={m[0]} target="_blank" rel="noreferrer">{m[0]}</a>{l.slice(m.index! + m[0].length)}</> : l}</div>;
