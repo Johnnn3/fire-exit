@@ -4,12 +4,27 @@
     "minHistory": 20,
     "maxDeviation": 0.25
   },
-  "lagMs": 15000,
-  "fireCandle": "2026-02-22T00:10:00Z",
-  "fireAt": "2026-02-22T00:11:15Z",
+  "assumptions": {
+    "watcherTickMs": 5000,
+    "sendConfirmMs": 15000,
+    "candleMs": 60000
+  },
+  "attackTrade": "2026-02-22T00:10:21Z",
+  "oracleUpdate": "2026-02-22T00:15:22Z",
+  "attackerSupply": "2026-02-22T00:21:51Z",
   "firstBorrow": "2026-02-22T00:22:09Z",
-  "marginSeconds": 654,
-  "deviation": 99.94057830380521,
-  "median": 1.0574269,
-  "worstQuietDeviation": 0.0009165645398276911
+  "tradeToFirstBorrowSeconds": 708,
+  "headline_watcher_reads_oracle": {
+    "oraclePrice": 106.73728301028136,
+    "deviation": 99.94057850266657,
+    "median": 1.0574269,
+    "exitBy": "2026-02-22T00:15:42Z",
+    "marginSeconds": 387
+  },
+  "upside_not_implemented_market_trigger": {
+    "fireCandle": "2026-02-22T00:10:00Z",
+    "exitBy": "2026-02-22T00:11:15Z",
+    "marginSeconds": 654
+  },
+  "worstQuietDeviation": 0.0008996776296885667
 }

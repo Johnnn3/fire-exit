@@ -536,3 +536,23 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   - the first borrow's signed footprint lists that oracle contract and the pool, so the borrow read this oracle.
   - attacker's supply `b810ba4a…`: successful, ledger 61340381, 00:21:51Z, `submit` on the pool
     `CCCCIQSD…GYFS` with one request of type 2 (supply collateral), same account as the first borrow, 18 s before it.
+
+## 2026-12-24 Accuracy round, item 2: the replay reports two timelines
+
+- `packages/core/src/replay.ts` (`febTimelines`, subpath `@fire-exit/core/replay`, no SDK) computes both from the
+  saved data; `scripts/replay-feb.ts` prints them and the web app will use the same code (item 3).
+  - (a) HEADLINE, the watcher we built: OracleJump reads the pool's oracle, which carried the attack price only
+    from the oracle update. The detector is warmed up on the market minute prices before the attack minute (the
+    oracle's own history was not saved) and then given the price in the update (106.7373): it fires. Exit by =
+    update 00:15:22 + `WATCHER_TICK_MS` 5 s (the watcher's TICK_MS default) + `SEND_CONFIRM_MS` 15 s (an
+    assumption; demo exits landed 5 to 10 s after the jump was confirmed) = 00:15:42: **6 min 27 s** before the
+    first borrow.
+  - (b) UPSIDE, NOT IMPLEMENTED: a trigger on the DEX market itself fires on the 00:10 candle; exit by end of
+    minute + 15 s = 00:11:15: 10 min 54 s (the old headline), 4 min 27 s more than (a).
+  - Also printed: the attacker's supply 18 s before the first borrow, and "11 min 48 s" labelled as trade to
+    first borrow, not our margin. "Largest quiet move" is now measured before the attack only (0.09%, as before).
+- Sources checked by reading both write-ups: Halborn explains the single-trade VWAP window (price about $106);
+  BlockSec lists the update and supply hashes; neither gives the update's time, which we took from Horizon.
+- `data/feb2026/replay-result.json` has both timelines and the named assumptions. New test
+  `packages/core/test/replay.test.ts` (4) pins the numbers to the saved data. Output saved:
+  `docs/evidence/step13-replay-two-timelines.txt`. Tests: 116 in 12 files.

@@ -1,0 +1,40 @@
+npm run replay:feb after the accuracy fix (two timelines), 24 Dec 2026. No keys, no network: saved mainnet data only. Output verbatim:
+
+FIRE EXIT REPLAY  USTRY/USDC  real mainnet data, 21 Feb 18:00 to 22 Feb 00:30 UTC (38 minutes with trades)
+rule: fire if a price is more than 25% from the median of the last 60 normal prices (warm-up 20)
+
+Market prices (Stellar DEX minute candles) through the detector, each minute's high and low:
+18:27  high    1.0583  ok  (warming up)
+20:02  high    1.0574  ok  (warming up)
+20:51  high    1.0574  ok  (0.08% from median)
+21:14  high    1.0584  ok  (0.01% from median)
+21:59  high    1.0584  ok  (0.00% from median)
+23:21  high    1.0574  ok  (0.09% from median)
+00:10  high  106.7373  >>> FIRE  9994% away from the median
+
+TIMELINE (UTC; fetched read-only from mainnet Horizon, saved in data/feb2026/evidence.json)
+00:10:21  attack trade: 0.0501003 USTRY for 5.3475699 USDC, price 106.7372828   tx 60fe039e96e88402...
+00:15:22  oracle update: the pool's oracle publishes 106.7373 (5 min 1 s after the trade)   tx 56466ad66cd5c49a...
+00:21:51  attacker supplies collateral (18 s before the first borrow)   tx b810ba4a8d7547bb...
+00:22:09  first borrow   tx ae721cacee382bde...
+          trade to first borrow: 11 min 48 s (what an attacker left; not our margin)
+
+(a) HEADLINE: THE WATCHER WE BUILT (its OracleJump trigger reads the pool's oracle)
+    oracle price 106.7373 is 9994% from the median 1.0574: FIRE
+    oracle update          00:15:22
+    + one watcher check    5 s   (TICK_MS, the watcher's default)
+    + send and confirm    15 s   (an assumption: our testnet demo exits landed 5 to 10 s after the price jump was confirmed)
+    exit by                00:15:42
+    margin                 6 min 27 s before the first borrow
+
+(b) UPSIDE, NOT IMPLEMENTED (a next step): a trigger that watched the DEX market itself
+    fires on the 00:10 candle, the minute of the trade (00:10:21)
+    exit by 00:11:15   (end of that minute, 60 s, + 15 s to send and confirm: assumptions)
+    margin  10 min 54 s before the first borrow (4 min 27 s more than (a))
+
+The oracle's own price history was not saved: the detector is warmed up on the market prices (what the oracle
+averages), and at the update the oracle price became the trade price, because its averaging window held only
+that one trade (Halborn's write-up; BlockSec's lists the update transaction; the price in it matches the trade).
+largest move on a non-firing price before the attack: 0.09% from the median
+This shows the detector WOULD HAVE FIRED in time. It does not prove every exit would have succeeded:
+an exit also needs free cash in the pool at that moment.

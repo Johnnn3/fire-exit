@@ -11,3 +11,4 @@ export * from './arm.js';
 export * from './oracle.js';
 export * from './timeout.js';
 export * from './disarm.js';
+export * from './replay.js';
