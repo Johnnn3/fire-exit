@@ -23,7 +23,8 @@ Who it is for: lenders (suppliers) in Blend pools, and the people who run those 
 - **11 minutes 48 seconds** passed between the fake price and the first borrow. The borrowed cash was the
   lenders' cash. About $10.97M was reported lost. (That dollar figure comes from earlier research for this
   project; we did not re-check it. The times, amounts and hashes above we fetched ourselves, read-only, from
-  public mainnet Horizon: `npm run fetch:feb`, output in [docs/evidence/step6-fetch-feb.txt](docs/evidence/step6-fetch-feb.txt).)
+  public mainnet Horizon with `npm run fetch:feb` and `scripts/find-feb-borrows.ts`; outputs in
+  [step6-fetch-feb.txt](docs/evidence/step6-fetch-feb.txt) and [step6-find-feb-borrows.txt](docs/evidence/step6-find-feb-borrows.txt).)
 
 A lender who was watching had almost 12 minutes to withdraw. Nobody watches at 00:10. **Fire Exit watches
 for you, with a withdrawal you already signed.**
@@ -58,7 +59,7 @@ rejected (`Error(Auth, InvalidAction)`) and that sending the same entry twice is
 (`Error(Auth, ExistingValue)`). The watcher also refuses any entry that is not a pure withdrawal to its own
 signer, and refuses lenders who have a loan in the pool (pulling their supply could liquidate them).
 
-## 3. Try it in about a minute, with no keys
+## 3. Try it in about two minutes, with no keys
 
 Needs Node 22.12 or newer and npm. Works in Windows PowerShell, macOS and Linux.
 
@@ -69,7 +70,8 @@ npm ci
 npm run replay:feb
 ```
 
-This runs the watcher's own detector on the real February 2026 minute candles (saved in `data/feb2026/`).
+In a clean clone, `npm ci` took 75 s and `npm run replay:feb` 14 s on our Windows laptop. The replay runs
+the watcher's own detector on the real February 2026 minute candles (saved in `data/feb2026/`).
 No network, no keys. Real output:
 
 ```
@@ -179,22 +181,22 @@ Links open stellar.expert.
 
 | What | Transaction | Evidence file |
 |---|---|---|
-| Check A: plain supply to the Blend team's public testnet pool | [aaf6fb78…](https://stellar.expert/explorer/testnet/tx/aaf6fb785f19a1c62bb678bc2f67456283e680a232cfce11ac8e2aee573a675d) | check-a-roundtrip-public.txt |
-| Check A: plain withdraw-all from it | [0725faef…](https://stellar.expert/explorer/testnet/tx/0725faefc0fd4a9aa7c3bc6f5ee3ffdb2f643dfbed4e1bf6c039c95f2bcdc44e) | check-a-roundtrip-public.txt |
-| **Check C: Alice's pre-signed exit, sent and paid by the watcher** (Alice +100.0000576 XLM; the watcher paid 0.0019658 XLM) | [ec0a3302…](https://stellar.expert/explorer/testnet/tx/ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838) | check-c-exit-public.txt |
-| Check C: same signature with `to` = Bob | rejected in simulation: `Error(Auth, InvalidAction)` | check-c-exit-public.txt |
-| Check C: the same entry sent a second time | rejected in simulation: `Error(Auth, ExistingValue)` | check-c-replay-public.txt |
-| Watcher fires an armed ladder (forced trigger): ALL fired, HALF and QUARTER removed | [07621fd4…](https://stellar.expert/explorer/testnet/tx/07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956) | step5-milestone1-forced-trigger.txt |
-| **Attack demo run 6: mock oracle price jump** | [b74f2f4e…](https://stellar.expert/explorer/testnet/tx/b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9) | step9-demo-run6-delay30.txt |
-| **Attack demo run 6: Alice's exit (OracleJump trigger)** | [9a2ca8b1…](https://stellar.expert/explorer/testnet/tx/9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382) | step9-demo-run6-delay30.txt |
-| Attack demo run 6: attacker's borrow (after which Bob is refused with #1207) | [c48f2cfb…](https://stellar.expert/explorer/testnet/tx/c48f2cfb43563bfdb078701e140ecbdcf36d060356c83c60c821b4f7b419c50d) | step9-demo-run6-delay30.txt |
-| Attack demo run 4: Alice's exit | [4e3b69d9…](https://stellar.expert/explorer/testnet/tx/4e3b69d9aadf5cc2f3f7bac73e6f0909fa97dbb6f7550ba2ca9bf4cd3aef4859) | step7-demo-run4-delay30.txt |
-| Attack demo run 5, attacker delay 0 (failure case): attacker borrows first, all of Alice's rungs fail | [705864a4…](https://stellar.expert/explorer/testnet/tx/705864a4f57a314979a2a74dab77e21dc00aad318be2a243e6ffb3c0d1daa86e) | step7-demo-run5-delay0-failure-case.txt |
-| PoolStatus live: the admin puts the pool on ice | [0c692361…](https://stellar.expert/explorer/testnet/tx/0c692361d4b741374b26a34e0a5cea319ee86eb66df7558fced3f82ae90d09c9) | step9-pool-status-live.txt |
-| PoolStatus live: Alice's exit, about 9 s later, while the pool is on ice | [977c826d…](https://stellar.expert/explorer/testnet/tx/977c826de005f99b12451aded2b51d6134725386656002b694beda4aec76e8e6) | step9-pool-status-live.txt |
-| PoolStatus live: the admin sets the pool back to Active | [5037d02b…](https://stellar.expert/explorer/testnet/tx/5037d02b5db2b2e7aacae8ea781f36ecf948f48016d7ee87725d481fcefdcaf8) | step9-pool-status-live.txt |
-| Web app (headless browser test): demo wallet supplies 100 XLM | [341a661c…](https://stellar.expert/explorer/testnet/tx/341a661ccfe236b1a67e71122efc81456ac9be2d73c4192ca51ddcb6f8aff937) | step8-web-e2e.txt |
-| Web app: armed, then "Fire now": ALL fired | [593bcd2e…](https://stellar.expert/explorer/testnet/tx/593bcd2e9aba240e81449e5da9fbe68c0673001f891f6847179308ae808a8875) | step8-web-e2e.txt |
+| Check A: plain supply to the Blend team's public testnet pool | [aaf6fb78…](https://stellar.expert/explorer/testnet/tx/aaf6fb785f19a1c62bb678bc2f67456283e680a232cfce11ac8e2aee573a675d) | [check-a-roundtrip-public.txt](docs/evidence/check-a-roundtrip-public.txt) |
+| Check A: plain withdraw-all from it | [0725faef…](https://stellar.expert/explorer/testnet/tx/0725faefc0fd4a9aa7c3bc6f5ee3ffdb2f643dfbed4e1bf6c039c95f2bcdc44e) | [check-a-roundtrip-public.txt](docs/evidence/check-a-roundtrip-public.txt) |
+| **Check C: Alice's pre-signed exit, sent and paid by the watcher** (Alice +100.0000576 XLM; the watcher paid 0.0019658 XLM) | [ec0a3302…](https://stellar.expert/explorer/testnet/tx/ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838) | [check-c-exit-public.txt](docs/evidence/check-c-exit-public.txt) |
+| Check C: same signature with `to` = Bob | rejected in simulation: `Error(Auth, InvalidAction)` | [check-c-exit-public.txt](docs/evidence/check-c-exit-public.txt) |
+| Check C: the same entry sent a second time | rejected in simulation: `Error(Auth, ExistingValue)` | [check-c-replay-public.txt](docs/evidence/check-c-replay-public.txt) |
+| Watcher fires an armed ladder (forced trigger): ALL fired, HALF and QUARTER removed | [07621fd4…](https://stellar.expert/explorer/testnet/tx/07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956) | [step5-milestone1-forced-trigger.txt](docs/evidence/step5-milestone1-forced-trigger.txt) |
+| **Attack demo run 6: mock oracle price jump** | [b74f2f4e…](https://stellar.expert/explorer/testnet/tx/b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9) | [step9-demo-run6-delay30.txt](docs/evidence/step9-demo-run6-delay30.txt) |
+| **Attack demo run 6: Alice's exit (OracleJump trigger)** | [9a2ca8b1…](https://stellar.expert/explorer/testnet/tx/9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382) | [step9-demo-run6-delay30.txt](docs/evidence/step9-demo-run6-delay30.txt) |
+| Attack demo run 6: attacker's borrow (after which Bob is refused with #1207) | [c48f2cfb…](https://stellar.expert/explorer/testnet/tx/c48f2cfb43563bfdb078701e140ecbdcf36d060356c83c60c821b4f7b419c50d) | [step9-demo-run6-delay30.txt](docs/evidence/step9-demo-run6-delay30.txt) |
+| Attack demo run 4: Alice's exit | [4e3b69d9…](https://stellar.expert/explorer/testnet/tx/4e3b69d9aadf5cc2f3f7bac73e6f0909fa97dbb6f7550ba2ca9bf4cd3aef4859) | [step7-demo-run4-delay30.txt](docs/evidence/step7-demo-run4-delay30.txt) |
+| Attack demo run 5, attacker delay 0 (failure case): attacker borrows first, all of Alice's rungs fail | [705864a4…](https://stellar.expert/explorer/testnet/tx/705864a4f57a314979a2a74dab77e21dc00aad318be2a243e6ffb3c0d1daa86e) | [step7-demo-run5-delay0-failure-case.txt](docs/evidence/step7-demo-run5-delay0-failure-case.txt) |
+| PoolStatus live: the admin puts the pool on ice | [0c692361…](https://stellar.expert/explorer/testnet/tx/0c692361d4b741374b26a34e0a5cea319ee86eb66df7558fced3f82ae90d09c9) | [step9-pool-status-live.txt](docs/evidence/step9-pool-status-live.txt) |
+| PoolStatus live: Alice's exit, about 9 s later, while the pool is on ice | [977c826d…](https://stellar.expert/explorer/testnet/tx/977c826de005f99b12451aded2b51d6134725386656002b694beda4aec76e8e6) | [step9-pool-status-live.txt](docs/evidence/step9-pool-status-live.txt) |
+| PoolStatus live: the admin sets the pool back to Active | [5037d02b…](https://stellar.expert/explorer/testnet/tx/5037d02b5db2b2e7aacae8ea781f36ecf948f48016d7ee87725d481fcefdcaf8) | [step9-pool-status-live.txt](docs/evidence/step9-pool-status-live.txt) |
+| Web app (headless browser test): demo wallet supplies 100 XLM | [341a661c…](https://stellar.expert/explorer/testnet/tx/341a661ccfe236b1a67e71122efc81456ac9be2d73c4192ca51ddcb6f8aff937) | [step8-web-e2e.txt](docs/evidence/step8-web-e2e.txt) |
+| Web app: armed, then "Fire now": ALL fired | [593bcd2e…](https://stellar.expert/explorer/testnet/tx/593bcd2e9aba240e81449e5da9fbe68c0673001f891f6847179308ae808a8875) | [step8-web-e2e.txt](docs/evidence/step8-web-e2e.txt) |
 
 Six attack-demo runs in total: with a 30 s attacker delay (runs 1, 2, 4, 6) Alice's exit landed every time,
 5 to 10 s after the price jump was confirmed, and Bob was stuck every time. With no delay (runs 3 and 5) the
