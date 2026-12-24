@@ -674,3 +674,37 @@ trigger or script logic changed. Not deployed: the live site still serves main.
   restyled yet (next step).
 - No horizontal overflow at 320, 390, 768, 1024, 1366 or 1920 px on Replay and Proof. The old Status page
   overflows by 1 px at 390; it is the next step.
+
+## 2026-12-24 Redesign, step 2: Arm and Status pages
+
+Presentation only: every call, state, poll and message of the two pages is kept (signing, `arm()`, the watcher
+client, the signed Disarm).
+
+- Arm:
+  - A three-step stepper: Wallet, Pool and asset, Review and arm.
+  - Readouts: pool status; free cash with its unit and thousands separators; "lent out" against the pool's limit,
+    with a bar and the limit marked; the lender's supply.
+  - The signing explanation is a checklist: what signing does, what it cannot do, how it stops, who can arm.
+  - When "Arm Fire Exit" is off, the reason is shown right above it and linked with `aria-describedby`.
+  - A failed pool read is shown in the step itself, as well as in the log.
+- Status:
+  - The H1 is "Your exits".
+  - In the hosted copy: an informational empty state. It is not a red error, and no watcher request is made.
+  - Locally: a labelled address field with inline validation (`aria-invalid` and a message linked to the field).
+    The ARMED / NOT ARMED badge shows only for a valid address. The exits table stacks under 640 px. Watcher
+    readouts, pool cards, "Fire now (demo mode)" and recent fires are all kept.
+- Fixes found while testing:
+  - Focus now moves to the H1 even when Arm or Status is still loading. Before, it stayed on the nav link the
+    first time.
+  - The nav's sliding underline caused a 1 px overflow at 390 px; it is now clipped.
+  - The empty activity log shared the class name of the empty state; that class was renamed.
+- Local end-to-end run on Stellar testnet: the new build against the real watcher. Saved:
+  `docs/evidence/step14-redesign-local-e2e.txt`.
+  - Deep link `/arm`, with the disabled reason shown. Demo wallet funded by Friendbot.
+  - Supply `0f4704a9…`, successful on Horizon testnet (ledger 6424806). Armed ALL + HALF + QUARTER.
+  - An unsigned DELETE was refused (HTTP 401). The signed Disarm from Status removed ALL.
+  - A viewer without the wallet, at 390 px, gets the validation message and no Disarm button.
+- Every exit state (armed, unconfirmed, fired, failed) and the demo and last-error panels were checked with a
+  stand-in watcher (Playwright route): no overflow at 320, 390, 768 or 1366 px.
+- Tests: `apps/web/test/status.test.tsx` and `hosted.test.tsx` add 6 tests (watcher mocked). Total: 195 tests in
+  21 files.

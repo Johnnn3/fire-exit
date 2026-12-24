@@ -1,0 +1,26 @@
+# Redesign (branch redesign), local end-to-end run of the production build against the real local watcher, Stellar TESTNET.
+# Script: a Playwright run (Edge, headless) of apps/web/dist served on 127.0.0.1:5173 with an SPA fallback; watcher started with npm run watcher.
+# Date: 2026-12-24 (times below are UTC). Output copied unchanged below this header.
+
+{"network":"testnet","feePayer":"GBAKKW6VRSZVO3V2GVLWZ2ENOVBYUDQ42SQPQYY6R2FX7HT665IPMBXW","demoMode":false,"warm":false,"ticks":1,"lastTick":"2026-12-24T21:27:45.880Z","ledger":6424801,"armed":6,"pools":[{"poolId":"CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4","name":"TestnetV2","status
+21:27:58 deep link /arm: h1 "Arm Fire Exit", hosted notice: 0
+21:27:58 before a wallet: Arm button disabled=true, reason above it: "Choose a wallet first (step 1).", aria-describedby=arm-reason
+21:27:58 pool readouts: Pool status Active | Free cash in this reserve 2,799.99 XLM | Lent out 47.2% of a 95% limit
+21:28:04 demo wallet GAEX2Q...RC7R funded by Friendbot; reason now: "Nothing to protect yet: you have no supply of this asset in this pool (step 2)."
+21:28:09 supply: Supplied: https://stellar.expert/explorer/testnet/tx/0f4704a9c408b1bff8bad4cbd27be694cf0d62f71998af6157f2496deeb7ba6c
+21:28:11 supply readout: Your supply in this pool 100.0000 XLM; reason shown: 0
+21:28:21 arm: Armed. The money can only return to GAEX2Q... | Armed ALL + HALF + QUARTER until about 31 Dec 2026, 21:28 UK time. See the Status page.
+21:28:23 unsigned DELETE of the HALF exit: HTTP 401 {"error":"disarm needs the lender's signature: send { expires, signature } signed over \"fire-exit:disarm:<id>:<expires>\" (SEP-53)"}
+21:28:23 after the nav link: url /status, focus on A "Status"
+21:28:23 status rows before: ALL armed / HALF armed / QUARTER armed
+21:28:24 disarm message: Disarmed (signed by GAEX2Q...RC7R).
+21:28:24 status rows after: ALL removed / HALF armed / QUARTER armed
+21:28:24 watcher readouts: Network, Fee payer, Warm, Ticks, Armed exits
+21:28:26 partial address: aria-invalid=true, message "A Stellar address starts with G and has 56 letters and digits (20 now)."
+21:28:26 without the wallet: Disarm buttons 0, hint shown 2 times, overflow true
+21:28:26 DONE
+browser errors:
+  console: Failed to load resource: the server responded with a status of 404 (Not Found)
+  console: Failed to load resource: the server responded with a status of 404 (Not Found)
+
+[exited with code 0]

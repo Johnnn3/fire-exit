@@ -27,7 +27,19 @@ export default function App({ hosted = HOSTED_WITHOUT_WATCHER }: { hosted?: bool
     const target = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
     if (target) target.scrollIntoView();
     else window.scrollTo(0, 0);
-    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+    // Arm and Status load on demand: if the heading is not there yet, focus it as soon as it appears.
+    const focusHeading = () => {
+      const h = document.querySelector<HTMLElement>('main h1');
+      h?.focus({ preventScroll: true });
+      return !!h;
+    };
+    if (focusHeading()) return;
+    const main = document.getElementById('main');
+    if (!main) return;
+    const mo = new MutationObserver(() => { if (focusHeading()) mo.disconnect(); });
+    mo.observe(main, { childList: true, subtree: true });
+    const stop = setTimeout(() => mo.disconnect(), 10_000);
+    return () => { mo.disconnect(); clearTimeout(stop); };
   }, [pathname]);
 
   useEffect(() => {

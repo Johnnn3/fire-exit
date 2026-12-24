@@ -1,6 +1,7 @@
-// The Arm page: loaded only when its tab is opened (React.lazy in App.tsx), because it needs the Stellar and
-// Blend SDKs and the wallet code, which the Replay and Proof tabs do not.
-import { useEffect, useState } from 'react';
+// The Arm page: loaded only when it is opened (React.lazy in App.tsx), because it needs the Stellar and Blend SDKs
+// and the wallet code, which the Replay and Proof pages do not. The redesign changed only how it looks: every
+// call, state and message below is the same as before.
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   arm, positionOf, poolSnapshot, xlmBalance, sendOperation, submitOp, supplyRequest, ledgerToDate, fromStroops, txLink,
   type PoolSnapshot,
@@ -8,11 +9,17 @@ import {
 import { NET, WATCHER_URL, POOLS, assetName, HOSTED_WITHOUT_WATCHER } from './config';
 import { demoWallet, forgetDemoWallet, fundWithFriendbot, connectVarial, WALLET_TIMEOUT_MS, type Wallet } from './wallet';
 import { Log, short, fmtDate } from './ui';
+import { Callout, CopyButton, Readout, Tag } from './components';
+import { Icon } from './icons';
+import { SIGNING } from './content';
+
+const money = (x: number) => x.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // ------------------------------------------------------------------ Arm
 export default function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWallet: (w?: Wallet) => void }) {
   const [poolId, setPoolId] = useState(POOLS[0].id);
   const [pool, setPool] = useState<PoolSnapshot>();
+  const [poolErr, setPoolErr] = useState('');
   const [asset, setAsset] = useState('');
   const [supply, setSupply] = useState<bigint>();
   const [xlm, setXlm] = useState<number>();
@@ -23,10 +30,14 @@ export default function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWal
 
   useEffect(() => {
     setPool(undefined);
+    setPoolErr('');
     poolSnapshot(NET, poolId).then((p) => {
       setPool(p);
       setAsset((a) => (p.reserves.some((r) => r.asset === a) ? a : p.reserves[0]?.asset ?? ''));
-    }, (e) => add('Could not read the pool: ' + String(e.message ?? e)));
+    }, (e) => {
+      setPoolErr(String(e.message ?? e));
+      add('Could not read the pool: ' + String(e.message ?? e));
+    });
   }, [poolId]);
 
   async function refresh(w = wallet) {
@@ -83,59 +94,141 @@ export default function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWal
     add('Armed ' + res.rungs.map((r) => r.rung).join(' + ') + ' until about ' + fmtDate(ledgerToDate(res.validUntil, res.validUntil - days * 15_700)) + '. See the Status page.');
   });
 
+  const reserve = pool?.reserves.find((x) => x.asset === asset);
+  const hasSupply = !!supply;
+  // why "Arm Fire Exit" is off, shown right above it (the first reason that applies)
+  const armReason = HOSTED_WITHOUT_WATCHER
+    ? 'Arming is off in the hosted copy: the signed exits go to a watcher on your own computer.'
+    : !wallet ? 'Choose a wallet first (step 1).'
+      : !hasSupply ? 'Nothing to protect yet: you have no supply of this asset in this pool (step 2).'
+        : busy ? 'Wait for the current step to finish.' : '';
+
   return (
-    <section>
-      <h2>1. Wallet</h2>
-      {!wallet ? (
-        <div className="row">
-          <button disabled={busy} onClick={useDemo}>Use a demo wallet (testnet, recommended)</button>
-          <button disabled={busy} onClick={useVarial} className="secondary">Connect Varial wallet (experimental)</button>
-        </div>
-      ) : (
-        <p>
-          {wallet.kind === 'demo' ? 'Demo wallet' : 'Varial wallet'} <code>{wallet.address}</code>
-          {xlm !== undefined && <> &middot; {xlm.toFixed(2)} test XLM</>}{' '}
-          <button className="link" onClick={() => { if (wallet.kind === 'demo') forgetDemoWallet(); setWallet(undefined); setLog([]); }}>forget</button>
-        </p>
-      )}
+    <div className="stack-md">
+      <div className="page-head">
+        <div className="row"><Tag kind="testnet">Stellar testnet</Tag></div>
+        <h1 tabIndex={-1}>Arm Fire Exit</h1>
+        <p className="lead">Three steps: a wallet, the position to protect, then sign.</p>
+      </div>
 
-      <h2>2. Pool and asset</h2>
-      <div className="row">
-        <select aria-label="Pool" value={poolId} onChange={(e) => setPoolId(e.target.value)}>
-          {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-        </select>
-        <select aria-label="Asset" value={asset} onChange={(e) => setAsset(e.target.value)} disabled={!pool}>
-          {pool?.reserves.map((r) => <option key={r.asset} value={r.asset}>{assetName(r.asset)}</option>)}
-        </select>
-      </div>
-      {pool && (
-        <p className="muted">
-          Pool status: <b>{pool.statusName}</b>. {(() => { const r = pool.reserves.find((x) => x.asset === asset); return r ? 'Free cash in this reserve: ' + r.free.toFixed(2) + ' (' + (r.utilisation * 100).toFixed(1) + '% lent out, limit ' + (r.maxUtilisation * 100).toFixed(0) + '%).' : ''; })()}
-        </p>
-      )}
-      {wallet && supply !== undefined && (
-        <p>
-          Your supply in this pool: <b>{fromStroops(supply).toFixed(4)} {assetName(asset)}</b>
-          {supply === 0n && wallet.kind === 'demo' && asset === POOL_XLM(pool) && <> <button disabled={busy} onClick={supplyDemo}>Supply 100 test XLM first</button></>}
-        </p>
-      )}
+      <ol className="stepper">
+        <Step n={1} title="Wallet" done={!!wallet}>
+          {!wallet ? (
+            <div className="row">
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={useDemo}>Use a demo wallet (testnet, recommended)</button>
+              <button type="button" className="btn btn-secondary" disabled={busy} onClick={useVarial}>Connect Varial wallet (experimental)</button>
+            </div>
+          ) : (
+            <div className="stack-sm">
+              <div className="wallet-line">
+                <span className="field-label">{wallet.kind === 'demo' ? 'Demo wallet' : 'Varial wallet'}</span>
+                <code>{wallet.address}</code>
+                <CopyButton text={wallet.address} label="Copy the wallet address" />
+              </div>
+              <div className="readouts">
+                <Readout label="Balance" loading={xlm === undefined}>{xlm !== undefined && <>{money(xlm)} test XLM</>}</Readout>
+              </div>
+              <div>
+                <button type="button" className="btn btn-quiet" onClick={() => { if (wallet.kind === 'demo') forgetDemoWallet(); setWallet(undefined); setLog([]); }}>Forget this wallet</button>
+              </div>
+            </div>
+          )}
+        </Step>
 
-      <h2>3. Arm</h2>
-      <div className="box">
-        This signs <b>three</b> withdrawals of your own position (all, half, a quarter) and gives them to the watcher.
-        They can only send your money <b>back to your own address</b>; nobody can redirect them or add a borrow.
-        If the watcher sees an attack (an oracle price far from normal), it sends one and pays the fee.
-        You cannot un-sign: "Disarm" deletes them from the watcher, and they expire on their own.
-        Lenders only: if you have a loan in this pool, arming is refused.
-      </div>
-      <div className="row">
-        <label>Lasts <select value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={7}>7 days</option><option value={30}>30 days</option></select></label>
-        <button disabled={busy || !wallet || !supply || HOSTED_WITHOUT_WATCHER} onClick={doArm}>Arm Fire Exit</button>
-      </div>
-      {HOSTED_WITHOUT_WATCHER && <p className="muted">Arming is off in the hosted copy: the signed exits go to a watcher on your own computer.</p>}
-      <Log lines={log} />
-    </section>
+        <Step n={2} title="Pool and asset" done={!!wallet && hasSupply}>
+          <div className="two">
+            <label className="field">
+              <span className="field-label">Pool</span>
+              <select value={poolId} onChange={(e) => setPoolId(e.target.value)}>
+                {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
+            </label>
+            <label className="field">
+              <span className="field-label">Asset</span>
+              <select value={asset} onChange={(e) => setAsset(e.target.value)} disabled={!pool}>
+                {pool?.reserves.map((r) => <option key={r.asset} value={r.asset}>{assetName(r.asset)}</option>)}
+              </select>
+            </label>
+          </div>
+          {poolErr ? (
+            <Callout kind="alarm" title="Could not read the pool">
+              <p>{poolErr}</p>
+              <p>Testnet may be busy or reset. Choose the pool again to retry.</p>
+            </Callout>
+          ) : (
+            <div className="readouts" aria-busy={!pool}>
+              <Readout label="Pool status" loading={!pool}>{pool?.statusName}</Readout>
+              <Readout label="Free cash in this reserve" loading={!pool}>{reserve && <>{money(reserve.free)} {assetName(asset)}</>}</Readout>
+              <Readout label="Lent out" loading={!pool}>
+                {reserve && (
+                  <>
+                    {(reserve.utilisation * 100).toFixed(1)}% <span className="readout-sub">of a {(reserve.maxUtilisation * 100).toFixed(0)}% limit</span>
+                    <span className="meter" role="img" aria-label={(reserve.utilisation * 100).toFixed(1) + '% lent out; the pool refuses withdrawals past ' + (reserve.maxUtilisation * 100).toFixed(0) + '%'}>
+                      <span className={'meter-fill' + (reserve.utilisation >= reserve.maxUtilisation ? ' high' : '')} style={{ width: Math.min(100, reserve.utilisation * 100) + '%' }} />
+                      <span className="meter-limit" style={{ left: Math.min(100, reserve.maxUtilisation * 100) + '%' }} />
+                    </span>
+                  </>
+                )}
+              </Readout>
+              {wallet && <Readout label="Your supply in this pool" loading={supply === undefined}>{supply !== undefined && <>{fromStroops(supply).toFixed(4)} {assetName(asset)}</>}</Readout>}
+            </div>
+          )}
+          {wallet && supply === 0n && wallet.kind === 'demo' && asset === POOL_XLM(pool) && (
+            <div><button type="button" className="btn btn-secondary" disabled={busy} onClick={supplyDemo}>Supply 100 test XLM first</button></div>
+          )}
+        </Step>
+
+        <Step n={3} title="Review and arm" done={false}>
+          <div className="two">
+            <div className="check-group">
+              <h3>What signing does</h3>
+              <ul className="check can">{SIGNING.does.map((t) => <li key={t}><Icon name="success" />{t}</li>)}</ul>
+            </div>
+            <div className="stack-sm">
+              <div className="check-group">
+                <h3>What it cannot do</h3>
+                <ul className="check cannot">{SIGNING.cannot.map((t) => <li key={t}><Icon name="fail" />{t}</li>)}</ul>
+              </div>
+              <div className="check-group">
+                <h3>How it stops</h3>
+                <ul className="check stop">{SIGNING.stop.map((t) => <li key={t}><Icon name="info" />{t}</li>)}</ul>
+              </div>
+            </div>
+          </div>
+          <Callout kind="caution" title="Who can arm"><p>{SIGNING.who}</p></Callout>
+          <div className="arm-row">
+            <label className="field arm-days">
+              <span className="field-label">Lasts</span>
+              <select value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={7}>7 days</option><option value={30}>30 days</option></select>
+            </label>
+            <div className="arm-go">
+              {armReason && <p className="disabled-reason" id="arm-reason"><Icon name="info" />{armReason}</p>}
+              <button type="button" className="btn btn-primary" disabled={busy || !wallet || !supply || HOSTED_WITHOUT_WATCHER} onClick={doArm}
+                aria-describedby={armReason ? 'arm-reason' : undefined}>Arm Fire Exit</button>
+            </div>
+          </div>
+        </Step>
+      </ol>
+
+      <section aria-labelledby="activity-title" className="stack-sm">
+        <h2 id="activity-title" className={log.length ? 'h3' : 'sr-only'}>Activity</h2>
+        <Log lines={log} />
+      </section>
+    </div>
   );
 }
-const POOL_XLM = (p?: PoolSnapshot) => p?.reserves.find((r) => r.asset === 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC')?.asset;
 
+function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: ReactNode }) {
+  return (
+    <li className={'step' + (done ? ' done' : '')}>
+      <h2>
+        <span className="step-num" aria-hidden="true">{done ? <Icon name="check" size={20} /> : n}</span>
+        <span><span className="sr-only">Step {n}: </span>{title}</span>
+        {done && <span className="step-state">Done</span>}
+      </h2>
+      {children}
+    </li>
+  );
+}
+
+const POOL_XLM = (p?: PoolSnapshot) => p?.reserves.find((r) => r.asset === 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC')?.asset;

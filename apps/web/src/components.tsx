@@ -171,10 +171,10 @@ export function Readout({ label, children, loading }: { label: string; children?
 
 export function EmptyState({ icon = 'info', title, children }: { icon?: IconName; title: ReactNode; children: ReactNode }) {
   return (
-    <div className="empty">
+    <div className="empty-state">
       <Icon name={icon} size={20} />
       <div>
-        <p className="empty-title">{title}</p>
+        <p className="empty-state-title">{title}</p>
         {children}
       </div>
     </div>
