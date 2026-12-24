@@ -9,7 +9,7 @@ and the raw files are under `docs/evidence/`.
 
 - [x] STEP 1 Setup: workspace, keys script, CI workflow, first commit
 - [x] STEP 2 Check A: public TestnetV2 pool supply + withdraw
-- [ ] STEP 3 Check C: a different account (the watcher) submits Alice's pre-signed exit
+- [x] STEP 3 Check C: a different account (the watcher) submits Alice's pre-signed exit
 - [ ] STEP 4 Core library + unit tests (exit, ladder, store, validateEntry, tamper, expiry)
 - [ ] STEP 5 Watcher (API, loop, ladder firing, alerts) + live forced-trigger run
 - [ ] STEP 6 Detector + February 2026 replay (real mainnet data, read-only)
@@ -55,3 +55,20 @@ and the raw files are under `docs/evidence/`.
   position back to 0. Over-asking withdraws the whole position, as the guide says.
 - Note: SDK 17 XDR objects are property-style (`res.result.results` is not a function). Debug script
   `scripts/tx-info.ts` prints base64 XDR; decode with `stellar xdr decode --type TransactionResult`.
+
+## 2026-12-24 STEP 3: Check C (watcher submits Alice's pre-signed exit) PASSED
+
+Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-exit-public.txt`.
+- Alice supplied 100 XLM: tx `685d4221ae6eb86f211159dd80af47fc2dd9f0714f89a65614844d287d5fa83f`.
+- Alice signed ONE entry with a Keypair signer, default SDK 17 credentials (`addressV2`), expiry
+  latest ledger + 7 x 15,700 = ledger 6,527,275. Stored to a file and reloaded from the text alone.
+- Tamper dry run: same credentials and signature, but `to = Bob` -> simulation REJECTED with
+  `Error(Auth, InvalidAction)`.
+- The WATCHER account (a different account) was the transaction source and fee payer:
+  tx `ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838` (ledger 6,417,377).
+  Alice's position 100.0000055 -> 0. Alice's XLM balance 9899.9483084 -> 9999.948366 (+100.0000576).
+  Watcher's balance 10000 -> 9999.9980342 (paid 0.0019658 XLM in fees). Alice did nothing.
+- Replay dry run of the same, already-fired entry (`docs/evidence/check-c-replay-public.txt`):
+  REJECTED with `Error(Auth, ExistingValue)` (the nonce is used up).
+- Guide vs reality: V2 (address-bound) credentials worked first time on testnet; no need for
+  `authV2: false`. The guide's fallback list for Check C was not needed.

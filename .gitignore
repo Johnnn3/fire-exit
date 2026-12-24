@@ -11,3 +11,4 @@ target
 *.tsbuildinfo
 .vite
 .DS_Store
+data/*.entry.json

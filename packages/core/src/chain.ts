@@ -95,3 +95,14 @@ export async function sendOperation(net: Net, op: xdr.Operation, source: Keypair
   }
   return { hash: sent.hash, ledger: done.ledger };
 }
+
+/** An account's native XLM balance from Horizon, in XLM (undefined if the account does not exist). */
+export async function xlmBalance(net: Net, publicKey: string): Promise<number | undefined> {
+  const horizon = net.horizonUrl ?? 'https://horizon-testnet.stellar.org';
+  const r = await withRetry('horizon account', () => fetch(horizon + '/accounts/' + publicKey));
+  if (r.status === 404) return undefined;
+  if (!r.ok) throw new Error('horizon returned ' + r.status);
+  const j = (await r.json()) as { balances: { asset_type: string; balance: string }[] };
+  const b = j.balances.find((x) => x.asset_type === 'native');
+  return b ? Number(b.balance) : undefined;
+}

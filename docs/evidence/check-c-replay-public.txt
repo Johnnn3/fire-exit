@@ -1,0 +1,2 @@
+﻿stored entry: {"credentialType":"addressV2","address":"GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I","signed":true,"expiresAtLedger":6527275,"ready":{"ready":true,"expired":false,"unsignedBy":[]}}
+replay of the already-fired entry (dry run): REJECTED: simulation failed: HostError: Error(Auth, ExistingValue)

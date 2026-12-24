@@ -1,0 +1,18 @@
+﻿Check C on pool CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+lender  (Alice)   GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I
+fee payer (watcher) GBAKKW6VRSZVO3V2GVLWZ2ENOVBYUDQ42SQPQYY6R2FX7HT665IPMBXW 
+
+1. Alice supplied 100      tx 685d4221ae6eb86f211159dd80af47fc2dd9f0714f89a65614844d287d5fa83f
+   Alice position 100.0000055
+2. Alice signed the exit. entry: {"credentialType":"addressV2","address":"GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I","signed":true,"expiresAtLedger":6527275,"ready":{"ready":true,"expired":false,"unsignedBy":[]}}
+3. Stored to data/check-c.entry.json (760 base64 chars) and reloaded.
+4. Tamper dry run (same signature, to = Bob): REJECTED: simulation failed: HostError: Error(Auth, InvalidAction)
+5. Watcher fired the exit     tx ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838 (ledger 6417377)
+6. Alice position after        0
+   Alice XLM balance            9899.9483084 -> 9999.948366 (+100.0000576)
+   Watcher XLM balance (fee)    10000 -> 9999.9980342 (-0.0019658)
+
+{"check":"C","poolId":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF","asset":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","lender":"GB73YILGRPDZB3CKZI6LFC6W7Z4UI7KSZRTO2GF2QNHY3JOGTRYQXW6I","feePayer":"GBAKKW6VRSZVO3V2GVLWZ2ENOVBYUDQ42SQPQYY6R2FX7HT665IPMBXW","supplyTx":"685d4221ae6eb86f211159dd80af47fc2dd9f0714f89a65614844d287d5fa83f","exitTx":"ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838","validUntilLedger":6527275,"tamper":"REJECTED: simulation failed: HostError: Error(Auth, InvalidAction)","finalSupply":"0"}
+https://stellar.expert/explorer/testnet/tx/685d4221ae6eb86f211159dd80af47fc2dd9f0714f89a65614844d287d5fa83f
+https://stellar.expert/explorer/testnet/tx/ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838
+PASS: the watcher sent Alice's pre-signed exit; the money went back to Alice only.
