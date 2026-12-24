@@ -16,7 +16,7 @@ and the raw files are under `docs/evidence/`.
 - [x] STEP 7 Two-lender attack demo on our own Blend market
 - [x] STEP 8 Web app (Arm, Status, Replay); wallet check B NOT run (needs a human), demo keypair used
 - [x] STEP 9 Extra triggers (LiquidityDrain, PoolStatus) + live checks
-- [ ] STEP 10 Docs, security checklist, fresh-clone test
+- [x] STEP 10 Docs, security checklist, fresh-clone test (from a local clone; the GitHub push, green CI and a clone from GitHub wait for the sign-in)
 
 ## 2026-12-24 STEP 1: setup
 
