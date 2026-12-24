@@ -1,0 +1,19 @@
+Why the live site's footer said "build dev" (accuracy item 6). Read-only fetches of the live site, 2026-12-24T17:28:40Z:
+
+$ curl -s https://fire-exit-blush.vercel.app/ | grep -oE 'assets/[^"]+\.js'
+assets/index-BvO2si-2.js
+
+$ curl -s https://fire-exit-blush.vercel.app/assets/index-BvO2si-2.js | grep -oE 'build.{0,60}'
+build`,` `,C.jsx(`code`,{children:`dev`})]})]})},{})}));export{e 
+
+size in bytes: 259479
+contains the old Replay text "Fires on the": 1 match(es)
+
+$ ls -a .vercel apps/web/.vercel apps/web/dist/.vercel ../.vercel   (no Vercel link on this computer)
+ls: cannot access '.vercel': No such file or directory
+ls: cannot access 'apps/web/.vercel': No such file or directory
+ls: cannot access 'apps/web/dist/.vercel': No such file or directory
+ls: cannot access '../.vercel': No such file or directory
+
+$ npx vercel whoami
+> Run `vercel deploy --temporary` to create a temporary deployment you can claim later, or `vercel login` to log in.

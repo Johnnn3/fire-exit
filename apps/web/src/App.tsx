@@ -7,6 +7,7 @@ import { febTimelines, minSec, type Candle, type FebEvidence } from '@fire-exit/
 import { HOSTED_WITHOUT_WATCHER, REPO_URL } from './config';
 import type { Wallet } from './wallet';
 import { short } from './ui';
+import { isCommitHash } from '../commit-label';
 import candles from '../../../data/feb2026/ustry_usdc_1m.json';
 import evidence from '../../../data/feb2026/evidence.json';
 import backtest from '../../../data/feb2026/backtest-result.json';
@@ -59,7 +60,7 @@ export default function App() {
       <footer>
         <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub: Johnnn3/fire-exit</a> · Stellar testnet only, unaudited ·
         build{' '}
-        {__COMMIT__ === 'dev' ? <code>dev</code> : <a href={REPO_URL + '/commit/' + __COMMIT__} target="_blank" rel="noreferrer"><code>{__COMMIT__}</code></a>}
+        {isCommitHash(__COMMIT__) ? <a href={REPO_URL + '/commit/' + __COMMIT__} target="_blank" rel="noreferrer"><code>{__COMMIT__}</code></a> : <code>{__COMMIT__}</code>}
       </footer>
     </div>
   );

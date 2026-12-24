@@ -159,7 +159,7 @@ This shows the detector WOULD HAVE FIRED in time. It does not prove every exit w
 an exit also needs free cash in the pool at that moment.
 ```
 
-Also keyless: `npm test` (116 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
+Also keyless: `npm test` (121 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
 daily move was 5.13% from the median; the attack day was 9999%; a 25% limit gave no false alarms).
 
 ## 4. Try it live on Stellar testnet
@@ -212,10 +212,15 @@ test pool and on the Blend team's public testnet pool, with your own keys.
 
 ![Status page after firing](docs/screenshots/web-status-fired.png)
 
-**Hosted copy (Vercel or any static host).** Either import the GitHub repository in Vercel with the root folder
-as it is (`vercel.json` builds only the web app into `apps/web/dist`), or upload just the built site from your
-computer with `npm run deploy:web` (builds, then runs the Vercel CLI on `apps/web/dist`; it asks you to log in
-to Vercel the first time). Do not deploy a parent folder: Vercel would publish every file in it. A hosted copy opens on the
+**Hosted copy (Vercel or any static host).** Upload the built site from your computer with
+`npm run deploy:web` ([scripts/deploy-web.ts](scripts/deploy-web.ts); log in once with `npx vercel login`). It
+refuses uncommitted or unpushed work, builds here, checks that the built page carries the commit hash, then
+uploads only `apps/web/dist` to the Vercel project `fire-exit` (another: `npm run deploy:web -- --project <name>`).
+The footer then says "build" and the short hash of the GitHub main commit. Or import the GitHub repository in
+Vercel with the root folder as it is (`vercel.json` builds only the web app into `apps/web/dist`): the footer
+shows the hash only if the project is connected to the repository (Vercel's `VERCEL_GIT_COMMIT_SHA`); a build
+from an uploaded copy has no `.git` folder and says "build unknown" (the first live copy said "build dev" for
+this reason). Do not deploy a parent folder: Vercel would publish every file in it. A hosted copy opens on the
 **Replay Feb 2026** tab, which works fully in the browser: it runs the detector on the attack data by itself and
 shows the false-alarm backtest of the 33 quiet days before it. The **Proof** tab (the real testnet transactions,
 with their saved evidence) works there too. Arm and Status need the watcher, which runs on your own
@@ -384,7 +389,7 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 
 ## 8. How it is tested
 
-- `npm test`: 116 unit tests in 12 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
+- `npm test`: 121 unit tests in 13 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
   pool, mainnet passphrase), the ladder, the exit store (entry encryption), every validation rule, the detector, the
   watcher API (limits, size cap, duplicates, loans, the Host-header guard, signed Disarm), the ladder fallback, restarts and
   unconfirmed sends, all three triggers, the wallet timeout, and the

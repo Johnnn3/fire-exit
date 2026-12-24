@@ -597,3 +597,23 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - README "For judges": "the Replay and Proof tabs work there" (it named only Replay); Arm and Status need a
   local run. Checked on the built copy served under a non-localhost name: Replay runs by itself, Proof lists
   13 testnet transactions with their records, Status says the hosted copy cannot reach a watcher.
+
+## 2026-12-24 Accuracy round, item 6: the footer's "build dev" on the live site
+
+- Why it said "dev": the live bundle (`assets/index-BvO2si-2.js`, fetched from the site) contains the literal
+  `dev`, and it is the round-1 code (it still says "Fires on the"). `vite.config.ts` used Vercel's
+  `VERCEL_GIT_COMMIT_SHA` or GitHub's `GITHUB_SHA`, else `git rev-parse`, else "dev". That copy was built on
+  Vercel's servers from an uploaded copy of the source: an upload has no `.git` folder, and Vercel sets
+  `VERCEL_GIT_COMMIT_SHA` only on deployments from a connected Git repository. Signs that the site is not
+  Git-connected: pushes do not redeploy it, and no `.vercel` link exists on this computer.
+  Saved: `docs/evidence/step13-footer-dev-diagnosis.txt`.
+- Fix: `npm run deploy:web` is now `scripts/deploy-web.ts`. It refuses uncommitted changes and a HEAD that is
+  not GitHub main (after `git fetch`), builds HERE where git knows the commit, checks that the built JS contains
+  the short hash, and uploads only `apps/web/dist` with `vercel deploy --prod --project fire-exit --yes`
+  (`--yes` with `--project`: it never creates a new project by mistake; no link folder to lose when the build
+  empties `dist`).
+- The label logic moved to `apps/web/commit-label.ts` (tested, `test/commit-label.test.ts`, 5 tests): a host
+  variable first, else git with "-dirty" when tracked files changed, else "unknown" instead of "dev". The
+  footer links only a clean 7-character hash to its commit.
+- Checked: `npm run deploy:web` with uncommitted changes stops ("uncommitted changes. Commit and push first")
+  before building. Tests: 121 in 13 files.

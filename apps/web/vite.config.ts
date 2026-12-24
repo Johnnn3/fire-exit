@@ -3,22 +3,22 @@ import react from '@vitejs/plugin-react';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
+import { commitLabel, type GitInfo } from './commit-label';
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
-/** The short commit hash shown in the footer: Vercel's or GitHub's build variable, else git, else "dev". */
-function commitHash(): string {
-  const fromHost = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
-  if (fromHost) return fromHost.slice(0, 7);
+/** git's view of this folder for the footer's build label (see commit-label.ts) */
+function gitInfo(): GitInfo {
+  const git = (args: string) => execSync('git ' + args, { cwd: repoRoot, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   try {
-    return execSync('git rev-parse --short=7 HEAD', { cwd: repoRoot, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || 'dev';
+    return { hash: git('rev-parse --short=7 HEAD') || undefined, dirty: git('status --porcelain --untracked-files=no') !== '' };
   } catch {
-    return 'dev';
+    return {}; // no git, or no .git folder (a build from an uploaded copy)
   }
 }
 
 export default defineConfig({
   plugins: [react(), nodePolyfills({ globals: { Buffer: true } })],
-  define: { __COMMIT__: JSON.stringify(commitHash()) },
+  define: { __COMMIT__: JSON.stringify(commitLabel(process.env, gitInfo)) },
   server: { port: 5173, strictPort: true, fs: { allow: [repoRoot] } },
 });
