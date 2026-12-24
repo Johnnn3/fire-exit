@@ -37,15 +37,19 @@ try {
 }
 if (alreadyOurs && !process.argv.includes('--force')) {
   console.log(ADDRESSES_FILE + ' already holds a market deployed by your ADMIN key. Nothing to do.');
-  console.log('Next: npm run setup:testnet, then npm run demo. (To deploy another one anyway: npm run market:deploy -- --force)');
+  console.log('Next: npm run demo. (To deploy another one anyway: npm run market:deploy -- --force)');
   process.exit(0);
 }
 
-/** Run a program and stop on failure. npm/npx are .cmd files on Windows and need a shell; they get no path arguments. */
+/**
+ * Run a program and stop on failure. npm/npx are .cmd files on Windows and need a shell; for those the whole
+ * command is one fixed string with no path in it (paths go in `cwd`), so nothing needs quoting.
+ */
 function run(cmd: string, args: string[], cwd: string, shell = false) {
-  console.log('\n> ' + [cmd, ...args].join(' ') + '      (in ' + cwd + ')');
-  const r = spawnSync(cmd, args, { cwd, stdio: 'inherit', shell });
-  if (r.status !== 0) throw new Error([cmd, ...args].join(' ') + ' failed (exit code ' + r.status + ')');
+  const line = [cmd, ...args].join(' ');
+  console.log('\n> ' + line + '      (in ' + cwd + ')');
+  const r = shell ? spawnSync(line, { cwd, stdio: 'inherit', shell: true }) : spawnSync(cmd, args, { cwd, stdio: 'inherit' });
+  if (r.status !== 0) throw new Error(line + ' failed (exit code ' + r.status + ')');
 }
 
 try {
@@ -96,7 +100,7 @@ try {
     console.log('\nThe pool is not Active yet. Its backstop may need funding: see the README troubleshooting table.');
     process.exitCode = 1;
   } else {
-    console.log('\nNext: npm run setup:testnet, then npm run demo');
+    console.log('\nNext: npm run demo   (it resets the market itself; npm run setup:testnet does only that reset)');
   }
 } catch (e) {
   console.error('\nMARKET DEPLOY FAILED: ' + String((e as Error).message ?? e));

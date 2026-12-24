@@ -273,3 +273,25 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   After: 6 low (elliptic, browser bundle only, no fix published). Typecheck, 88 tests and the web build pass
   with the new versions.
 - Dependency licences checked: MIT, Apache-2.0 (Stellar SDK, Varial SDK, TypeScript), BSD-2-Clause (dotenv).
+- **Fresh-clone test** (24 Dec, 12:30-12:50). GitHub push still blocked (sign-in needed), so the clone was made
+  from the local repository at commit 1fadce0 (the same commits that will be pushed) into an empty folder, and
+  only the README was followed:
+  - `npm ci`: 75 s, OK. `npm test`: 8 files, 88 tests passed. `npm run typecheck`: clean.
+  - `npm run replay:feb` with NO .env: 14 s, same output as in the README (fires on 00:10, margin 10 min 54 s).
+  - `npm run keys`: 6 brand-new keys, all funded by Friendbot.
+  - `npm run market:deploy`: about 10 minutes (12:35:06-12:44:59), exit 0. Cloned blend-utils b05242df, npm ci,
+    tsc, mock-example on testnet; new pool `CBGHZF6ZYGS4KE3ZPCONWZWEJKUETTWKPQUQZRHK4G4Y6BMUCXZUKYFS` Active.
+    Output: `docs/evidence/step10-fresh-clone-market-deploy.txt` (local folder path replaced by `<clean-folder>`).
+    Running it a second time refuses ("already holds a market deployed by your ADMIN key").
+  - `npm run demo` straight after (no setup:testnet): PASS in 141 s. Alice's exit
+    `5c670b286ecc8fbb6d8a644315cfd69cabe65056a4708830f63bc2ca38c5ff67`, attacker borrow
+    `b50d564f8f74e2fdf3b1eb34a66b02ab7726724e0426acfa3e312aeb8c136490`, Bob STUCK (#1207), LiquidityDrain logged.
+    Output: `docs/evidence/step10-fresh-clone-demo.txt`.
+  - Gaps fixed from this test: the deploy script's "Next:" hint said setup:testnet was needed (it is not); a Node
+    DEP0190 warning (arguments passed with `shell: true`) fixed by passing npm/npx commands as one fixed string.
+  - **Not completed: the web app in the clean clone.** `npm run web` started, then Vite's bundler stopped with
+    "memory allocation of 4498344 bytes failed": the laptop had 554 MB of 6 GB RAM free and almost no commit
+    space left, held by other programs (Fire Exit's own processes were under 100 MB). The same web flow passed
+    end-to-end in Step 8 on the same code. To redo: close other programs, then in the clone run the watcher
+    (DEMO_MODE=1) and `npm run web`. The earlier vitest worker abort (exit code 134) was most likely the same
+    memory shortage.

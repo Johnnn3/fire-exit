@@ -1,0 +1,249 @@
+Fresh-clone test, 24 Dec 2026 12:35:06-12:44:59 (about 10 min). A clean clone of the repo at commit 1fadce0,
+brand-new throwaway keys from `npm run keys`, then `npm run market:deploy`. Output verbatim; only the local folder
+path is replaced by <clean-folder>.
+
+
+> fire-exit@0.1.0 market:deploy
+> tsx scripts/deploy-market.ts
+
+Deploying your own Blend test market on Stellar TESTNET with blend-utils (b05242df) in <clean-folder>\blend-utils
+
+> git clone https://github.com/blend-capital/blend-utils.git <clean-folder>\blend-utils      (in <clean-folder>)
+Cloning into '<clean-folder>\blend-utils'...
+
+> git -c advice.detachedHead=false checkout b05242df      (in <clean-folder>\blend-utils)
+HEAD is now at b05242d Merge pull request #40 from blend-capital/testnet-reset-12-17
+
+> npm ci      (in <clean-folder>\blend-utils)
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 197 packages in 54s
+
+59 packages are looking for funding
+  run `npm fund` for details
+
+> npx tsc      (in <clean-folder>\blend-utils)
+
+wrote <clean-folder>\blend-utils\.env (your ADMIN and WHALE throwaway testnet keys; not printed)
+
+> C:\Program Files\nodejs\node.exe lib\v2\testing-scripts\mock-example.js testnet      (in <clean-folder>\blend-utils)
+Start funding
+GDYP3EJ32Z4B3HJMEU23UZRMJRIGKLX3NV7T5WFYBMBFZDO74M7VNPHU  already funded
+Start funding
+GAHSU7NQFMWPNZNBZMW57ZIMVAJDX3EB4YH64QQVEEAHNUQH5KDRX7YM  already funded
+is simulation error
+xdr:  AAAAAgAAAAAPKn2wKyz25aHLLd/lDKgSO+yB5g/uQhUhAHbSB+qHGwAAJxAAYe/iAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAA=
+simulation:  {
+  _parsed: true,
+  id: undefined,
+  latestLedger: 6418437,
+  events: [ ChildStruct { _attributes: [Object] } ],
+  error: 'HostError: Error(Storage, ExistingValue)'
+}
+Event: AAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAADwAAAAVlcnJvcgAAAAAAAAIAAAADAAAABAAAABAAAAABAAAAAgAAAA4AAAAXY29udHJhY3QgYWxyZWFkeSBleGlzdHMAAAAADQAAACDXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQ==
+ContractError
+    at parseError (file:///<clean-folder>/blend-utils/node_modules/@blend-capital/blend-sdk/dist/esm/response_parser.js:126:16)
+    at invokeSorobanOperation (file:///<clean-folder>/blend-utils/lib/utils/tx.js:92:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async deployStellarAsset (file:///<clean-folder>/blend-utils/lib/v1/deploy/stellar-asset.js:25:5)
+    at async tryDeployStellarAsset (file:///<clean-folder>/blend-utils/lib/v1/deploy/stellar-asset.js:32:16)
+    at async mock (file:///<clean-folder>/blend-utils/lib/v2/testing-scripts/mock-example.js:43:17)
+    at async file:///<clean-folder>/blend-utils/lib/v2/testing-scripts/mock-example.js:24:1 {
+  type: -1000
+}
+Asset already deployed ContractError
+    at parseError (file:///<clean-folder>/blend-utils/node_modules/@blend-capital/blend-sdk/dist/esm/response_parser.js:126:16)
+    at invokeSorobanOperation (file:///<clean-folder>/blend-utils/lib/utils/tx.js:92:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async deployStellarAsset (file:///<clean-folder>/blend-utils/lib/v1/deploy/stellar-asset.js:25:5)
+    at async tryDeployStellarAsset (file:///<clean-folder>/blend-utils/lib/v1/deploy/stellar-asset.js:32:16)
+    at async mock (file:///<clean-folder>/blend-utils/lib/v2/testing-scripts/mock-example.js:43:17)
+    at async file:///<clean-folder>/blend-utils/lib/v2/testing-scripts/mock-example.js:24:1 {
+  type: -1000
+}
+Transaction Hash: 458a86182f8e98ae1e4187987c1d3100a2b375809f582536a79f18448d7944b7
+Tx Submitted!
+Transaction Hash: 297a32c5851d1d32097d29eb1cbd5f8c9076a275a19045832a0fb199ad34457c
+Tx Submitted!
+Successfully deployed Stellar asset contract: BLND:GAHSU7NQFMWPNZNBZMW57ZIMVAJDX3EB4YH64QQVEEAHNUQH5KDRX7YM
+
+Transaction Hash: 3110ccafe3d24886b2c0e64ba8f190cd25a06443a7fdfcd891c7d322cacb4b6c
+Tx Submitted!
+Transaction Hash: 5070fe4be828c691964a3dce23c23b9fd0222d54eddbce0b64284c30c63d81ba
+Tx Submitted!
+Successfully deployed Stellar asset contract: USDC:GAHSU7NQFMWPNZNBZMW57ZIMVAJDX3EB4YH64QQVEEAHNUQH5KDRX7YM
+
+Transaction Hash: 915f9d63b78c91639c4b7c8298f81e83a9ab9ee1a7e589f6cc8659430fee3da5
+Tx Submitted!
+Transaction Hash: 66da7418d4c29562abbf7ca5c8362b2e4cd384dead1e1c4bf51947bfc11ee99b
+Tx Submitted!
+Successfully deployed Stellar asset contract: wETH:GAHSU7NQFMWPNZNBZMW57ZIMVAJDX3EB4YH64QQVEEAHNUQH5KDRX7YM
+
+Transaction Hash: e498f96665dd58bd26f8e216491b2f3ccbf5c65775f8fdd78d1ebe443629a0f4
+Tx Submitted!
+Transaction Hash: 0f842b688817eec414ec42bcf07ec5a51627a37b5b908f0c2524194f6d8d5e06
+Tx Submitted!
+Successfully deployed Stellar asset contract: wBTC:GAHSU7NQFMWPNZNBZMW57ZIMVAJDX3EB4YH64QQVEEAHNUQH5KDRX7YM
+
+Deploying Comet Factory...
+Transaction Hash: 7646ec696f6a694b56ca932d518d45b925894ea06e1b4ff9f456d24ecff6656a
+Tx Submitted!
+Transaction Hash: ec2bd43f98299241fd0b20c8c9ad9b28875b57b958d7f1a255fc4a8592971090
+Tx Submitted!
+Transaction Hash: f7695838a8e656b2260a3df75149185900e9009729df7e65717074cd0c4c338f
+Tx Submitted!
+Transaction Hash: 566643ab3c2f47e45954c71eaf560fe592c396529c54eb5a1923c712e54b9573
+Tx Submitted!
+Transaction Hash: e11c0a35a1e3b0578f50bb27172961702143772db157196f8ebddd0133273008
+Tx Submitted!
+Transaction Hash: a9a7c6c228766c29143f02901149b16d900407507b71261bb47de44792924049
+Tx Submitted!
+Transaction Hash: b4c5c8b6e444c2a3af7dea497c9a7a902869121ae545e189535d57c5d48a606e
+Tx Submitted!
+Successfully deployed Comet contract.
+
+Transaction Hash: 7433ceaf0eb7fe1700c9f984d8a226b519f5c77cc4754d00d21f0a26eda0af0b
+Tx Submitted!
+Transaction Hash: e9d3deb6939d95c006ddb147ebcce34ed566fe975692f1ded05e900d8f1ac5e8
+Tx Submitted!
+Successfully deployed Comet contract.
+
+Transaction Hash: 73a030e81643d4e4b699e3a12b0de625b8b2bebfc7f333181eb288255a3f6e8a
+Tx Submitted!
+Transaction Hash: 241b4324a9ff954b040e359c54e24246f84118900086da678e8841b522de0cb5
+Tx Submitted!
+Transaction Hash: 36206021bab0dbac915ef78a62159f179316abe5020d81f313a33179fac9823f
+Tx Submitted!
+Transaction Hash: 156b61674ce23d961e15d66123ec68666cf48d6a120dbc63ad4f598f66a43cb8
+Tx Submitted!
+Transaction Hash: 6e64d88fcb966b1c93afba5d6a57c2c668cf116dd310ed820fba36a8f983a4ea
+Tx Submitted!
+Transaction Hash: 531d461680113dabeee184f612671b739850e2c1ea6a525ac0666aa2d2069872
+Tx Submitted!
+Successfully deployed and setup the mock Oracle contract.
+
+Transaction Hash: 699c680a176d8e9187c0e98091c0c547aa049f1bbeafd43c6f196d891b7e873a
+Tx Submitted!
+Transaction Hash: 5a471bc9dd1cf7426f1a26111a25a47f7a8d6330da2266d69a1975e265c508b3
+Tx Submitted!
+Transaction Hash: 31e79033fcf812d900a859073cd118017087980e45267a7b7ef9996e06c1682a
+Tx Submitted!
+Transaction Hash: 986de197fde87d02feb72d36492ddd618ba4938ede6a0a3edae9c860e8f135db
+Tx Submitted!
+Transaction Hash: f0e181110a51979e5e21ef7ed1984f30c38645e291c5ecb77860620fbdc7d741
+Tx Submitted!
+Transaction Hash: 63f9c0d6712043c98a0352b35a19713f3f959edd4af402de0a0f4b8a9f737a95
+Tx Submitted!
+Transaction Hash: 9f8a3790569e3fcff9065bff12163d2bdfc09965447bef0ee343002c1c567e5a
+Tx Submitted!
+Transaction Hash: 5910a8afffeab6ef1c0f13591f1f411f517e6e836e96cad996dcde790168a428
+Tx Submitted!
+Transaction Hash: 9e7a409ea5862945638a0bc6d5ccb6499cfabb2fd976b70baf0276cd2779583b
+Tx Submitted!
+Transaction Hash: c858af88ad82d3227a43292ee92cd521d504a1821249f72e368d280c69996e81
+Tx Submitted!
+Transaction Hash: 38fdc9053b851f56f63ccc9d466e9e2f55c996aa5a08aef564af02f7311998bd
+Tx Submitted!
+Transaction Hash: f368d0aa750b8b06aa6a8393c22f182907426d8f7c45cc9b18e33d77e93bc9de
+Tx Submitted!
+Transaction Hash: 737a1eeb4c4c3ad93ac41bd9e899a74275084ce4883a30b0a5232d8877be9705
+Tx Submitted!
+Transaction Hash: b48f5a7e2aa1aafb61ddcdc595a5778b7f86a01743ba7534bbeb7a82e7bec224
+Tx Submitted!
+Transaction Hash: 263bff99f90a34fb3ae256934ba75431ecb29c3e7c95c39148f282c69f92d17d
+Tx Submitted!
+Sucessfully deployed Blend contracts
+
+Transaction Hash: f93bb6b95d5137c7f104dddbc74a95c210427c3d7f3ae13f20cc18e1727af6be
+Tx Submitted!
+Transaction Hash: aa63dade7744f2397037efba5449a2d26650edb78f945353698dcd41288dd4c4
+Tx Submitted!
+Successfully deployed TestnetV2 pool.
+
+Transaction Hash: c59a99968b1b3940ff1779b0db83f33218404aea0ac978f28de596d04a375f3c
+Tx Submitted!
+Transaction Hash: bbba2acb5a2bd313b7793028f6ddb75ac2ee2681f6aeadc527fbf048ad5ac3ac
+Tx Submitted!
+Successfully set CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC reserve.
+
+Transaction Hash: bef6df67833fa400a73221d1598f68db5a622cd1dd1b64dc04c74a0979c09195
+Tx Submitted!
+Transaction Hash: 9798a345f4e31b0af07d2cc627a34f9393861c1822d6df2d0749a9aa4a655958
+Tx Submitted!
+Successfully set CA5U5R3FLGPK5ANCVFYIDYDDCFGCQPUMHU6CY66QJQBRC27XCIMU3L5K reserve.
+
+Transaction Hash: 9b3f93d95c81ab1ac2eecd60051828607d21d54a155f4150a8810f1716c17a25
+Tx Submitted!
+Transaction Hash: 804c3ef08c65f2be8ef2c339378893fa1b34a435498a8a45e93be280fbfb907c
+Tx Submitted!
+Successfully set CD6UJNSCI4KVFFCDQF4KTGENQFZ4HZQKMDVYFBOMMA3O7D4ZAEMONSH4 reserve.
+
+Transaction Hash: a11886bc0928f166e484524be9778e1dc531d626689cbad8f611489a7c7c37ff
+Tx Submitted!
+Transaction Hash: e18bdfd7bb8a1e3cd409a48b33830e2f301127182805a56417a16e9f7f66abf1
+Tx Submitted!
+Successfully set CAQVTV2FSE75KD6YX7TOLUOFLL254B6SBQTRD5I5WKMYBV7EZD7SZ3J5 reserve.
+
+Transaction Hash: 091ee6e386d9fbb3651be8402b28f2b3fad69c9598e4e48ca0ab736dda291015
+Tx Submitted!
+Transaction Hash: 2f0901d4c0f29275fa53f3cfa5169f9a89b30a5bdbe884057ab06ef30747b1b3
+Tx Submitted!
+Transaction Hash: 41dfd360b92b58bd03a664e0e917cd28877ad460175366f31ccda33c2e7a7b46
+Tx Submitted!
+Transaction Hash: 6251179d082899cebd74bbd576b48bd3ecae83dc4f80ce3ffaabc271c4866de2
+Tx Submitted!
+Transaction Hash: 1d8dd0757a4ec1220f420df34b999710a3c1b6f63feabb99882e935123fb03a2
+Tx Submitted!
+Transaction Hash: f3c052c6fc0bdb4744704c8efc84f9d72f5ef18526e2122217068434dd8913d5
+Tx Submitted!
+Transaction Hash: aa6fe6ae2100f28d23670bd4b1e8eb9f5b9ff01e6b0c6c4b6d5cdf1a189224b4
+Tx Submitted!
+Transaction Hash: 5ee4d8be9df71c470ad0d7de540dfdd70e7774096c4ff8045d9e561843eabab5
+Tx Submitted!
+Transaction Hash: 6c9a2ccd7768500257739264e0f61fd35a95e59db41814b856f56c90df085fd7
+Tx Submitted!
+Successfully setup pool backstop
+
+
+Transfer blnd admin to emitter
+Transaction Hash: 503b3aa5b9315f9f55c87cf0d6273030e5f3b86aba2f6d5925316f964dfd829d
+Tx Submitted!
+
+Minting tokens to whale
+Transaction Hash: de698392c52cc1cc5a65b89f495c11c05c22cd7db2f5958a63bd10eca9c56654
+Tx Submitted!
+Transaction Hash: 2cf8bcdc580a4f63c6a7889fcf8b5b9155a32b7614e242e10007f52b7d5134e5
+Tx Submitted!
+Transaction Hash: 75b2efdc9ba2cd1ce96fdf59c2e8f4143929cda79486f978aae9bf2c25b07e5e
+Tx Submitted!
+Transaction Hash: 49251a5e0d4899b67e05607a84ed14af814a9896f7cdfcc59b8a5c83fb196767
+Tx Submitted!
+Transaction Hash: e87ccebe2df6103608dbfca47276d098eedf9f5b85f1c727aa9dda82b9da32e5
+Tx Submitted!
+
+Whale Supply tokens to Testnet pool
+Transaction Hash: fe7baf66b482e1a1a73a335cde8c224b0b4992a5ed67fe5e2a76039616ea73d9
+Tx Submitted!
+
+Whale Borrow tokens from Testnet pool
+Transaction Hash: 48c5eeca0cb68a782bc56dc7af91a41d30efff3391e21acdfa7344822973aaa0
+Tx Submitted!
+Transaction Hash: b08da74698a294114c1bb509f094f762405740ff7f3b03181de6413caa75c472
+Tx Submitted!
+
+(An "already deployed" or "ExistingValue" error for native XLM above is expected: the XLM wrapper already exists on testnet.)
+(node:580) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Market deployed and copied to data/testnet.addresses.json:
+  pool    CBGHZF6ZYGS4KE3ZPCONWZWEJKUETTWKPQUQZRHK4G4Y6BMUCXZUKYFS  "TestnetV2"  status 0 (Active)
+  oracle  CAQOO4FYSNTWXWTTSLKXEAMBQNSPGN4PY2VGSLEBQFPFAJPIVCU37O7Y
+  USDC    CAQVTV2FSE75KD6YX7TOLUOFLL254B6SBQTRD5I5WKMYBV7EZD7SZ3J5
+  wETH    CA5U5R3FLGPK5ANCVFYIDYDDCFGCQPUMHU6CY66QJQBRC27XCIMU3L5K
+
+Next: npm run setup:testnet, then npm run demo

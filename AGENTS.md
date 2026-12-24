@@ -13,7 +13,7 @@ Stellar **testnet only**: every live command refuses any other network. No key i
 ## 2. Live testnet: the attack demo (THE one command is `npm run demo`)
 
     npm run keys              # makes .env with throwaway testnet keys and funds them (Friendbot); prints public keys only
-    npm run market:deploy     # one time, several minutes: deploys your own Blend test market with blend-utils (cloned to ../blend-utils)
+    npm run market:deploy     # one time, about 10 minutes: deploys your own Blend test market with blend-utils (cloned to ../blend-utils)
     npm run demo              # about 2 minutes: Alice (armed) gets out, Bob (not armed) is stuck
 
 `npm run demo` starts its own watcher (DEMO_MODE=1) and resets the market itself.

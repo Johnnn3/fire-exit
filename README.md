@@ -131,7 +131,7 @@ tested:
 
 ```
 npm run keys                     # if you have not already
-npm run market:deploy            # one time: deploys YOUR Blend test market (several minutes)
+npm run market:deploy            # one time: deploys YOUR Blend test market (about 10 minutes)
 npm run demo                     # the demo: about 2 minutes
 ```
 
@@ -190,6 +190,7 @@ Links open stellar.expert.
 | **Attack demo run 6: mock oracle price jump** | [b74f2f4e…](https://stellar.expert/explorer/testnet/tx/b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9) | [step9-demo-run6-delay30.txt](docs/evidence/step9-demo-run6-delay30.txt) |
 | **Attack demo run 6: Alice's exit (OracleJump trigger)** | [9a2ca8b1…](https://stellar.expert/explorer/testnet/tx/9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382) | [step9-demo-run6-delay30.txt](docs/evidence/step9-demo-run6-delay30.txt) |
 | Attack demo run 6: attacker's borrow (after which Bob is refused with #1207) | [c48f2cfb…](https://stellar.expert/explorer/testnet/tx/c48f2cfb43563bfdb078701e140ecbdcf36d060356c83c60c821b4f7b419c50d) | [step9-demo-run6-delay30.txt](docs/evidence/step9-demo-run6-delay30.txt) |
+| Attack demo run 7, from a clean clone with new keys and a newly deployed market (`npm run market:deploy`): Alice's exit | [5c670b28…](https://stellar.expert/explorer/testnet/tx/5c670b286ecc8fbb6d8a644315cfd69cabe65056a4708830f63bc2ca38c5ff67) | [step10-fresh-clone-demo.txt](docs/evidence/step10-fresh-clone-demo.txt) |
 | Attack demo run 4: Alice's exit | [4e3b69d9…](https://stellar.expert/explorer/testnet/tx/4e3b69d9aadf5cc2f3f7bac73e6f0909fa97dbb6f7550ba2ca9bf4cd3aef4859) | [step7-demo-run4-delay30.txt](docs/evidence/step7-demo-run4-delay30.txt) |
 | Attack demo run 5, attacker delay 0 (failure case): attacker borrows first, all of Alice's rungs fail | [705864a4…](https://stellar.expert/explorer/testnet/tx/705864a4f57a314979a2a74dab77e21dc00aad318be2a243e6ffb3c0d1daa86e) | [step7-demo-run5-delay0-failure-case.txt](docs/evidence/step7-demo-run5-delay0-failure-case.txt) |
 | PoolStatus live: the admin puts the pool on ice | [0c692361…](https://stellar.expert/explorer/testnet/tx/0c692361d4b741374b26a34e0a5cea319ee86eb66df7558fced3f82ae90d09c9) | [step9-pool-status-live.txt](docs/evidence/step9-pool-status-live.txt) |
@@ -198,7 +199,8 @@ Links open stellar.expert.
 | Web app (headless browser test): demo wallet supplies 100 XLM | [341a661c…](https://stellar.expert/explorer/testnet/tx/341a661ccfe236b1a67e71122efc81456ac9be2d73c4192ca51ddcb6f8aff937) | [step8-web-e2e.txt](docs/evidence/step8-web-e2e.txt) |
 | Web app: armed, then "Fire now": ALL fired | [593bcd2e…](https://stellar.expert/explorer/testnet/tx/593bcd2e9aba240e81449e5da9fbe68c0673001f891f6847179308ae808a8875) | [step8-web-e2e.txt](docs/evidence/step8-web-e2e.txt) |
 
-Six attack-demo runs in total: with a 30 s attacker delay (runs 1, 2, 4, 6) Alice's exit landed every time,
+Seven attack-demo runs in total (the seventh from a clean clone with brand-new keys and a freshly deployed
+market: [step10-fresh-clone-demo.txt](docs/evidence/step10-fresh-clone-demo.txt)): with a 30 s attacker delay (runs 1, 2, 4, 6, 7) Alice's exit landed every time,
 5 to 10 s after the price jump was confirmed, and Bob was stuck every time. With no delay (runs 3 and 5) the
 attacker borrowed first and both lenders were stuck: see Limits.
 
@@ -256,7 +258,7 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 - `npm run typecheck`: TypeScript strict mode. CI runs both on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - `npm run replay:feb` and `npm run backtest`: the detector on real mainnet data.
 - Live testnet runs, saved in [docs/evidence/](docs/evidence/): Checks A and C, the watcher's forced fire,
-  six attack-demo runs, the PoolStatus check, and a headless-browser test of the web app
+  seven attack-demo runs, the PoolStatus check, and a headless-browser test of the web app
   ([screenshots](docs/screenshots/)).
 - Not done: a Rust policy contract (optional in the plan; skipped).
 
