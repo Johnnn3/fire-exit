@@ -591,3 +591,9 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   the saved data) and "Whoever runs the watcher can send your signed exit at any time before it expires ...".
   Next steps: "a MarketJump trigger that watches the Stellar DEX trades an oracle averages would have given
   about 4 more minutes in February" (4 min 27 s in the replay). Nothing was built for it.
+
+## 2026-12-24 Accuracy round, item 7: the box names both working tabs
+
+- README "For judges": "the Replay and Proof tabs work there" (it named only Replay); Arm and Status need a
+  local run. Checked on the built copy served under a non-localhost name: Replay runs by itself, Proof lists
+  13 testnet transactions with their records, Status says the hosted copy cannot reach a watcher.

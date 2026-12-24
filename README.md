@@ -4,8 +4,8 @@
 
 > **For judges**
 >
-> - **Live site:** https://fire-exit-blush.vercel.app/ (the Replay tab works there; the hosted copy has no
->   watcher, so arming an exit needs a local run).
+> - **Live site:** https://fire-exit-blush.vercel.app/ (the Replay and Proof tabs work there; the hosted copy
+>   has no watcher, so arming an exit (the Arm and Status tabs) needs a local run).
 > - **No keys, about 2 minutes:** the watcher's detector on the real February 2026 attack data. The watcher we
 >   built reads the pool's oracle, which showed the fake price from 00:15:22 UTC: it would have sent the exit
 >   by about 00:15:42, **6 min 27 s before the first borrow**. A trigger on the DEX market itself (not built;
