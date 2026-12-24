@@ -628,3 +628,49 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   exit 0: PASS, supply `5f72e5ee…`, exit `4e7eec14…`, tamper refused with `Error(Auth, InvalidAction)`; both
   transactions successful on Horizon testnet (ledgers 6422052 and 6422054).
 - Saved: `docs/evidence/step13-clean-clone.txt` (no secret key in it: scanned).
+
+## 2026-12-24 Redesign, step 1 (branch `redesign`): new shell, Replay and Proof pages
+
+Following the redesign brief ("The window"): front end only. No signing, validation, ladder, detector, watcher,
+trigger or script logic changed. Not deployed: the live site still serves main.
+
+- Routes on the History API (`apps/web/src/router.tsx`, no router library): `/` Replay, `/proof`, `/arm`,
+  `/status`. Back, forward and refresh work; an unknown path says "Page not found". `vercel.json` (and
+  `apps/web/public/vercel.json` for a dist-only upload) rewrites every path to `index.html` so deep links load.
+- Page words live in `apps/web/src/content.ts`. The limits and "how it works" text are the README's own words, and
+  `apps/web/test/content.test.ts` fails if the two drift. Every number, time and hash still comes from the data
+  files through `apps/web/src/replayModel.ts` (the same `febTimelines` as `npm run replay:feb`). Two limits had
+  been shortened on the old page. They now carry the README's full text: Disarm, including "not tested with a
+  real wallet", and Restarts.
+- Replay page:
+  - The hero has the headline and a "Testnet prototype, unaudited" tag. The 6 min 27 s sign plate keeps its
+    caveat, and on a phone it sits right under the headline. Checked by script: the plate and its caveat are
+    fully visible without scrolling at 1366x768 and at 390x844.
+  - A to-scale incident timeline: horizontal from 768 px, vertical below. Its positions are tested against the
+    brief's 2.4 / 37.0 / 39.3 / 81.7 / 83.8 / 99.7 / 8.6 %. The DEX marker ("not implemented") stays off until
+    its toggle is switched on. There is a detail strip, plus a list for screen readers.
+  - The detector has five native radios, recomputed on change and announced politely. The "All five limits
+    catch this spike." sentence is computed.
+  - The minute table and the thresholds table are in closed accordions, with the FIRE row and the 5/6/25% rows
+    always visible. "What it cannot do" is always open.
+- Proof page:
+  - One accordion per run, the first one open, each with an outcome word and a step count. Several can be open
+    at once; there are Expand all and Collapse all buttons.
+  - `/proof#run-5` (and the other fragments) opens the run and scrolls to it. Opening a run puts its fragment
+    in the address without scrolling.
+  - Each step has a copy button for its hash and named tx / output / record links. The contract IDs (9) are in
+    an accordion.
+- Hosted notice: one line on Replay and Proof, with "Run it locally" opening the full text and the commands
+  (with copy buttons); it is open from the start on Arm and Status. There is no notice in local mode.
+- Fonts: four self-hosted woff2 files, latin subset (Archivo variable, Source Serif 4, IBM Plex Mono 400 and 600;
+  SIL OFL 1.1, licences in `apps/web/src/fonts/`). Two of them are preloaded by a small plugin in `vite.config.ts`.
+- Tests: `apps/web/test/` adds 68 tests (jsdom, a dev dependency, MIT). They cover routes and deep links,
+  back/forward and focus, the hosted notice in each mode, the accordions (toggle, several open, ARIA wiring,
+  inert when closed, keyboard focus, no scroll on a normal toggle, fragments on load and on hashchange, expand
+  and collapse all), every threshold's result and announcement, and the README text. `npm run typecheck` now
+  also checks the web app. Total: 189 tests in 19 files.
+- Bundle, main page JS: 263.29 kB (81.95 kB gzip) before, 299.25 kB (94.05 kB gzip) after. CSS: 2.46 kB before,
+  31.49 kB (7.24 kB gzip) after. Fonts: 85 kB in 4 files. Arm and Status still load on demand; they are not
+  restyled yet (next step).
+- No horizontal overflow at 320, 390, 768, 1024, 1366 or 1920 px on Replay and Proof. The old Status page
+  overflows by 1 px at 390; it is the next step.
