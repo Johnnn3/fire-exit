@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { Networks, TransactionBuilder } from '@stellar/stellar-sdk';
-import { readmeProofRows, allProofHashes, TX_RECORDS_DIR } from '../scripts/lib/proof-table.js';
+import { readmeProofRows, allProofHashes, TX_RECORDS_DIR, PROOF_STEPS_FILE, type ProofStepsFile } from '../scripts/lib/proof-table.js';
 
 const rows = readmeProofRows();
 
@@ -54,6 +54,38 @@ describe('saved transaction records (docs/evidence/tx-records)', () => {
       const rec = JSON.parse(readFileSync(TX_RECORDS_DIR + '/' + hash + '.json', 'utf8'));
       const tx = TransactionBuilder.fromXDR(rec.envelope_xdr, Networks.TESTNET);
       expect(Buffer.from(tx.hash()).toString('hex')).toBe(hash);
+    }
+  });
+});
+
+describe('the Proof tab list (data/testnet-proof.json)', () => {
+  const proof = JSON.parse(readFileSync(PROOF_STEPS_FILE, 'utf8')) as ProofStepsFile;
+
+  it('is testnet only and every step belongs to a listed group', () => {
+    expect(proof.network).toBe('testnet');
+    expect(proof.steps.length).toBeGreaterThan(5);
+    const groups = new Set(proof.groups.map((g) => g.id));
+    for (const s of proof.steps) expect(groups.has(s.group), s.label).toBe(true);
+    for (const g of groups) expect(proof.steps.some((s) => s.group === g), g).toBe(true);
+  });
+
+  it('every hash appears in the evidence file named with it (nothing hand-typed)', () => {
+    for (const s of proof.steps) {
+      expect(s.hash, s.label).toMatch(/^[0-9a-f]{64}$/);
+      expect(existsSync(s.evidence), s.evidence).toBe(true);
+      expect(readFileSync(s.evidence, 'utf8').includes(s.hash), s.label + ': ' + s.hash + ' not in ' + s.evidence).toBe(true);
+    }
+  });
+
+  it('every hash has a saved Horizon record', () => {
+    for (const s of proof.steps) expect(existsSync(TX_RECORDS_DIR + '/' + s.hash + '.json'), s.hash).toBe(true);
+  });
+
+  it('every contract ID appears in the file named as its source', () => {
+    expect(proof.contracts.length).toBeGreaterThan(3);
+    for (const c of proof.contracts) {
+      expect(c.id, c.label).toMatch(/^C[A-Z2-7]{55}$/);
+      expect(readFileSync(c.source, 'utf8').includes(c.id), c.label + ' not in ' + c.source).toBe(true);
     }
   });
 });

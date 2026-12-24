@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react';
 import {
   arm, watcherClient, positionOf, poolSnapshot, xlmBalance, sendOperation, submitOp, supplyRequest,
-  ledgerToDate, fromStroops, txLink, PriceWatch, DEFAULTS, type PoolSnapshot,
+  ledgerToDate, fromStroops, txLink, EXPLORER_CONTRACT, PriceWatch, DEFAULTS, type PoolSnapshot,
 } from '@fire-exit/core';
 import { NET, WATCHER_URL, POOLS, assetName, HOSTED_WITHOUT_WATCHER, REPO_URL } from './config';
 import { demoWallet, forgetDemoWallet, fundWithFriendbot, connectVarial, type Wallet } from './wallet';
 import candles from '../../../data/feb2026/ustry_usdc_1m.json';
 import evidence from '../../../data/feb2026/evidence.json';
+import proof from '../../../data/testnet-proof.json';
 
-type Page = 'arm' | 'status' | 'replay';
+type Page = 'replay' | 'proof' | 'arm' | 'status';
+const TABS: { id: Page; label: string }[] = [
+  { id: 'replay', label: 'Replay Feb 2026' },
+  { id: 'proof', label: 'Proof' },
+  { id: 'arm', label: 'Arm' },
+  { id: 'status', label: 'Status' },
+];
 const watcher = watcherClient(WATCHER_URL);
 const short = (s: string) => s.slice(0, 6) + '...' + s.slice(-4);
 const fmtDate = (d: Date) => d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK time';
@@ -23,16 +30,18 @@ export default function App() {
         <h1>Fire Exit</h1>
         <p className="sub">A pre-signed emergency exit for Blend lenders. Stellar <b>testnet</b> prototype, unaudited.</p>
         <nav>
-          {(['arm', 'status', 'replay'] as Page[]).map((p) => (
-            <button key={p} className={page === p ? 'tab on' : 'tab'} onClick={() => setPage(p)}>
-              {p === 'arm' ? 'Arm' : p === 'status' ? 'Status' : 'Replay Feb 2026'}
+          {TABS.map((t) => (
+            <button key={t.id} className={page === t.id ? 'tab on' : 'tab'} onClick={() => setPage(t.id)}>
+              {t.label}
             </button>
           ))}
         </nav>
       </header>
       {HOSTED_WITHOUT_WATCHER && (
         <div className="banner amber">
-          This is the hosted copy. The <b>Replay Feb 2026</b> tab works here. <b>Arm</b> and <b>Status</b> need the Fire Exit
+          This is the hosted copy. The <b>Replay Feb 2026</b> tab works here, and the{' '}
+          <button className="link" onClick={() => setPage('proof')}>Proof</button> tab lists the real testnet transactions,
+          each with its saved evidence. <b>Arm</b> and <b>Status</b> need the Fire Exit
           watcher, which runs on your own computer because it holds the key that pays the fees. To try them, run the app
           locally: <code>npm run keys</code>, <code>npm run watcher</code>, <code>npm run web</code> (see the{' '}
           <a href={REPO_URL} target="_blank" rel="noreferrer">README</a>).
@@ -42,6 +51,7 @@ export default function App() {
       {page === 'arm' && <ArmPage wallet={wallet} setWallet={setWallet} />}
       {page === 'status' && <StatusPage wallet={wallet} />}
       {page === 'replay' && <ReplayPage />}
+      {page === 'proof' && <ProofPage />}
     </div>
   );
 }
@@ -316,6 +326,61 @@ function ReplayPage() {
           </table>
         </>
       )}
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------ Proof
+const repoFile = (path: string) => REPO_URL + '/blob/main/' + path;
+function ProofPage() {
+  return (
+    <section>
+      <h2>Proof it works: real transactions on Stellar testnet</h2>
+      <p className="muted">
+        Each step below is a real testnet transaction from a saved run. <b>tx</b> opens it on stellar.expert;{' '}
+        <b>output</b> is the full saved output of the run; <b>record</b> is Horizon's copy of the transaction, kept in the
+        repository because Stellar resets its testnet from time to time (then the stellar.expert links stop working).
+        A unit test checks that every hash here appears in the output it came from, so none is typed by hand.
+        Mocked: the oracle price jump (an admin sets it) and the attacker's delay (a setting). Test money only.
+      </p>
+      {proof.groups.map((g) => (
+        <div key={g.id} className="card">
+          <h3>{g.title}</h3>
+          <p className="muted">{g.intro}</p>
+          <table>
+            <tbody>
+              {proof.steps.filter((s) => s.group === g.id).map((s) => (
+                <tr key={s.hash}>
+                  <td className="step"><b>{s.label}</b><br /><code>{s.hash.slice(0, 8)}…</code></td>
+                  <td>{s.proves}</td>
+                  <td className="links">
+                    <a href={txLink(s.hash)} target="_blank" rel="noreferrer">tx</a>{' · '}
+                    <a href={repoFile(s.evidence)} target="_blank" rel="noreferrer">output</a>{' · '}
+                    <a href={repoFile('docs/evidence/tx-records/' + s.hash + '.json')} target="_blank" rel="noreferrer">record</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      <h2>Contract IDs (testnet)</h2>
+      <table>
+        <tbody>
+          {proof.contracts.map((c) => (
+            <tr key={c.id}>
+              <td>{c.label}</td>
+              <td><a href={EXPLORER_CONTRACT + c.id} target="_blank" rel="noreferrer"><code>{short(c.id)}</code></a></td>
+              <td className="links"><a href={repoFile(c.source)} target="_blank" rel="noreferrer">source</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted">
+        More: every row of the README's proof table, with its output file, is in{' '}
+        <a href={REPO_URL + '#5-proof-it-works-stellar-testnet'} target="_blank" rel="noreferrer">section 5 of the README</a>.
+        To re-check every hash live on Horizon testnet: <code>npm run verify:evidence</code>.
+      </p>
     </section>
   );
 }

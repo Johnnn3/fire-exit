@@ -1,6 +1,6 @@
 // Reads the "Proof it works" table of README.md: for each row, its label, the TESTNET transaction hashes it
 // links to, and the evidence file it names. Pure (no network), so a unit test can use it too.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 export interface ProofRow {
   what: string;
@@ -9,7 +9,11 @@ export interface ProofRow {
   evidenceFile?: string;
 }
 
+/** data/testnet-proof.json: the headline steps shown on the web app's Proof tab. */
 export interface ProofStepsFile {
+  note: string;
+  network: 'testnet';
+  groups: { id: string; title: string; intro: string }[];
   steps: { label: string; hash: string; evidence: string; proves: string; group: string }[];
   contracts: { label: string; id: string; source: string }[];
 }
@@ -44,11 +48,9 @@ export const PROOF_STEPS_FILE = 'data/testnet-proof.json';
 export function allProofHashes(readme = 'README.md', steps = PROOF_STEPS_FILE): { hash: string; evidenceFile?: string; what: string }[] {
   const out = new Map<string, { hash: string; evidenceFile?: string; what: string }>();
   for (const r of readmeProofRows(readme)) for (const h of r.hashes) out.set(h, { hash: h, evidenceFile: r.evidenceFile, what: r.what });
-  try {
+  if (existsSync(steps)) {
     const j = JSON.parse(readFileSync(steps, 'utf8')) as ProofStepsFile;
     for (const s of j.steps) if (!out.has(s.hash)) out.set(s.hash, { hash: s.hash, evidenceFile: s.evidence, what: s.label });
-  } catch {
-    /* the Proof tab's list is optional */
   }
   return [...out.values()];
 }

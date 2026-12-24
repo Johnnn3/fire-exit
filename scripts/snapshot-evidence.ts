@@ -1,10 +1,11 @@
-// scripts/snapshot-evidence.ts     run: npm run snapshot:evidence      (reads Horizon TESTNET; no keys needed)
+// scripts/snapshot-evidence.ts     run: npm run snapshot:evidence  [-- --force]   (reads Horizon TESTNET; no keys needed)
 //
 // Stellar resets its testnet from time to time, and then every testnet transaction disappears. This saves the
 // public record of each transaction we cite (the README proof table and data/testnet-proof.json) to
 // docs/evidence/tx-records/<hash>.json, so the proof outlives a reset. Each file keeps the signed transaction
 // itself (envelope_xdr): its hash can be recomputed offline, which the unit test in test/evidence.test.ts does.
-import { mkdirSync, writeFileSync } from 'node:fs';
+// A record already saved is kept as it is (after a reset Horizon could not give it again); --force fetches it anew.
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { assertTestnet, TESTNET_HORIZON } from '@fire-exit/core';
 import { net } from './lib/env.js';
 import { allProofHashes, TX_RECORDS_DIR } from './lib/proof-table.js';
@@ -25,8 +26,15 @@ async function getJson(url: string): Promise<any> {
 mkdirSync(TX_RECORDS_DIR, { recursive: true });
 const list = allProofHashes();
 console.log('Saving ' + list.length + ' testnet transaction records from ' + HORIZON + '\n');
+const force = process.argv.includes('--force');
 let failed = 0;
+let kept = 0;
 for (const { hash, evidenceFile, what } of list) {
+  if (!force && existsSync(TX_RECORDS_DIR + '/' + hash + '.json')) {
+    kept++;
+    console.log('kept   ' + hash.slice(0, 8) + '  (already saved)');
+    continue;
+  }
   try {
     const tx = await getJson(HORIZON + '/transactions/' + hash);
     const ops = await getJson(HORIZON + '/transactions/' + hash + '/operations?limit=200');
@@ -61,5 +69,5 @@ for (const { hash, evidenceFile, what } of list) {
     console.log('FAILED ' + hash.slice(0, 8) + '  ' + String((e as Error).message ?? e));
   }
 }
-console.log('\n' + (list.length - failed) + ' of ' + list.length + ' saved to ' + TX_RECORDS_DIR + '/');
+console.log('\n' + (list.length - failed - kept) + ' saved, ' + kept + ' already saved, ' + failed + ' failed (' + list.length + ' in all) in ' + TX_RECORDS_DIR + '/');
 if (failed) process.exitCode = 1;

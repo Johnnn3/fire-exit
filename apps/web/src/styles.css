@@ -30,3 +30,6 @@ td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e5e5; v
 tr.hot td { background: #fee2e2; font-weight: 600; }
 pre.log { background: #111; color: #e5e5e5; padding: 12px; border-radius: 6px; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
 pre.log a { color: #93c5fd; }
+h3 { font-size: 16px; margin: 4px 0; }
+td.step { width: 30%; }
+td.links { white-space: nowrap; }

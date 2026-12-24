@@ -1,0 +1,135 @@
+{
+  "note": "Headline Stellar TESTNET proof steps for the web app's Proof tab. Every hash comes from a real run whose output is saved in the named evidence file; test/evidence.test.ts checks that each hash appears in that file and that its Horizon record is saved in docs/evidence/tx-records/. What is mocked: the oracle price jump (an admin-controlled mock oracle) and the attacker's delay (a setting).",
+  "network": "testnet",
+  "groups": [
+    {
+      "id": "check-c",
+      "title": "Check C: a pre-signed exit, sent by someone else",
+      "intro": "Alice signs a withdrawal of her own position in advance. Later a different account, the watcher, sends it and pays the fee. Runs on the Blend team's public testnet pool."
+    },
+    {
+      "id": "run6",
+      "title": "Attack demo run 6: the attacker waits 30 s",
+      "intro": "Two lenders, Alice and Bob, each lend 5,000 test USDC. Only Alice has armed Fire Exit. An attacker fakes a price and borrows against it."
+    },
+    {
+      "id": "run7",
+      "title": "Attack demo run 7: the same, from a clean clone",
+      "intro": "A clean clone of this repository with brand-new keys deployed its own Blend market (npm run market:deploy) and ran npm run demo on it."
+    },
+    {
+      "id": "pool-status",
+      "title": "PoolStatus trigger, live",
+      "intro": "A different alarm: the pool admin changes the pool's status. The watcher reacts to the change."
+    },
+    {
+      "id": "run5",
+      "title": "The failure case: run 5, the attacker does not wait",
+      "intro": "Fire Exit is not magic. If the attacker borrows before the exit lands, nobody gets out. This run is kept to show it."
+    }
+  ],
+  "steps": [
+    {
+      "group": "check-c",
+      "label": "The watcher sends Alice's pre-signed exit",
+      "hash": "ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838",
+      "evidence": "docs/evidence/check-c-exit-public.txt",
+      "proves": "Someone else can send Alice's signed exit, and the money still goes only to Alice: her balance rose by 100.0000576 XLM while the watcher paid the 0.0019658 XLM fee. The same signature with the destination changed to Bob was refused by the network (Error(Auth, InvalidAction))."
+    },
+    {
+      "group": "check-c",
+      "label": "The same check, from a clean clone with new keys",
+      "hash": "39ee04b237ce11eedd490d941c39eef2504fbb5d03e7cbc22cdaf26c782831ad",
+      "evidence": "docs/evidence/step11-check-c-fresh-clone.txt",
+      "proves": "Anyone can repeat it in about a minute: npm run keys, then npm run check:c (32 s here). Alice +100.0000575 XLM, the watcher paid 0.0019657 XLM, the tampered copy was refused again."
+    },
+    {
+      "group": "run6",
+      "label": "Price jump (mocked)",
+      "hash": "b74f2f4ebe148a1b92c38d1e93d7f41e1aa34725ecebe210f6c395ba5009a0e9",
+      "evidence": "docs/evidence/step9-demo-run6-delay30.txt",
+      "proves": "The attack starts: the mock oracle's wETH price jumps 100x (4,000 to 400,000). On testnet an admin sets this price; in February 2026 a manipulated market did it."
+    },
+    {
+      "group": "run6",
+      "label": "Alice's exit",
+      "hash": "9a2ca8b168f2d1a1332f957235916dff7f4e603a59ba951c08bf781c092a6382",
+      "evidence": "docs/evidence/step9-demo-run6-delay30.txt",
+      "proves": "About 5 s after the jump, the watcher's OracleJump trigger fired and sent Alice's exit (the ALL rung). Alice got her 5,000 USDC back."
+    },
+    {
+      "group": "run6",
+      "label": "Attacker's borrow",
+      "hash": "c48f2cfb43563bfdb078701e140ecbdcf36d060356c83c60c821b4f7b419c50d",
+      "evidence": "docs/evidence/step9-demo-run6-delay30.txt",
+      "proves": "30 s after the jump the attacker borrowed 9,203.81 USDC against the fake price. Bob, who had not armed, then tried to withdraw and was refused: not enough free cash (Error(Contract, #1207))."
+    },
+    {
+      "group": "run7",
+      "label": "Price jump (mocked)",
+      "hash": "5574bf13dc6c0c8c13ba5d52d3ae7f076f6cee028e38f03bc2c89566e0997244",
+      "evidence": "docs/evidence/step10-fresh-clone-demo.txt",
+      "proves": "The same 100x jump, on the newly deployed market."
+    },
+    {
+      "group": "run7",
+      "label": "Alice's exit",
+      "hash": "5c670b286ecc8fbb6d8a644315cfd69cabe65056a4708830f63bc2ca38c5ff67",
+      "evidence": "docs/evidence/step10-fresh-clone-demo.txt",
+      "proves": "About 5 s after the jump the watcher sent Alice's exit (ALL). Alice got her 5,000 USDC back."
+    },
+    {
+      "group": "run7",
+      "label": "Attacker's borrow",
+      "hash": "b50d564f8f74e2fdf3b1eb34a66b02ab7726724e0426acfa3e312aeb8c136490",
+      "evidence": "docs/evidence/step10-fresh-clone-demo.txt",
+      "proves": "The attacker borrowed 9,203.75 USDC. Bob was stuck again (#1207): only 796.25 USDC of free cash was left and he is owed 5,000."
+    },
+    {
+      "group": "pool-status",
+      "label": "The admin puts the pool on ice",
+      "hash": "0c692361d4b741374b26a34e0a5cea319ee86eb66df7558fced3f82ae90d09c9",
+      "evidence": "docs/evidence/step9-pool-status-live.txt",
+      "proves": "The pool goes from Active to On ice (status 2): borrowing stops, withdrawals are still allowed."
+    },
+    {
+      "group": "pool-status",
+      "label": "Alice's exit",
+      "hash": "977c826de005f99b12451aded2b51d6134725386656002b694beda4aec76e8e6",
+      "evidence": "docs/evidence/step9-pool-status-live.txt",
+      "proves": "The PoolStatus trigger saw the change and the watcher sent Alice's exit about 9 s later, while the pool was on ice. Alice got 5,000.03 USDC back."
+    },
+    {
+      "group": "pool-status",
+      "label": "The admin sets the pool back to Active",
+      "hash": "5037d02b5db2b2e7aacae8ea781f36ecf948f48016d7ee87725d481fcefdcaf8",
+      "evidence": "docs/evidence/step9-pool-status-live.txt",
+      "proves": "Clean-up after the check, so the test market is usable again."
+    },
+    {
+      "group": "run5",
+      "label": "Price jump (mocked)",
+      "hash": "490577fa81387756851c4ae8fce6a06551dce8ca26a5e38c5e754ff2d8415b89",
+      "evidence": "docs/evidence/step7-demo-run5-delay0-failure-case.txt",
+      "proves": "The same 100x jump, but this time the attacker's delay is 0 s."
+    },
+    {
+      "group": "run5",
+      "label": "Attacker's borrow, before any exit",
+      "hash": "705864a4f57a314979a2a74dab77e21dc00aad318be2a243e6ffb3c0d1daa86e",
+      "evidence": "docs/evidence/step7-demo-run5-delay0-failure-case.txt",
+      "proves": "The attacker borrowed 13,930.01 USDC three ledgers after the jump, before the watcher's exit landed. All three of Alice's rungs (ALL, HALF, QUARTER) were then refused for lack of free cash (#1207), and Bob was stuck too. There is no exit transaction for this step: none succeeded."
+    }
+  ],
+  "contracts": [
+    { "label": "Blend pool \"TestnetV2\" (our test market: runs 5 and 6, PoolStatus)", "id": "CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4", "source": "data/testnet.addresses.json" },
+    { "label": "Mock price oracle (the admin-set price)", "id": "CAZZKHGK7S465NFVQWTACGXM3AAFF62BX7CVNRPIUTQ2OUQIAKHQT2Z3", "source": "data/testnet.addresses.json" },
+    { "label": "Test USDC", "id": "CAWZKGTWHRDDXUXU7QFWX6EDWQOGTGTZ3BY3WFDRRM5MVYV2C2E3KRSR", "source": "data/testnet.addresses.json" },
+    { "label": "Test wETH (the asset whose price jumps)", "id": "CCYAGDLZQDLIOOMF6ITLPNSXBG243STIODH6XFBXVS7SPFPWRVXS5D3O", "source": "data/testnet.addresses.json" },
+    { "label": "Blend backstop v2", "id": "CBVV4ZQ5YRQEMRKE6U4FVEMS6BZF6MINS3W3GDDQGVZPUIUXOW7YNXNH", "source": "data/testnet.addresses.json" },
+    { "label": "Blend pool factory v2", "id": "CDORUFKWT6PBM7T5Y24SKS3HCXUTQ3CMFNA47IX5XPVCSTFZ6TSALHA4", "source": "data/testnet.addresses.json" },
+    { "label": "XLM (native asset contract)", "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC", "source": "data/testnet.addresses.json" },
+    { "label": "Blend team's public testnet pool (Check C)", "id": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF", "source": "docs/evidence/check-c-exit-public.txt" },
+    { "label": "Blend pool deployed by the clean clone (run 7)", "id": "CBGHZF6ZYGS4KE3ZPCONWZWEJKUETTWKPQUQZRHK4G4Y6BMUCXZUKYFS", "source": "docs/evidence/step10-fresh-clone-market-deploy.txt" }
+  ]
+}

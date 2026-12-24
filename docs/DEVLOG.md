@@ -373,3 +373,25 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - Limits gains: (a) a false alarm withdraws the lender's position to the lender, so they must supply and arm
   again: it costs yield and a fee, not funds; (b) testnet resets can erase links and contracts; the saved
   outputs in docs/evidence/ and the Horizon records in docs/evidence/tx-records/ are the permanent record.
+
+## 2026-12-24 Review round, item 4: a Proof tab
+
+- `data/testnet-proof.json`: the headline testnet steps in five groups (Check C exit, and again from a clean clone;
+  attack demo run 6 and run 7: price jump, Alice's exit, attacker's borrow; the PoolStatus live check; the failure
+  case, run 5: price jump and the attacker's borrow, with no exit because none succeeded) and nine contract IDs.
+  Each step has a label, the hash, the evidence file it came from and a plain "what it proves"; each contract its
+  source file. Every number in the explanations was copied from the evidence file.
+- Web app: tabs are now Replay Feb 2026, Proof, Arm, Status. Replay stays the default of the hosted copy (a local
+  copy still opens on Arm, as before). The Proof tab shows each step with links to stellar.expert (testnet), to the
+  saved output on GitHub and to the saved Horizon record; and the contract IDs with stellar.expert links. The
+  amber hosted-copy banner now points to the Proof tab (a link that opens it).
+- `test/evidence.test.ts` gains 4 tests: the list is testnet-only and every step is in a listed group; every hash
+  appears in its named evidence file; every hash has a saved Horizon record; every contract ID appears in its
+  source file. Three new records saved (run 7 price jump `5574bf13…` and borrow `b50d564f…`, run 5 price jump
+  `490577fa…`): 19 records in all. `snapshot:evidence` now keeps a record already saved (`--force` to re-fetch),
+  so re-running it does not rewrite the old ones. Tests: 97 in 9 files.
+- Honest-wording fix found while writing run 5's explanation: README Limits said an attacker "who borrows in the
+  same ledger as the price jump" wins (runs 3 and 5). The evidence shows the borrow landed 1 ledger (run 3) and 3
+  ledgers (run 5) after the jump, before the watcher's exit. The line now says that.
+- Checked: production build opened headless as a non-local host: tab order Replay | Proof | Arm | Status, the
+  banner link opens Proof, 13 testnet tx links and 13 record links, 9 contract links, no page errors.

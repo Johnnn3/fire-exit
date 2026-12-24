@@ -233,7 +233,9 @@ Links open stellar.expert. Horizon's record of each of these transactions (ledge
 result, operations, and the signed envelope) is saved in [docs/evidence/tx-records/](docs/evidence/tx-records/),
 so the proof survives a testnet reset. `npm run verify:evidence` re-checks every hash on Horizon testnet and
 prints a table; `npm test` checks offline that each hash appears in the evidence file named in its row and that
-each saved envelope hashes to its transaction hash.
+each saved envelope hashes to its transaction hash. The headline steps, each with a plain explanation of what it
+proves, are also on the web app's **Proof** tab (from [data/testnet-proof.json](data/testnet-proof.json), checked
+by the same test).
 
 | What | Transaction | Evidence file |
 |---|---|---|
@@ -293,7 +295,8 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 - **It needs free cash in the pool.** If borrowers have already taken the cash, no exit works: Blend refuses
   it with `#1207 InvalidUtilRate`. The HALF and QUARTER rungs help only when some cash is left.
 - **It must be faster than the attacker.** It needs one watcher check (5 s) plus one ledger (about 5 s). An
-  attacker who borrows in the same ledger as the price jump wins: demo runs 3 and 5 show it.
+  attacker who borrows before the exit lands wins: in demo runs 3 and 5 (no attacker delay) the borrow landed
+  1 and 3 ledgers after the price jump, before the watcher's exit, and both lenders were stuck.
 - **One fee payer, one transaction at a time.** The watcher sends exits one after another from one account.
   Many armed lenders in one pool means a queue.
 - **The detector looks for price jumps.** A slow manipulation that stays under 25% would not trigger it.

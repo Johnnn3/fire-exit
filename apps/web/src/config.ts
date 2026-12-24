@@ -8,7 +8,7 @@ export const REPO_URL = 'https://github.com/Johnnn3/fire-exit';
 /**
  * True when this page is served from somewhere other than this computer (for example a Vercel deployment)
  * and no watcher address was configured. The watcher runs on the user's own computer (it holds the
- * fee-paying key), so a hosted page cannot reach it: only the Replay tab works there.
+ * fee-paying key), so a hosted page cannot reach it: only the Replay and Proof tabs work there.
  */
 export const HOSTED_WITHOUT_WATCHER: boolean =
   !import.meta.env.VITE_WATCHER_URL && !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
