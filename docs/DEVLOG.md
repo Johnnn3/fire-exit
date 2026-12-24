@@ -295,3 +295,19 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
     end-to-end in Step 8 on the same code. To redo: close other programs, then in the clone run the watcher
     (DEMO_MODE=1) and `npm run web`. The earlier vitest worker abort (exit code 134) was most likely the same
     memory shortage.
+
+## 2026-12-24 Hosting the web app on Vercel (user request)
+
+- The user deployed to Vercel and saw nothing. Cause 1: the GitHub repository is public but EMPTY (the push still
+  waits for the user's sign-in; GitHub API: "Git Repository is empty"), so Vercel had nothing to build.
+  Cause 2 (would bite after the push): the web app is a workspace in `apps/web` and the root has no build script.
+  Fix: `vercel.json` (install `npm ci`, build `npm run build -w apps/web`, output `apps/web/dist`).
+  Checked: every relative import matches its file name exactly (Linux is case-sensitive; 33 imports, 0 problems);
+  the lockfile holds the Linux builds of rolldown, esbuild and lightningcss.
+- A hosted page cannot reach the watcher (it runs on the user's computer, and its CORS only allows the local web
+  app). The web app now detects a non-local host with no `VITE_WATCHER_URL`: it shows a notice, opens on the
+  Replay tab, stops polling the watcher on the Status page, and disables "Arm Fire Exit". Locally nothing changes.
+- Tested: production build served by a static server, opened in headless Edge as `fire-exit.test` (a non-local
+  name mapped to 127.0.0.1): notice shown, Replay tab works ("Fires on the 00:10 candle ... 10 min 54 s before the
+  first borrow"), Status says the hosted copy cannot reach a watcher, Arm button disabled, no page errors. Opened
+  as 127.0.0.1: no notice, Arm tab, Arm button present, no page errors.

@@ -123,6 +123,12 @@ test pool and on the Blend team's public testnet pool, with your own keys.
 
 ![Status page after firing](docs/screenshots/web-status-fired.png)
 
+**Hosted copy (Vercel or any static host).** `vercel.json` builds only the web app (`npm run build -w apps/web`,
+output `apps/web/dist`); import the repository with the root folder as it is. A hosted copy opens on the
+**Replay Feb 2026** tab, which works fully in the browser. Arm and Status need the watcher, which runs on your own
+computer (it holds the fee-paying key and only answers pages served from localhost), so the hosted copy says so
+and turns arming off.
+
 ### B. The two-lender attack demo (one command, after a one-time market deploy)
 
 The attack needs a test market whose price oracle and test tokens you control, so you deploy your own

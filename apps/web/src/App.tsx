@@ -3,7 +3,7 @@ import {
   arm, watcherClient, positionOf, poolSnapshot, xlmBalance, sendOperation, submitOp, supplyRequest,
   ledgerToDate, fromStroops, txLink, PriceWatch, DEFAULTS, type PoolSnapshot,
 } from '@fire-exit/core';
-import { NET, WATCHER_URL, POOLS, assetName } from './config';
+import { NET, WATCHER_URL, POOLS, assetName, HOSTED_WITHOUT_WATCHER, REPO_URL } from './config';
 import { demoWallet, forgetDemoWallet, fundWithFriendbot, connectVarial, type Wallet } from './wallet';
 import candles from '../../../data/feb2026/ustry_usdc_1m.json';
 import evidence from '../../../data/feb2026/evidence.json';
@@ -14,7 +14,8 @@ const short = (s: string) => s.slice(0, 6) + '...' + s.slice(-4);
 const fmtDate = (d: Date) => d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK time';
 
 export default function App() {
-  const [page, setPage] = useState<Page>('arm');
+  // a hosted copy cannot reach the watcher, so it opens on the part that fully works there
+  const [page, setPage] = useState<Page>(HOSTED_WITHOUT_WATCHER ? 'replay' : 'arm');
   const [wallet, setWallet] = useState<Wallet | undefined>();
   return (
     <div className="wrap">
@@ -29,6 +30,14 @@ export default function App() {
           ))}
         </nav>
       </header>
+      {HOSTED_WITHOUT_WATCHER && (
+        <div className="banner amber">
+          This is the hosted copy. The <b>Replay Feb 2026</b> tab works here. <b>Arm</b> and <b>Status</b> need the Fire Exit
+          watcher, which runs on your own computer because it holds the key that pays the fees. To try them, run the app
+          locally: <code>npm run keys</code>, <code>npm run watcher</code>, <code>npm run web</code> (see the{' '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">README</a>).
+        </div>
+      )}
       {wallet?.kind === 'demo' && <div className="banner red">Demo wallet: test money only. The key lives in this browser tab and is thrown away when you close it.</div>}
       {page === 'arm' && <ArmPage wallet={wallet} setWallet={setWallet} />}
       {page === 'status' && <StatusPage wallet={wallet} />}
@@ -151,8 +160,9 @@ function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWallet: (w?: Walle
       </div>
       <div className="row">
         <label>Lasts <select value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={7}>7 days</option><option value={30}>30 days</option></select></label>
-        <button disabled={busy || !wallet || !supply} onClick={doArm}>Arm Fire Exit</button>
+        <button disabled={busy || !wallet || !supply || HOSTED_WITHOUT_WATCHER} onClick={doArm}>Arm Fire Exit</button>
       </div>
+      {HOSTED_WITHOUT_WATCHER && <p className="muted">Arming is off in the hosted copy: the signed exits go to a watcher on your own computer.</p>}
       <Log lines={log} />
     </section>
   );
@@ -178,6 +188,11 @@ function StatusPage({ wallet }: { wallet?: Wallet }) {
     }
   }
   useEffect(() => {
+    if (HOSTED_WITHOUT_WATCHER) {
+      // the watcher only answers pages served from this computer, so do not keep asking
+      setErr('This hosted copy cannot reach a watcher. Run the app on your own computer to see armed exits (see the notice above).');
+      return;
+    }
     void load();
     const t = setInterval(load, 5000);
     return () => clearInterval(t);
