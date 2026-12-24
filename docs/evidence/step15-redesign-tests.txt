@@ -1,0 +1,211 @@
+
+ RUN  v5.1.2 D:/docs/fire-exit
+
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > renders one accordion per run plus the contracts, with only the first run open 260ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > each header is a native button inside a heading, wired to its panel 187ms
+ ✓ apps/web/test/app.test.tsx > deep links > / opens the Replay page 456ms
+ ✓ apps/web/test/app.test.tsx > deep links > /proof opens the Proof page directly 176ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > is reachable by keyboard: headers take focus (Enter and Space work on a native button) 200ms
+ ✓ apps/web/test/app.test.tsx > deep links > an unknown path says so and links to the four pages 61ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > toggles a run and keeps others open (several can be open at once) 184ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > does not scroll on a normal toggle 212ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > Expand all opens every accordion; Collapse all closes them 139ms
+ ✓ apps/web/test/app.test.tsx > deep links > a nav link changes the page without a reload, moves focus to its heading, and back returns 472ms
+ ✓ apps/web/test/app.test.tsx > the hosted notice > hosted, on Replay: one line, collapsed; "Run it locally" opens the full text and commands 187ms
+ ✓ apps/web/test/app.test.tsx > the hosted notice > hosted, on Proof: the same one-line bar 182ms
+ ✓ apps/web/test/app.test.tsx > the hosted notice > hosted, on Arm and Status: expanded from the start 10ms
+ ✓ apps/web/test/app.test.tsx > the hosted notice > local (the watcher can be reached): no notice at all 187ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > opens and scrolls to the run a link names: /proof#run-5 526ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > opens a run when the fragment changes on the same page (hashchange) 301ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > shows the run outcome as a word and every step count 223ms
+ ✓ apps/web/test/proof.test.tsx > Proof page accordions > links every step to its transaction, saved output and Horizon record 208ms
+ ✓ apps/web/test/replay.test.tsx > Run the detector on it > offers the five limits as native radios in a fieldset, 25% chosen 348ms
+ ✓ apps/web/test/replay.test.tsx > Run the detector on it > at 6%: recomputes the result and announces it 196ms
+ ✓ apps/web/test/replay.test.tsx > Run the detector on it > at 10%: recomputes the result and announces it 164ms
+ ✓ apps/web/test/replay.test.tsx > Run the detector on it > at 25%: recomputes the result and announces it 126ms
+ ✓ apps/web/test/replay.test.tsx > Run the detector on it > at 50%: recomputes the result and announces it 156ms
+ ✓ apps/web/test/replay.test.tsx > Run the detector on it > at 90%: recomputes the result and announces it 144ms
+ ✓ apps/web/test/replay.test.tsx > Run the detector on it > marks the FIRE minute with a word, not colour alone 132ms
+ ✓ apps/web/test/replay.test.tsx > Run the detector on it > keeps "What it cannot do" open: every limit is visible without a click 110ms
+ ✓ apps/watcher/test/watcher.test.ts > POST /exits > stores a valid exit and never returns the entry 179ms
+ ✓ apps/watcher/test/watcher.test.ts > POST /exits > rejects an entry signed for someone else 39ms
+ ✓ apps/watcher/test/watcher.test.ts > POST /exits > rejects an entry that expires too soon 28ms
+ ✓ apps/watcher/test/watcher.test.ts > POST /exits > rejects junk, a bad rung and a bad owner 51ms
+ ✓ apps/watcher/test/watcher.test.ts > POST /exits > rejects a borrower, a duplicate, and an auth failure in the dry run 57ms
+ ✓ apps/watcher/test/watcher.test.ts > POST /exits > caps the number of armed exits per owner 238ms
+ ✓ apps/watcher/test/watcher.test.ts > POST /exits > refuses a body over 20 kB without a stack trace 17ms
+ ✓ apps/watcher/test/watcher.test.ts > disarm and status > DELETE with the lender's signature marks the exit removed 44ms
+ ✓ apps/watcher/test/watcher.test.ts > disarm and status > refuses a disarm with no signature, another key, an expired or too-long signature, or one for another exit 116ms
+ ✓ apps/watcher/test/watcher.test.ts > disarm and status > a disarm signature works once: sent again it is refused 52ms
+ ✓ apps/watcher/test/watcher.test.ts > disarm and status > GET /status reports warm only after enough ticks (5 in demo mode) 19ms
+ ✓ apps/watcher/test/watcher.test.ts > firing the ladder > fires ALL first and removes the other rungs 84ms
+ ✓ apps/watcher/test/watcher.test.ts > firing the ladder > falls back to HALF when ALL fails (no free cash) 81ms
+ ✓ apps/watcher/test/watcher.test.ts > firing the ladder > the oracle-jump trigger fires the exits on the next tick after a 100x jump 60ms
+ ✓ apps/watcher/test/watcher.test.ts > firing the ladder > does not fire on normal prices 53ms
+ ✓ apps/watcher/test/watcher.test.ts > firing the ladder > the liquidity-drain trigger fires when borrowers take the free cash 62ms
+ ✓ apps/watcher/test/watcher.test.ts > firing the ladder > a big honest withdrawal does not fire (no cascade of exits) 47ms
+ ✓ apps/watcher/test/watcher.test.ts > firing the ladder > the pool-status trigger fires when the pool goes on ice 61ms
+ ✓ apps/watcher/test/watcher.test.ts > firing the ladder > with no armed exits, a trigger is logged once, not on every tick 6ms
+ ✓ apps/watcher/test/watcher.test.ts > DNS-rebinding guard (Host header) > refuses any other host name or port with 403 and a plain message, and changes nothing 34ms
+ ✓ apps/watcher/test/watcher.test.ts > DNS-rebinding guard (Host header) > answers 127.0.0.1:<port> and localhost:<port>, and CORS is unchanged 11ms
+ ✓ apps/watcher/test/watcher.test.ts > restart: exits left "firing" > at start, one "firing" for over 2 minutes is armed again (also in the file); a recent one is left alone 40ms
+ ✓ apps/watcher/test/watcher.test.ts > restart: exits left "firing" > if that first send did land, the chain refuses the entry again and the note says why 30ms
+ ✓ apps/watcher/test/watcher.test.ts > sends that are not confirmed in time > are "unconfirmed" with the hash (not failed); the other rungs wait; SUCCESS later makes it "fired" 106ms
+ ✓ apps/watcher/test/watcher.test.ts > sends that are not confirmed in time > FAILED later makes it "failed", and the ladder goes on with HALF 76ms
+ ✓ apps/watcher/test/watcher.test.ts > sends that are not confirmed in time > still not found after its time limit: "failed" (it can no longer land), and the ladder goes on 77ms
+ ✓ apps/web/test/prerender.test.tsx > prerendered / > contains the page and its title 154ms
+ ✓ apps/web/test/prerender.test.tsx > prerendered / > hydrates in the browser with no mismatch 410ms
+ ✓ apps/web/test/prerender.test.tsx > prerendered /proof > contains the page and its title 68ms
+ ✓ apps/web/test/prerender.test.tsx > prerendered /proof > hydrates in the browser with no mismatch 229ms
+ ✓ apps/web/test/status.test.tsx > Status page, local mode > has a visible label for the address field 107ms
+ ✓ apps/web/test/status.test.tsx > Status page, local mode > says inline what is wrong with an address that is not one, and links the message to the field 109ms
+ ✓ apps/web/test/status.test.tsx > Status page, local mode > shows NOT ARMED for a valid address with no exits 91ms
+ ✓ apps/web/test/status.test.tsx > Status page, local mode > shows ARMED and the exits table when the watcher holds exits for the address 129ms
+ ✓ apps/web/test/status.test.tsx > Status page, local mode > says plainly when the watcher is not running, with the command to start it 56ms
+ ✓ packages/core/test/exit.test.ts > signed exit > is signed by the lender and carries the chosen expiry 27ms
+ ✓ packages/core/test/exit.test.ts > signed exit > is expired at and after its expiry ledger 8ms
+ ✓ packages/core/test/exit.test.ts > signed exit > works with legacy credentials too (authV2: false) 8ms
+ ✓ packages/core/test/exit.test.ts > signed exit > can be signed by a wallet-style callback (decode, SHA-256, sign) 11ms
+ ✓ packages/core/test/exit.test.ts > signed exit > carries a valid signature over exactly this call 19ms
+ ✓ packages/core/test/exit.test.ts > signed exit > survives being saved and loaded 8ms
+ ✓ packages/core/test/exit.test.ts > signed exit > rebuilds the same call from the entry alone 13ms
+ ✓ packages/core/test/exit.test.ts > signed exit > builds a fire operation holding exactly one auth entry 9ms
+ ✓ packages/core/test/exit.test.ts > signed exit > refuses a zero or negative amount (Blend panics on those) 2ms
+ ✓ packages/core/test/exit.test.ts > signed exit > uses 10^30 for ALL, never the max i128 1ms
+ ✓ packages/core/test/exit.test.ts > tamper checks: the signature locks the call > changing the destination (to) breaks the signature 18ms
+ ✓ packages/core/test/exit.test.ts > tamper checks: the signature locks the call > adding a Borrow breaks the signature 15ms
+ ✓ packages/core/test/exit.test.ts > tamper checks: the signature locks the call > pointing it at another pool breaks the signature 12ms
+ ✓ packages/core/test/exit.test.ts > tamper checks: the signature locks the call > a signature for testnet does not verify for another network 12ms
+ ✓ packages/core/test/exit.test.ts > tamper checks: the signature locks the call > a different destination is a different signed call 3ms
+ ✓ packages/core/test/exit.test.ts > ledgerToDate > turns a ledger gap into an approximate date 0ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > accepts a correct exit and reports what it does 33ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > accepts a WithdrawCollateral exit 8ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > accepts legacy credentials 9ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects an entry signed by someone else 11ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects an entry that expires too soon 8ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects an unknown pool 8ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects the wrong asset when one is required 8ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects a different destination 11ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects a different spender 13ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects a Borrow and any request type other than 1 and 3 23ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects a withdraw plus a borrow 9ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects an empty request list 10ms
+ ✓ packages/core/test/validate.test.ts > validateEntry > rejects a zero amount 7ms
+ ✓ apps/web/test/hosted.test.tsx > Status page, hosted copy > shows an informational empty state, not an alarm, and asks no watcher 123ms
+ ✓ packages/core/test/store.test.ts > seal / unseal (AES-256-GCM) > round trips 6ms
+ ✓ packages/core/test/store.test.ts > seal / unseal (AES-256-GCM) > gives a different ciphertext each time (random IV) 3ms
+ ✓ packages/core/test/store.test.ts > seal / unseal (AES-256-GCM) > refuses the wrong key 3ms
+ ✓ packages/core/test/store.test.ts > seal / unseal (AES-256-GCM) > refuses a modified ciphertext 2ms
+ ✓ packages/core/test/store.test.ts > seal / unseal (AES-256-GCM) > refuses a key that is not 64 hex characters 2ms
+ ✓ packages/core/test/store.test.ts > ExitStore > adds, reloads from disk, and keeps the entry encrypted on disk 12ms
+ ✓ packages/core/test/store.test.ts > ExitStore > throws a clear error with the wrong key 7ms
+ ✓ packages/core/test/store.test.ts > ExitStore > filters armed exits by pool and owner, and updates status 13ms
+ ✓ packages/core/test/store.test.ts > ExitStore > marks exits past their expiry ledger as expired 8ms
+ ✓ packages/core/test/store.test.ts > ExitStore > never exposes the entry in the public view 4ms
+ ✓ packages/core/test/store.test.ts > ExitStore > does not leave a temporary file behind 4ms
+ ✓ test/evidence.test.ts > README proof table > has rows, and every row names an evidence file that exists 5ms
+ ✓ test/evidence.test.ts > README proof table > every hash in a row appears in the evidence file named in that row 8ms
+ ✓ test/evidence.test.ts > README proof table > a row without a hash (a rejection) quotes an error that appears in its evidence file 2ms
+ ✓ test/evidence.test.ts > saved transaction records (docs/evidence/tx-records) > exist for every cited testnet hash, and each is a successful transaction 13ms
+ ✓ test/evidence.test.ts > saved transaction records (docs/evidence/tx-records) > really are those transactions: the saved signed envelope hashes to the file name (offline) 58ms
+ ✓ test/evidence.test.ts > the Proof tab list (data/testnet-proof.json) > is testnet only and every step belongs to a listed group 1ms
+ ✓ test/evidence.test.ts > the Proof tab list (data/testnet-proof.json) > every hash appears in the evidence file named with it (nothing hand-typed) 5ms
+ ✓ test/evidence.test.ts > the Proof tab list (data/testnet-proof.json) > every hash has a saved Horizon record 1ms
+ ✓ test/evidence.test.ts > the Proof tab list (data/testnet-proof.json) > every contract ID appears in the file named as its source 3ms
+ ✓ packages/core/test/disarm.test.ts > signed disarm (the message and its check) > signs "fire-exit:disarm:<id>:<expires>" as a SEP-53 message (what wallets sign) 10ms
+ ✓ packages/core/test/disarm.test.ts > signed disarm (the message and its check) > accepts the lender's own signature in time, and nothing else 21ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > fills every placeholder from the data (no {name} left) 5ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "It needs free cash in the pool." is in README section 7, word for word 1ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "It must be faster than the attacker." is in README section 7, word for word 1ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "Our trigger reads the pool's oracle price, so it can fire no earlier than the oracle updates" is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "Whoever runs the watcher can send your signed exit at any time before it expires." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "The detector looks for price jumps." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "One fee payer, one transaction at a time." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "LiquidityDrain is a late signal" is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "Exits expire" is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "Disarm only deletes the watcher's copy." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "Restarts and slow confirmations." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "A false alarm costs yield, not funds." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "Stellar resets its testnet from time to time." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "Lenders only." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > limit "Unaudited prototype." is in README section 7, word for word 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > has all 14 points of README section 7 2ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > how it works, "Arm", is in README section 2 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > how it works, "Watch", is in README section 2 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > how it works, "Fire", is in README section 2 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > the hero lines are the README introduction 0ms
+ ✓ apps/web/test/content.test.ts > page copy matches the README > the one-line description is the one the page has always used 1ms
+ ✓ apps/web/test/content.test.ts > Proof run summaries > cover exactly the runs in data/testnet-proof.json, each with its own fragment 1ms
+ ✓ apps/web/test/content.test.ts > Proof run summaries > mark only run 5 as a failure, as the data does 0ms
+ ✓ apps/web/test/content.test.ts > Proof run summaries > keeps every sentence of the old Proof introduction 0ms
+ ✓ apps/web/test/replayModel.test.ts > the incident timeline, to scale > runs from 00:10:00 to 00:24:30 UTC on 22 February 2026 6ms
+ ✓ apps/web/test/replayModel.test.ts > the incident timeline, to scale > puts every event where the design brief measured it (per cent of the axis) 2ms
+ ✓ apps/web/test/replayModel.test.ts > the incident timeline, to scale > brackets 6 min 27 s (exit to first borrow) and 6 min 47 s (oracle update to first borrow) 3ms
+ ✓ apps/web/test/replayModel.test.ts > the incident timeline, to scale > labels the exit as an assumption and the DEX trigger as not implemented 1ms
+ ✓ apps/web/test/replayModel.test.ts > label placement > keeps close markers in one lane, the first label ending and the next starting at its marker 3ms
+ ✓ apps/web/test/replayModel.test.ts > label placement > never overlaps two labels in the same lane 1ms
+ ✓ apps/web/test/replayModel.test.ts > label placement > stacks vertical labels without overlap 1ms
+ ✓ apps/web/test/replayModel.test.ts > the detector control > offers the same five limits as before the redesign, with 25% as the default 1ms
+ ✓ apps/web/test/replayModel.test.ts > the detector control > computes each limit: every one fires on the oracle update, 6 min 27 s before the first borrow 12ms
+ ✓ apps/web/test/replayModel.test.ts > the detector control > writes the catch sentence from the results, whatever they are 1ms
+ ✓ apps/web/test/replayModel.test.ts > the market minutes excerpt > shows three rows before the first FIRE row and the rows after it 1ms
+ ✓ apps/web/test/replayModel.test.ts > the market minutes excerpt > stays inside the table near its ends, and shows the last rows if nothing fired 1ms
+ ✓ apps/web/test/replayModel.test.ts > would it have cried wolf? > shows the last noisy limit, the first quiet one and the default (5%, 6% and 25%) 1ms
+ ✓ apps/web/test/replayModel.test.ts > would it have cried wolf? > leads with a sentence computed from the backtest 1ms
+ ✓ packages/core/test/detect.test.ts > median > works for odd and even lengths 8ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > 40 quiet prices around 1.057 never fire 15ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > then 106.74 fires, about 10,000% away 2ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > never learns the outlier: normal prices after a fire do not fire 3ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > a slow drift of 0.5% per sample over 200 samples never fires (the median follows) 8ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > fewer than 20 samples never fire (warming up) 1ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > KNOWN LIMIT: a sudden but real 30% move also fires (volatile assets need a bigger limit) 1ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > a crash (price falls 90%) fires too 1ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > a zero or broken price fires 1ms
+ ✓ packages/core/test/detect.test.ts > PriceWatch (defaults: window 60, minHistory 20, limit 25%) > feedRange judges the high and the low, so a spike that reverts is still caught 3ms
+ ✓ packages/core/test/timeout.test.ts > withTimeout (the browser-wallet calls) > passes the answer through when it comes in time 10ms
+ ✓ packages/core/test/timeout.test.ts > withTimeout (the browser-wallet calls) > passes a refusal through unchanged 5ms
+ ✓ packages/core/test/timeout.test.ts > withTimeout (the browser-wallet calls) > gives up with a plain TimeoutError when the call never returns (no wallet installed) 11ms
+ ✓ packages/core/test/timeout.test.ts > withTimeout (the browser-wallet calls) > clears its timer when the call answers first (nothing left running) 2ms
+ ✓ apps/web/test/router.test.ts > routes > maps each of the four paths to its page, with or without a trailing slash 4ms
+ ✓ apps/web/test/router.test.ts > routes > returns undefined for an unknown path (the page shows "Page not found") 1ms
+ ✓ apps/web/test/router.test.ts > routes > pathOf is the inverse of routeOf 1ms
+ ✓ apps/web/test/router.test.ts > routes > navigate() pushes a history entry and announces it; back fires popstate 3ms
+ ✓ packages/core/test/replay.test.ts > February 2026 replay: two timelines > uses the saved Horizon times: trade, oracle update, attacker supply, first borrow 5ms
+ ✓ packages/core/test/replay.test.ts > February 2026 replay: two timelines > (a) headline, the watcher we built: fires on the oracle price, exit by update + 5 s + 15 s = 6 min 27 s before the first borrow 1ms
+ ✓ packages/core/test/replay.test.ts > February 2026 replay: two timelines > (b) upside, not built: a market trigger would fire on the 00:10 candle, 10 min 54 s before the first borrow 1ms
+ ✓ packages/core/test/replay.test.ts > February 2026 replay: two timelines > uses the detector defaults (25%, window 60, warm-up 20) and every saved minute 3ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > is not warm before its first reading and never fires on it 8ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > fires when new borrowing takes 40% or more of the free cash within 10 minutes 4ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > does not fire at 39% 1ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > does not fire when lenders withdraw (free cash falls, no new borrowing) 1ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > does not fire on a supply-and-borrow loop (borrowing rises, free cash does not fall) 8ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > does not fire on a slow drain spread over more than the window 2ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > compares with the PEAK in the window, so a drain in small steps still fires 2ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > watches every reserve, not only the first 1ms
+ ✓ apps/watcher/test/triggers.test.ts > LiquidityDrain > accepts its own limit and window 1ms
+ ✓ apps/watcher/test/triggers.test.ts > PoolStatus > fires when an Active pool goes on ice or is frozen 2ms
+ ✓ apps/watcher/test/triggers.test.ts > PoolStatus > fires only on the change, not again on the next tick 1ms
+ ✓ apps/watcher/test/triggers.test.ts > PoolStatus > does not fire on its first reading, between the two Active numbers, or when a pool goes to Setup 1ms
+ ✓ apps/watcher/test/triggers.test.ts > PoolStatus > shares one pool read per tick with the other triggers 0ms
+ ✓ packages/core/test/ladder.test.ts > exit ladder > makes ALL, HALF, QUARTER in that order 8ms
+ ✓ packages/core/test/ladder.test.ts > exit ladder > drops rungs whose amount rounds to zero 1ms
+ ✓ packages/core/test/ladder.test.ts > exit ladder > makes nothing for an empty position 1ms
+ ✓ packages/core/test/ladder.test.ts > exit ladder > sorts a group ALL first 1ms
+ ✓ test/commit-label.test.ts > commitLabel > uses the host commit variable first (Vercel Git deployment, GitHub Actions), cut to 7 characters 4ms
+ ✓ test/commit-label.test.ts > commitLabel > else uses git in the folder (the local build that npm run deploy:web uploads) 1ms
+ ✓ test/commit-label.test.ts > commitLabel > marks a build with uncommitted changes: no commit matches it exactly 1ms
+ ✓ test/commit-label.test.ts > commitLabel > says "unknown" (not "dev") with no variable and no .git folder, the case of the first hosted copy 0ms
+ ✓ test/commit-label.test.ts > commitLabel > links only a clean 7-character hash to GitHub 1ms
+ ✓ packages/core/test/config.test.ts > network config > defaults to public testnet 4ms
+ ✓ packages/core/test/config.test.ts > network config > reads overrides from the environment 0ms
+ ✓ packages/core/test/config.test.ts > network config > refuses mainnet 2ms
+ ✓ packages/core/test/config.test.ts > network config > builds explorer links 0ms
+
+ Test Files  22 passed (22)
+      Tests  199 passed (199)
+   Start at  22:29:14
+   Duration  36.83s (import 56%, environment 28%, tests 14%, transform 1%)
+
+    Isolate  22 workers spawned · ~1.14s startup each (spawn + environment, per file)
+             at least ~11.37s faster with isolate: false — reuses workers across files instead of one per file
+

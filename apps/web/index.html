@@ -12,6 +12,9 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- A prerendered page (prerender.mjs) is hidden until the app renders when it is not the page in the address
+         bar (another route arriving through the rewrite) or when this is a local run, which shows other content. -->
+    <script>(function(){var r=document.getElementById('root'),p=r.getAttribute('data-path');if(p===null)return;var h=location.pathname.replace(/\/+$/,'')||'/',l=['localhost','127.0.0.1','[::1]'].indexOf(location.hostname)>=0;if(h!==p||l)r.style.visibility='hidden';})();</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

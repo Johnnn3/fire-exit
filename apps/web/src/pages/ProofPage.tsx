@@ -1,6 +1,6 @@
 // The Proof page: the headline testnet runs from data/testnet-proof.json. Every hash there comes from a saved run;
 // test/evidence.test.ts checks each one against its output file and its saved Horizon record.
-import { useEffect } from 'react';
+import { memo, useEffect } from 'react';
 import { txLink, EXPLORER_CONTRACT } from '@fire-exit/core/config';
 import { REPO_URL } from '../config';
 import { Icon } from '../icons';
@@ -24,7 +24,10 @@ export default function ProofPage() {
       const id = keys.find((k) => fragmentOf(k) === f);
       if (!id) return;
       open.toggle(id, true);
-      requestAnimationFrame(() => document.getElementById(f)?.scrollIntoView());
+      // scroll once the panel has finished opening (260 ms): before that the page may be too short for the run to
+      // reach the top
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => document.getElementById(f)?.scrollIntoView(), reduce ? 0 : 300);
     };
     apply();
     window.addEventListener('hashchange', apply);
@@ -90,30 +93,7 @@ export default function ProofPage() {
                 tag={meta && <Tag kind={meta.outcome}>{meta.outcomeText}</Tag>}
                 meta={steps.length + (steps.length === 1 ? ' step' : ' steps')}
               >
-                <p className="run-intro">{g.intro}</p>
-                <ol className="rail">
-                  {steps.map((s, i) => (
-                    <li key={s.hash}>
-                      <span className="rail-n" aria-hidden="true">{i + 1}</span>
-                      <div className="rail-body">
-                        <h4 className="rail-title">
-                          {s.label}
-                          {/\(mocked\)/i.test(s.label) ? <Tag kind="mocked" /> : <Tag kind="testnet" />}
-                        </h4>
-                        <div className="rail-hash">
-                          <code title={s.hash}>{s.hash.slice(0, 8)}…{s.hash.slice(-6)}</code>
-                          <CopyButton text={s.hash} label={'Copy the transaction hash of ' + s.label + ', ' + (meta?.short ?? g.title)} />
-                        </div>
-                        <p className="rail-proves">{s.proves}</p>
-                        <EvidenceLinks about={s.label + ', ' + (meta?.short ?? g.title)} links={[
-                          { kind: 'tx', href: txLink(s.hash) },
-                          { kind: 'output', href: repoFile(s.evidence) },
-                          { kind: 'record', href: repoFile('docs/evidence/tx-records/' + s.hash + '.json') },
-                        ]} />
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+                <RunBody g={g} />
               </Accordion>
             );
           })}
@@ -121,18 +101,7 @@ export default function ProofPage() {
 
         <Accordion id={CONTRACTS} level={2} title={`Contract IDs (${proof.contracts.length})`} summary="The testnet contracts these runs used, each with its source"
           open={open.isOpen(CONTRACTS)} onToggle={(v) => toggle(CONTRACTS, v)}>
-          <ul className="contracts">
-            {proof.contracts.map((c) => (
-              <li key={c.id}>
-                <span>{c.label}</span>
-                <span className="c-links">
-                  <ExtLink href={EXPLORER_CONTRACT + c.id} label={'Contract ' + c.label + ' on stellar.expert'}><code>{short(c.id)}</code></ExtLink>
-                  <CopyButton text={c.id} label={'Copy the contract ID of ' + c.label} />
-                  <ExtLink href={repoFile(c.source)} label={'Source of the contract ID of ' + c.label}>source</ExtLink>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Contracts />
         </Accordion>
 
         <p>
@@ -144,3 +113,57 @@ export default function ProofPage() {
     </div>
   );
 }
+
+type Group = (typeof proof.groups)[number];
+
+// The panel contents never change: memo keeps a toggle (or Expand all) from re-rendering every run's steps, so only
+// the headers update and the click paints sooner.
+const RunBody = memo(function RunBody({ g }: { g: Group }) {
+  const meta = PROOF_RUNS[g.id];
+  const steps = proof.steps.filter((s) => s.group === g.id);
+  return (
+    <>
+      <p className="run-intro">{g.intro}</p>
+      <ol className="rail">
+        {steps.map((s, i) => (
+          <li key={s.hash}>
+            <span className="rail-n" aria-hidden="true">{i + 1}</span>
+            <div className="rail-body">
+              <h4 className="rail-title">
+                {s.label}
+                {/\(mocked\)/i.test(s.label) ? <Tag kind="mocked" /> : <Tag kind="testnet" />}
+              </h4>
+              <div className="rail-hash">
+                <code title={s.hash}>{s.hash.slice(0, 8)}…{s.hash.slice(-6)}</code>
+                <CopyButton text={s.hash} label={'Copy the transaction hash of ' + s.label + ', ' + (meta?.short ?? g.title)} />
+              </div>
+              <p className="rail-proves">{s.proves}</p>
+              <EvidenceLinks about={s.label + ', ' + (meta?.short ?? g.title)} links={[
+                { kind: 'tx', href: txLink(s.hash) },
+                { kind: 'output', href: repoFile(s.evidence) },
+                { kind: 'record', href: repoFile('docs/evidence/tx-records/' + s.hash + '.json') },
+              ]} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+});
+
+const Contracts = memo(function Contracts() {
+  return (
+    <ul className="contracts">
+      {proof.contracts.map((c) => (
+        <li key={c.id}>
+          <span>{c.label}</span>
+          <span className="c-links">
+            <ExtLink href={EXPLORER_CONTRACT + c.id} more={': contract ' + c.label + ' on stellar.expert'}><code>{short(c.id)}</code></ExtLink>
+            <CopyButton text={c.id} label={'Copy the contract ID of ' + c.label} />
+            <ExtLink href={repoFile(c.source)} more={' of the contract ID of ' + c.label}>source</ExtLink>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+});

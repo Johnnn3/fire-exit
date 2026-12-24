@@ -6,6 +6,10 @@
   "outputDirectory": "apps/web/dist",
   "rewrites": [
     {
+      "source": "/proof",
+      "destination": "/proof/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

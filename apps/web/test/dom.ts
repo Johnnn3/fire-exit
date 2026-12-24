@@ -45,10 +45,10 @@ export async function click(el: Element | null | undefined) {
 }
 
 /** Runs a callback inside act() and lets effects and animation frames settle. */
-export async function settle(fn: () => void = () => {}) {
+export async function settle(fn: () => void = () => {}, ms = 30) {
   await act(async () => {
     fn();
-    await new Promise((r) => setTimeout(r, 30));
+    await new Promise((r) => setTimeout(r, ms));
   });
 }
 

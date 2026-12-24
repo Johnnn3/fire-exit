@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSP
 import { HOSTED_WITHOUT_WATCHER, REPO_URL } from './config';
 import type { Wallet } from './wallet';
 import { isCommitHash } from '../commit-label';
-import { ROUTES, routeOf, usePathname, Link, type Route } from './router';
+import { ROUTES, routeOf, usePathname, pageTitle, Link, type Route } from './router';
 import { ExitMark, Icon } from './icons';
 import { Callout, Command, ExtLink, Tag } from './components';
 import { APP, HOSTED } from './content';
@@ -24,6 +24,7 @@ export default function App({ hosted = HOSTED_WITHOUT_WATCHER }: { hosted?: bool
   // or at the #fragment it names.
   useEffect(() => {
     if (first.current) { first.current = false; return; }
+    document.documentElement.classList.add('navigated'); // pages fade in on later navigations, not on first load
     const target = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
     if (target) target.scrollIntoView();
     else window.scrollTo(0, 0);
@@ -43,8 +44,7 @@ export default function App({ hosted = HOSTED_WITHOUT_WATCHER }: { hosted?: bool
   }, [pathname]);
 
   useEffect(() => {
-    const names: Record<Route, string> = { replay: 'Replay Feb 2026', proof: 'Proof', arm: 'Arm', status: 'Status' };
-    document.title = (route ? names[route] + ' · ' : '') + 'Fire Exit (testnet)';
+    document.title = pageTitle(route);
   }, [route]);
 
   return (
@@ -107,7 +107,7 @@ function AppBar({ route }: { route?: Route }) {
         </nav>
         <div className="appbar-side">
           <Tag kind="success">Testnet</Tag>
-          <span className="appbar-gh"><ExtLink href={REPO_URL} label="GitHub repository">GitHub</ExtLink></span>
+          <span className="appbar-gh"><ExtLink href={REPO_URL} more=" repository">GitHub</ExtLink></span>
         </div>
       </div>
     </header>
@@ -162,7 +162,7 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-in">
-        <ExtLink href={REPO_URL} label="GitHub repository Johnnn3/fire-exit">GitHub: Johnnn3/fire-exit</ExtLink>
+        <ExtLink href={REPO_URL}>GitHub: Johnnn3/fire-exit</ExtLink>
         <span>Stellar testnet only, unaudited</span>
         <span>
           build{' '}

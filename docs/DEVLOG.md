@@ -708,3 +708,61 @@ client, the signed Disarm).
   stand-in watcher (Playwright route): no overflow at 320, 390, 768 or 1366 px.
 - Tests: `apps/web/test/status.test.tsx` and `hosted.test.tsx` add 6 tests (watcher mocked). Total: 195 tests in
   21 files.
+
+## 2026-12-24 Redesign, step 3: checks, speed, prerendered pages
+
+Presentation only, as in steps 1 and 2: no change to signing, validation, the ladder, the detector, the watcher, the
+triggers or the scripts.
+
+- Accessibility, from an axe-core run (WCAG 2.0, 2.1 and 2.2, A and AA) on every page at 390 and 1366 px and a
+  keyboard pass:
+  - Links that open a new tab: the visible text now comes first in the accessible name ("GitHub repository (opens
+    in a new tab)"), so a voice user can say what they see (WCAG 2.5.3, label in name).
+  - Timeline: "Previous event" and "Next event" buttons under the detail strip. They step through the markers one
+    by one. Some markers sit close together on the true-scale axis and are smaller than 24 px apart; these full-size
+    buttons are the equivalent control that WCAG 2.5.8 allows. axe still flags the markers themselves
+    (`target-size`); that is the only rule it reports.
+  - Text contrast checked by hand on every colour pair: all at least 4.5:1 (lowest 5.17:1); borders of controls at
+    least 3:1. Replay has 33 keyboard stops (Tab then leaves the page and comes back to the skip link); each one
+    shows the focus ring.
+- Proof: a shared link such as `/proof#run-5` now scrolls once the run has opened, so the run lands at the top
+  (before, the page was still too short and it stopped part-way).
+- Speed. Measured on this laptop with the network slowed to 1.6 Mbps and 150 ms, and the CPU 4x slower (close to
+  Lighthouse's phone settings; median of 3 loads, compressed files). These are local measurements, not a Lighthouse
+  score, which was not run.
+  - The redesign as first built was slower than the old page: largest paint about 3.8 s against 2.0 s (390 px) and
+    2.5 s (1366 px) before, because nothing showed until all the JavaScript had run.
+  - `/` and `/proof` are now rendered to HTML at build time (`apps/web/prerender.mjs`, `src/entry-server.tsx`,
+    `vite.ssr.config.ts`) and React takes them over without re-rendering (`hydrateRoot`). The HTML is the hosted
+    copy's. A small script in `index.html` hides it, before it paints, if it is not the page asked for (`/arm`,
+    `/status`) or when the page runs locally (where Arm and Status work); the app then renders the right page.
+    `vercel.json` serves `/proof` from `proof/index.html`.
+  - Closed accordion panels are not laid out (`content-visibility: hidden`); sections below the first screen are
+    laid out when they come near (`content-visibility: auto`).
+  - Archivo and Source Serif 4 use `font-display: optional`: if they are not there in time on a first visit, the
+    page keeps the system font instead of swapping and moving the text. IBM Plex Mono still swaps.
+  - Result: largest paint 1.75 s (390) and 1.80 s (1366) on `/`, 1.60 s and 1.58 s on `/proof`; layout shift 0.
+  - Clicks, measured with the browser's Event Timing API (what INP uses), CPU 4x slower, real clicks on every
+    control of Replay and Proof. Replay: at most 136 ms at 390 px and 104 ms at 1366 px. Proof: the run panels
+    are now memoised, so opening or closing one re-renders only the headers (script time at most 28 ms a click);
+    most clicks take 56 to 152 ms. Some spikes remain at 390 px, up to 408 ms, mostly the first click on a page and
+    "Collapse all"; they are layout and paint time, not script, and did not repeat on a second load in the same
+    browser. INP proper is a field measure: it was not measured on a real phone.
+- Checked again after these changes, on the built site in a headless browser:
+  - The 6 min 27 s plate and its caveat are on the first screen at 1366x768 and 390x844.
+  - No console errors, no hydration warnings, on `/`, `/proof`, `/proof/`, `/proof#run-5`, `/arm`, `/status` and
+    `/nope`. With JavaScript off, `/` shows the headline and the plate, and `/proof` the six runs.
+  - Reduced motion, a failed pool read, back, forward, refresh, a trailing slash and an unknown path all behave.
+  - Every fact, number and link of the old pages is still on the new ones (checked by script against the old
+    build), except the footer's commit link, which depends on how the copy was built. All 53 external links
+    answer HTTP 200.
+- Tests: `apps/web/test/prerender.test.tsx` checks that the prerendered `/` and `/proof` contain their page and
+  hydrate with no mismatch.
+- Tests: 199 in 22 files (121 for the library, watcher and evidence; 78 for the web app). Saved:
+  `docs/evidence/step15-redesign-tests.txt`. The README's counts come from that file.
+- Screenshots before and after, at 390 and 1366 px (and the whole page for Replay and Proof), are in
+  `docs/screenshots/redesign/`. Both sets show the hosted copy, from the build of main at 0cabdd8 and from this
+  branch.
+- README: routes, the prerendered pages, the bundled fonts (SIL Open Font License 1.1), jsdom, and the test counts.
+- Not changed: the footer still says "build unknown" when the copy is built without git (an uploaded folder).
+  `npm run deploy:web` and a Vercel project connected to GitHub already put the commit hash there.

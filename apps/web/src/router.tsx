@@ -1,5 +1,6 @@
 // Four routes on the History API: no router library for four pages.
-// Deep links work on Vercel through the rewrite in vercel.json (and apps/web/public/vercel.json for a dist-only upload).
+// Deep links work on Vercel through the rewrites in vercel.json (and apps/web/public/vercel.json for a dist-only
+// upload). "/" and "/proof" are also prerendered to HTML at build time (apps/web/prerender.mjs).
 import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react';
 
 export type Route = 'replay' | 'proof' | 'arm' | 'status';
@@ -17,6 +18,19 @@ export function routeOf(pathname: string): Route | undefined {
 }
 export const pathOf = (route: Route) => ROUTES.find((r) => r.id === route)!.path;
 
+/** The browser tab title of each page (also written into the prerendered HTML). */
+export function pageTitle(route?: Route) {
+  const names: Record<Route, string> = { replay: 'Replay Feb 2026', proof: 'Proof', arm: 'Arm', status: 'Status' };
+  return (route ? names[route] + ' · ' : '') + 'Fire Exit (testnet)';
+}
+
+// The path React renders when there is no window (the prerender), and the path a prerendered page was made for
+// during hydration (main.tsx sets it), so the first client render matches the HTML.
+let serverPath = '/';
+export function setServerPath(p: string) {
+  serverPath = p;
+}
+
 const EVENT = 'fire-exit:navigate';
 function subscribe(onChange: () => void) {
   window.addEventListener('popstate', onChange);
@@ -27,10 +41,11 @@ function subscribe(onChange: () => void) {
   };
 }
 const snapshot = () => window.location.pathname;
+const serverSnapshot = () => serverPath;
 
 /** The current pathname; re-renders on navigate(), back and forward. */
 export function usePathname(): string {
-  return useSyncExternalStore(subscribe, snapshot, snapshot);
+  return useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 }
 
 /** Go to a path (optionally with a #fragment) without reloading the page. */

@@ -59,6 +59,7 @@ export function Timeline({ r, texts, playToken, onPlay }: {
   const vExtra = Math.max(40, Math.max(...ys) + V_LABEL + 8 - V_HEIGHT);
 
   const sel = events.find((e) => e.id === selected) ?? events[0];
+  const selIndex = sel ? events.indexOf(sel) : -1;
   const dur = minSec((model.end - model.start) / 1000);
   const m = model.margin;
   const w = model.window;
@@ -134,15 +135,26 @@ export function Timeline({ r, texts, playToken, onPlay }: {
       </div>
 
       {sel && (
-        <div className="tl-detail" aria-live="polite">
-          <div className="tl-detail-head">
-            <span>{hms(sel.at)} UTC</span>
-            {texts[sel.id].tag}
+        <div className="tl-detail">
+          <div className="tl-detail-text" aria-live="polite">
+            <div className="tl-detail-head">
+              <span>{hms(sel.at)} UTC</span>
+              {texts[sel.id].tag}
+            </div>
+            <p>
+              {texts[sel.id].sentence}{' '}
+              {sel.hash && <ExtLink href={explorer(sel.hash)} more={': transaction of the ' + texts[sel.id].linkName + ' on stellar.expert'}>tx</ExtLink>}
+            </p>
           </div>
-          <p>
-            {texts[sel.id].sentence}{' '}
-            {sel.hash && <ExtLink href={explorer(sel.hash)} label={'Transaction of the ' + texts[sel.id].linkName + ' on stellar.expert'}>tx</ExtLink>}
-          </p>
+          {/* full-size controls for the same choice the markers make (some markers sit seconds apart) */}
+          <div className="tl-step">
+            <button type="button" className="btn btn-on-night btn-sm" disabled={selIndex <= 0} onClick={() => setSelected(events[selIndex - 1].id)}>
+              <Icon name="arrow-right" className="flip" />Previous event
+            </button>
+            <button type="button" className="btn btn-on-night btn-sm" disabled={selIndex >= events.length - 1} onClick={() => setSelected(events[selIndex + 1].id)}>
+              Next event<Icon name="arrow-right" />
+            </button>
+          </div>
         </div>
       )}
 

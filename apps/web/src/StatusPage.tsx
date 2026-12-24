@@ -124,7 +124,7 @@ export default function StatusPage({ wallet }: { wallet?: Wallet }) {
                       <td data-label="Transaction / note">
                         {(x.txHash || x.note) && (
                           <span>
-                            {x.txHash && <ExtLink href={txLink(x.txHash)} label={'Transaction of the ' + x.rung + ' exit'}><code>{short(x.txHash)}</code></ExtLink>}
+                            {x.txHash && <ExtLink href={txLink(x.txHash)} more={': transaction of the ' + x.rung + ' exit'}><code>{short(x.txHash)}</code></ExtLink>}
                             {x.note && <span className="caption">{x.txHash ? ' · ' : ''}{x.note}</span>}
                           </span>
                         )}

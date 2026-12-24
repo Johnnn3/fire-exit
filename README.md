@@ -4,8 +4,8 @@
 
 > **For judges**
 >
-> - **Live site:** https://fire-exit-blush.vercel.app/ (the Replay and Proof tabs work there; the hosted copy
->   has no watcher, so arming an exit (the Arm and Status tabs) needs a local run).
+> - **Live site:** https://fire-exit-blush.vercel.app/ (the Replay and Proof pages work there; the hosted copy
+>   has no watcher, so arming an exit (the Arm and Status pages) needs a local run).
 > - **No keys, about 2 minutes:** the watcher's detector on the real February 2026 attack data. The watcher we
 >   built reads the pool's oracle, which showed the fake price from 00:15:22 UTC: it would have sent the exit
 >   by about 00:15:42, **6 min 27 s before the first borrow**. A trigger on the DEX market itself (not built;
@@ -159,7 +159,7 @@ This shows the detector WOULD HAVE FIRED in time. It does not prove every exit w
 an exit also needs free cash in the pool at that moment.
 ```
 
-Also keyless: `npm test` (121 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
+Also keyless: `npm test` (199 tests) and `npm run backtest` (33 quiet days before the attack: the biggest
 daily move was 5.13% from the median; the attack day was 9999%; a 25% limit gave no false alarms).
 
 ## 4. Try it live on Stellar testnet
@@ -220,10 +220,13 @@ The footer then says "build" and the short hash of the GitHub main commit. Or im
 Vercel with the root folder as it is (`vercel.json` builds only the web app into `apps/web/dist`): the footer
 shows the hash only if the project is connected to the repository (Vercel's `VERCEL_GIT_COMMIT_SHA`); a build
 from an uploaded copy has no `.git` folder and says "build unknown" (the first live copy said "build dev" for
-this reason). Do not deploy a parent folder: Vercel would publish every file in it. A hosted copy opens on the
-**Replay Feb 2026** tab, which works fully in the browser: it runs the detector on the attack data by itself and
-shows the false-alarm backtest of the 33 quiet days before it. The **Proof** tab (the real testnet transactions,
-with their saved evidence) works there too. Arm and Status need the watcher, which runs on your own
+this reason). Do not deploy a parent folder: Vercel would publish every file in it. A hosted copy opens on
+**Replay Feb 2026** (`/`), which works fully in the browser: it runs the detector on the attack data by itself and
+shows the false-alarm backtest of the 33 quiet days before it. **Proof** (`/proof`, the real testnet transactions,
+with their saved evidence; `/proof#run-5` opens and shows one run) works there too. Both pages are rendered to
+HTML at build time (`apps/web/prerender.mjs`), so they show before the JavaScript loads; the `vercel.json`
+rewrites serve them, and any other path gets the app, which shows Arm (`/arm`), Status (`/status`) or "Page not
+found". Arm and Status need the watcher, which runs on your own
 computer (it holds the fee-paying key and only answers pages served from localhost), so the hosted copy says so
 and turns arming off.
 
@@ -286,7 +289,7 @@ result, operations, and the signed envelope) is saved in [docs/evidence/tx-recor
 so the proof survives a testnet reset. `npm run verify:evidence` re-checks every hash on Horizon testnet and
 prints a table; `npm test` checks offline that each hash appears in the evidence file named in its row and that
 each saved envelope hashes to its transaction hash. The headline steps, each with a plain explanation of what it
-proves, are also on the web app's **Proof** tab (from [data/testnet-proof.json](data/testnet-proof.json), checked
+proves, are also on the web app's **Proof** page (from [data/testnet-proof.json](data/testnet-proof.json), checked
 by the same test).
 
 | What | Transaction | Evidence file |
@@ -389,16 +392,22 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 
 ## 8. How it is tested
 
-- `npm test`: 121 unit tests in 13 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
+- `npm test`: 199 tests in 22 files (vitest; last run saved in
+  [docs/evidence/step15-redesign-tests.txt](docs/evidence/step15-redesign-tests.txt)). 121 tests in 13 files for the
+  library, the watcher and the evidence: signing, expiry, tampering (other `to`, an added borrow, other
   pool, mainnet passphrase), the ladder, the exit store (entry encryption), every validation rule, the detector, the
   watcher API (limits, size cap, duplicates, loans, the Host-header guard, signed Disarm), the ladder fallback, restarts and
   unconfirmed sends, all three triggers, the wallet timeout, and the
-  evidence (every hash in the proof table is in its evidence file and has a saved Horizon record).
+  evidence (every hash in the proof table is in its evidence file and has a saved Horizon record). 78 tests in 9
+  files for the web app (jsdom, watcher mocked): the routes, the replay timeline, page text taken from the README
+  and the data files, Proof links and fragments, Status address checks, the hosted notice, and that the
+  prerendered pages hydrate without a mismatch.
 - `npm run typecheck`: TypeScript strict mode. CI runs both on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - `npm run replay:feb` and `npm run backtest`: the detector on real mainnet data.
 - Live testnet runs, saved in [docs/evidence/](docs/evidence/): Checks A and C, the watcher's forced fire,
-  seven attack-demo runs, the PoolStatus check, and a headless-browser test of the web app
-  ([screenshots](docs/screenshots/)).
+  seven attack-demo runs, the PoolStatus check, and headless-browser tests of the web app
+  ([screenshots](docs/screenshots/); the redesign, before and after:
+  [docs/screenshots/redesign/](docs/screenshots/redesign/)).
 - Not done: a Rust policy contract (optional in the plan; skipped).
 
 **Security checks** (24 Dec 2026): no Stellar secret key (`S` + 55 characters) in any tracked file
@@ -415,7 +424,7 @@ the axios and semver advisories in the Stellar SDKs' pinned versions are fixed w
 ```
 packages/core/     the library: sign and decode exits, validate, ladder, exit store, detector, Blend helpers
 apps/watcher/      the watcher: API (Express), engine, triggers, firing the ladder, alerts
-apps/web/          the web app (Vite + React): Replay Feb 2026, Proof, Arm, Status
+apps/web/          the web app (Vite + React): Replay Feb 2026 (/), Proof (/proof), Arm (/arm), Status (/status)
 scripts/           keys, market deploy and reset, live checks, the demo, the February fetch, replay and backtest
 data/              testnet contract IDs, saved February 2026 mainnet data
 docs/              DEVLOG.md (every step and every change from the plan), evidence/, screenshots/
@@ -428,5 +437,7 @@ wallet; several fee payers; more assets in the backtest; an audit before any mai
 Fire Exit itself uses no AI model and no database: the exits live in one JSON file whose signed entries are encrypted.
 
 Licence: MIT. Dependencies: Stellar JS SDK and Varial SDK (Apache-2.0), Blend SDK (MIT), dotenv
-(BSD-2-Clause), Express, cors, React, Vite, vitest, tsx (MIT), TypeScript (Apache-2.0). `npm run market:deploy`
+(BSD-2-Clause), Express, cors, React, Vite, vitest, jsdom (tests only), tsx (MIT), TypeScript (Apache-2.0). The web
+app's fonts, Archivo, Source Serif 4 and IBM Plex Mono, are bundled in `apps/web/src/fonts/` under the SIL Open
+Font License 1.1 (its text is next to them). `npm run market:deploy`
 uses Blend's blend-utils (MIT), which it clones next to this folder; it is not copied into this repository.

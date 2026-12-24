@@ -91,6 +91,7 @@ describe('Proof page accordions', () => {
     const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
     const host = await open('/proof#run-5');
     expect(expanded(header(host, 'The failure case: run 5'))).toBe(true);
+    await settle(() => {}, 350); // the scroll waits for the panel to open
     expect(spy.mock.contexts.some((el) => (el as Element).id === 'run-5')).toBe(true);
     spy.mockRestore();
   });

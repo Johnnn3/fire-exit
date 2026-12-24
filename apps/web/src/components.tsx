@@ -79,11 +79,15 @@ export function Command({ cmd }: { cmd: string }) {
 }
 
 // ---------------------------------------------------------------- links
-/** An external link that says where it goes; opens in a new tab. */
-export function ExtLink({ href, children, label }: { href: string; children: ReactNode; label?: string }) {
+/**
+ * An external link; opens in a new tab. `more` adds words for screen readers right after the visible text, so the
+ * accessible name always starts with what is on screen (WCAG 2.5.3, label in name).
+ */
+export function ExtLink({ href, children, more }: { href: string; children: ReactNode; more?: string }) {
   return (
-    <a className="ext" href={href} target="_blank" rel="noreferrer" aria-label={label ? label + ' (opens in a new tab)' : undefined}>
+    <a className="ext" href={href} target="_blank" rel="noreferrer">
       {children}
+      <span className="sr-only">{more ?? ''} (opens in a new tab)</span>
       <Icon name="external" />
     </a>
   );
@@ -91,11 +95,11 @@ export function ExtLink({ href, children, label }: { href: string; children: Rea
 
 /** The three evidence links of a testnet step: tx, output and record, each with a distinct accessible name. */
 export function EvidenceLinks({ links, about }: { links: { kind: 'tx' | 'output' | 'record' | 'source' | 'contract'; href: string }[]; about: string }) {
-  const NAMES = { tx: 'Transaction', output: 'Saved output', record: 'Horizon record', source: 'Source', contract: 'Contract' } as const;
+  const NAMES = { tx: 'transaction', output: 'saved output', record: 'Horizon record', source: 'source', contract: 'contract' } as const;
   return (
     <span className="evidence">
       {links.map((l) => (
-        <ExtLink key={l.kind} href={l.href} label={NAMES[l.kind] + ' for ' + about}>{l.kind}</ExtLink>
+        <ExtLink key={l.kind} href={l.href} more={': ' + NAMES[l.kind] + ' for ' + about}>{l.kind}</ExtLink>
       ))}
     </span>
   );

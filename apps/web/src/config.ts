@@ -11,7 +11,8 @@ export const REPO_URL = 'https://github.com/Johnnn3/fire-exit';
  * fee-paying key), so a hosted page cannot reach it: only the Replay and Proof tabs work there.
  */
 export const HOSTED_WITHOUT_WATCHER: boolean =
-  !import.meta.env.VITE_WATCHER_URL && !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+  !import.meta.env.VITE_WATCHER_URL &&
+  (typeof window === 'undefined' || !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)); // no window: the prerender, made for the hosted copy
 export const FRIENDBOT = 'https://friendbot.stellar.org';
 
 export interface PoolChoice {
