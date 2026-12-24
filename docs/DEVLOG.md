@@ -617,3 +617,14 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   footer links only a clean 7-character hash to its commit.
 - Checked: `npm run deploy:web` with uncommitted changes stops ("uncommitted changes. Commit and push first")
   before building. Tests: 121 in 13 files.
+
+## 2026-12-24 Accuracy round, item 9: final clean-clone check
+
+- A new empty folder, `git clone` of GitHub main at `12622ea`, then: `npm ci` exit 0 (1 min 56 s; npm warns
+  that esbuild's install script is not covered by allowScripts, and nothing needed it), `npm run typecheck`
+  exit 0, `npm test` 121 passed in 13 files, `npm run build -w apps/web` exit 0 (the built page carries
+  `12622ea`), `npm run replay:feb` exit 0 and identical to `step13-replay-two-timelines.txt`, `npm run backtest`
+  exit 0, `npm run keys` exit 0 (6 new throwaway testnet keys in the clone's git-ignored `.env`), `npm run check:c`
+  exit 0: PASS, supply `5f72e5ee…`, exit `4e7eec14…`, tamper refused with `Error(Auth, InvalidAction)`; both
+  transactions successful on Horizon testnet (ledgers 6422052 and 6422054).
+- Saved: `docs/evidence/step13-clean-clone.txt` (no secret key in it: scanned).

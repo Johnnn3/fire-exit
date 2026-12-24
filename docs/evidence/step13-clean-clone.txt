@@ -1,0 +1,88 @@
+Accuracy item 9: final clean-clone check, 24 Dec 2026. A NEW empty folder; git clone https://github.com/Johnnn3/fire-exit.git
+(commit 12622ea Accuracy item 6: the footer shows the deployed commit, not "dev"), then each command in that folder. Outputs below are verbatim excerpts.
+
+== npm ci: exit 0, 1m55.554s (warning printed: esbuild's install script not covered by allowScripts; nothing below needed it)
+
+== results (exit code, seconds)
+npm run typecheck : exit 0, 6 s
+npm test -- --maxWorkers=2 : exit 0, 77 s
+npm run build -w apps/web : exit 0, 9 s
+npm run replay:feb : exit 0, 22 s
+npm run backtest : exit 0, 22 s
+npm run keys : exit 0
+npm run check:c : exit 0
+
+== npm test
+ Test Files  13 passed (13)
+      Tests  121 passed (121)
+
+== npm run build -w apps/web
+dist/assets/index-KiJVDa2l.js         263.29 kB │ gzip:  81.95 kB
+✓ built in 2.49s
+footer label in the built page: `12622ea`
+
+== npm run replay:feb (identical, byte for byte, to docs/evidence/step13-replay-two-timelines.txt after its header)
+(a) HEADLINE: THE WATCHER WE BUILT (its OracleJump trigger reads the pool's oracle)
+    oracle price 106.7373 is 9994% from the median 1.0574: FIRE
+    oracle update          00:15:22
+    + one watcher check    5 s   (TICK_MS, the watcher's default)
+    + send and confirm    15 s   (an assumption: our testnet demo exits landed 5 to 10 s after the price jump was confirmed)
+    exit by                00:15:42
+    margin                 6 min 27 s before the first borrow
+
+(b) UPSIDE, NOT IMPLEMENTED (a next step): a trigger that watched the DEX market itself
+    fires on the 00:10 candle, the minute of the trade (00:10:21)
+    exit by 00:11:15   (end of that minute, 60 s, + 15 s to send and confirm: assumptions)
+    margin  10 min 54 s before the first borrow (4 min 27 s more than (a))
+
+== npm run backtest (last lines)
+highest quiet high: 1.1111 on 2026-02-10
+worst quiet day   : 5.13% from the median (2026-02-10)
+attack day high   : 106.7373 = 9999% from the median
+
+limit   false-alarm days   attack caught
+   1%            1 (2026-02-10)         yes
+   2%            1 (2026-02-10)         yes
+   3%            1 (2026-02-10)         yes
+   5%            1 (2026-02-10)         yes
+   6%            0                      yes
+  10%            0                      yes
+  25%            0                      yes
+  50%            0                      yes
+  90%            0                      yes
+
+== npm run keys (throwaway testnet keys, saved to the clone's git-ignored .env; only public keys are printed)
+6 new key(s) created, 0 reused. Saved to .env (git-ignored).
+
+WATCHER   GDBNWIZ3KMXE46LYT53CAQMFJIUGQJBSKXJJOM5W4FOXUU4OINY7ZCFO    10000.0000000 XLM  funded by Friendbot
+ADMIN     GCZGV7VKHQUJYHFNMNXEGCFXXJ6AJFABI2IRWD6SZD6VEG6R2QITVTT7    10000.0000000 XLM  funded by Friendbot
+WHALE     GCKG35QPW6E5VEEVDD6VG4WTVV5UY3PQXHBQO34ZZBWMUQ3YWSTQQHH4    10000.0000000 XLM  funded by Friendbot
+ALICE     GDXONU536KBKS5SJXY74ESZVRPLEWSNPEGD4LEYSGLPC55IKWRNUFVC7    10000.0000000 XLM  funded by Friendbot
+BOB       GB6M4LESP3Y5BYI2GPH5FVXTJUR366CKFWBXNYK2MZMEDZKOOFWCGLAZ    10000.0000000 XLM  funded by Friendbot
+ATTACKER  GC4LSHMLDXYHQBKGV4CZ65GLUJ62Q35WUJI3VZ7ISDEZME5YJLECS42N    10000.0000000 XLM  funded by Friendbot
+
+All accounts are funded on Stellar testnet. Never commit .env.
+
+== npm run check:c
+Check C on pool CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+lender  (Alice)   GDXONU536KBKS5SJXY74ESZVRPLEWSNPEGD4LEYSGLPC55IKWRNUFVC7
+fee payer (watcher) GDBNWIZ3KMXE46LYT53CAQMFJIUGQJBSKXJJOM5W4FOXUU4OINY7ZCFO 
+
+1. Alice supplied 100      tx 5f72e5eea5e5d19bde1d11b999bf66299b65a7acbf14ca141c21c59968f5f33d
+   Alice position 100.0000054
+2. Alice signed the exit. entry: {"credentialType":"addressV2","address":"GDXONU536KBKS5SJXY74ESZVRPLEWSNPEGD4LEYSGLPC55IKWRNUFVC7","signed":true,"expiresAtLedger":6531952,"ready":{"ready":true,"expired":false,"unsignedBy":[]}}
+3. Stored to data/check-c.entry.json (760 base64 chars) and reloaded.
+4. Tamper dry run (same signature, to = Bob): REJECTED: simulation failed: HostError: Error(Auth, InvalidAction)
+5. Watcher fired the exit     tx 4e7eec14d643507062002c56e9933dd93c59cb8f7006329b16e20110cd3a29af (ledger 6422054)
+6. Alice position after        0
+   Alice XLM balance            9899.9545472 -> 9999.9546045 (+100.0000573)
+   Watcher XLM balance (fee)    10000 -> 9999.9980343 (-0.0019657)
+
+{"check":"C","poolId":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF","asset":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","lender":"GDXONU536KBKS5SJXY74ESZVRPLEWSNPEGD4LEYSGLPC55IKWRNUFVC7","feePayer":"GDBNWIZ3KMXE46LYT53CAQMFJIUGQJBSKXJJOM5W4FOXUU4OINY7ZCFO","supplyTx":"5f72e5eea5e5d19bde1d11b999bf66299b65a7acbf14ca141c21c59968f5f33d","exitTx":"4e7eec14d643507062002c56e9933dd93c59cb8f7006329b16e20110cd3a29af","validUntilLedger":6531952,"tamper":"REJECTED: simulation failed: HostError: Error(Auth, InvalidAction)","finalSupply":"0"}
+https://stellar.expert/explorer/testnet/tx/5f72e5eea5e5d19bde1d11b999bf66299b65a7acbf14ca141c21c59968f5f33d
+https://stellar.expert/explorer/testnet/tx/4e7eec14d643507062002c56e9933dd93c59cb8f7006329b16e20110cd3a29af
+PASS: the watcher sent Alice's pre-signed exit; the money went back to Alice only.
+
+== Horizon testnet check of the two check:c transactions
+5f72e5eea5e5d19bde1d11b999bf66299b65a7acbf14ca141c21c59968f5f33d successful True ledger 6422052 2026-12-24T17:38:39Z
+4e7eec14d643507062002c56e9933dd93c59cb8f7006329b16e20110cd3a29af successful True ledger 6422054 2026-12-24T17:38:49Z
