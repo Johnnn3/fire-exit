@@ -1,5 +1,5 @@
 // Web app settings. Testnet only. Contract IDs come from the committed addresses file.
-import { TESTNET, type Net } from '@fire-exit/core';
+import { TESTNET, type Net } from '@fire-exit/core/config';
 import addresses from '../../../data/testnet.addresses.json';
 
 export const NET: Net = TESTNET;

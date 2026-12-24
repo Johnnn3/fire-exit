@@ -7,7 +7,9 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
-    "./node": "./src/node.ts"
+    "./node": "./src/node.ts",
+    "./config": "./src/config.ts",
+    "./detect": "./src/detect.ts"
   },
   "dependencies": {
     "@blend-capital/blend-sdk": "^4.0.0",

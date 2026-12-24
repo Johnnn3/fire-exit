@@ -475,3 +475,18 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
 - Checked: production build opened headless: footer "GitHub: Johnnn3/fire-exit · Stellar testnet only,
   unaudited · build ca7fe96" with the commit link; one combobox named Pool, one named Asset, one log region;
   meta and og tags present; no page errors.
+
+## 2026-12-24 Review round, item 10: Arm and Status load only when opened
+
+- Items 1 to 9 were all green on GitHub CI before this P2 step.
+- The web app's main chunk was 1,447 KB, mostly the Stellar and Blend SDKs, which only Arm and Status use.
+  `App.tsx` is split: `ArmPage.tsx` and `StatusPage.tsx` (loaded with `React.lazy` inside `Suspense`), `ui.tsx`
+  (shared `Log`, `short`, `fmtDate`). The shell, Replay and Proof import only the parts of core that pull in no
+  SDK, through two new subpath exports: `@fire-exit/core/config` (txLink, EXPLORER_CONTRACT, TESTNET) and
+  `@fire-exit/core/detect` (PriceWatch, DEFAULTS); the web `config.ts` uses the first. The wallet is imported
+  as a type only in the shell.
+- Result (vite build): main chunk 253 KB (was 1,447 KB); the SDK chunk (1,146 KB) and ArmPage (44 KB) and
+  StatusPage (4 KB) load only when their tab opens. Behaviour unchanged.
+- Checked in headless Edge: hosted copy (as a non-local name) loads only `index-*.js` until Arm or Status is
+  opened; Replay, Proof, Status, Arm and the Varial timeout all work as before; local copy (127.0.0.1) opens on
+  Arm, loads the Arm and SDK chunks and reads the pool from testnet ("Pool status: Active"); no page errors.

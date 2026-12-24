@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  arm, watcherClient, positionOf, poolSnapshot, xlmBalance, sendOperation, submitOp, supplyRequest,
-  ledgerToDate, fromStroops, txLink, EXPLORER_CONTRACT, PriceWatch, DEFAULTS, type PoolSnapshot,
-} from '@fire-exit/core';
-import { NET, WATCHER_URL, POOLS, assetName, HOSTED_WITHOUT_WATCHER, REPO_URL } from './config';
-import { demoWallet, forgetDemoWallet, fundWithFriendbot, connectVarial, WALLET_TIMEOUT_MS, type Wallet } from './wallet';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+// Only the light parts of core here (no Stellar SDK): the Replay and Proof tabs, which the hosted copy opens on,
+// load fast. Arm and Status, which need the SDKs and the wallet code, load when their tab is opened.
+import { txLink, EXPLORER_CONTRACT } from '@fire-exit/core/config';
+import { PriceWatch, DEFAULTS } from '@fire-exit/core/detect';
+import { HOSTED_WITHOUT_WATCHER, REPO_URL } from './config';
+import type { Wallet } from './wallet';
+import { short } from './ui';
 import candles from '../../../data/feb2026/ustry_usdc_1m.json';
 import evidence from '../../../data/feb2026/evidence.json';
 import backtest from '../../../data/feb2026/backtest-result.json';
@@ -17,9 +18,8 @@ const TABS: { id: Page; label: string }[] = [
   { id: 'arm', label: 'Arm' },
   { id: 'status', label: 'Status' },
 ];
-const watcher = watcherClient(WATCHER_URL);
-const short = (s: string) => s.slice(0, 6) + '...' + s.slice(-4);
-const fmtDate = (d: Date) => d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK time';
+const ArmPage = lazy(() => import('./ArmPage'));
+const StatusPage = lazy(() => import('./StatusPage'));
 
 export default function App() {
   // a hosted copy cannot reach the watcher, so it opens on the part that fully works there
@@ -49,8 +49,10 @@ export default function App() {
         </div>
       )}
       {wallet?.kind === 'demo' && <div className="banner red">Demo wallet: test money only. The key lives in this browser tab and is thrown away when you close it.</div>}
-      {page === 'arm' && <ArmPage wallet={wallet} setWallet={setWallet} />}
-      {page === 'status' && <StatusPage wallet={wallet} />}
+      <Suspense fallback={<p className="muted">Loading...</p>}>
+        {page === 'arm' && <ArmPage wallet={wallet} setWallet={setWallet} />}
+        {page === 'status' && <StatusPage wallet={wallet} />}
+      </Suspense>
       {page === 'replay' && <ReplayPage />}
       {page === 'proof' && <ProofPage />}
       <footer>
@@ -59,239 +61,6 @@ export default function App() {
         {__COMMIT__ === 'dev' ? <code>dev</code> : <a href={REPO_URL + '/commit/' + __COMMIT__} target="_blank" rel="noreferrer"><code>{__COMMIT__}</code></a>}
       </footer>
     </div>
-  );
-}
-
-// ------------------------------------------------------------------ Arm
-function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWallet: (w?: Wallet) => void }) {
-  const [poolId, setPoolId] = useState(POOLS[0].id);
-  const [pool, setPool] = useState<PoolSnapshot>();
-  const [asset, setAsset] = useState('');
-  const [supply, setSupply] = useState<bigint>();
-  const [xlm, setXlm] = useState<number>();
-  const [days, setDays] = useState(7);
-  const [log, setLog] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
-  const add = (s: string) => setLog((l) => [...l, s]);
-
-  useEffect(() => {
-    setPool(undefined);
-    poolSnapshot(NET, poolId).then((p) => {
-      setPool(p);
-      setAsset((a) => (p.reserves.some((r) => r.asset === a) ? a : p.reserves[0]?.asset ?? ''));
-    }, (e) => add('Could not read the pool: ' + String(e.message ?? e)));
-  }, [poolId]);
-
-  async function refresh(w = wallet) {
-    if (!w || !asset) return;
-    setXlm(await xlmBalance(NET, w.address));
-    setSupply((await positionOf(NET, poolId, w.address, asset)).supply);
-  }
-  useEffect(() => void refresh().catch(() => undefined), [wallet, asset, poolId]);
-
-  const run = (f: () => Promise<void>) => async () => {
-    setBusy(true);
-    try {
-      await f();
-    } catch (e) {
-      add('FAILED: ' + String((e as Error).message ?? e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const useDemo = run(async () => {
-    const w = demoWallet();
-    setWallet(w);
-    add('Demo wallet ' + short(w.address) + ' created in this tab.');
-    if ((await xlmBalance(NET, w.address)) === undefined) {
-      add('Asking Friendbot for free test XLM...');
-      add((await fundWithFriendbot(w.address)) ? 'Funded with 10,000 test XLM.' : 'Friendbot refused (rate limited?). Try again in a few minutes.');
-    }
-    await refresh(w);
-  });
-  const useVarial = run(async () => {
-    add('Asking the Varial wallet (experimental; gives up after ' + WALLET_TIMEOUT_MS / 1000 + ' s)...');
-    let w: Wallet;
-    try {
-      w = await connectVarial(add);
-    } catch (e) {
-      add(String((e as Error).message ?? e)); // plain message; the finally in run() re-enables both buttons
-      return;
-    }
-    setWallet(w);
-    add('Connected Varial wallet ' + short(w.address) + ' (testnet).');
-    await refresh(w);
-  });
-  const supplyDemo = run(async () => {
-    if (!wallet?.keypair) return;
-    add('Supplying 100 ' + assetName(asset) + ' to the pool (a normal deposit, signed by the demo wallet)...');
-    const r = await sendOperation(NET, submitOp(poolId, wallet.address, [supplyRequest(asset, 100_0000000n)]), wallet.keypair);
-    add('Supplied: ' + txLink(r.hash));
-    await refresh();
-  });
-  const doArm = run(async () => {
-    if (!wallet) return;
-    const res = await arm({ net: NET, watcherUrl: WATCHER_URL, poolId, asset, owner: wallet.address, signer: wallet.signer, days, progress: add });
-    add('Armed ' + res.rungs.map((r) => r.rung).join(' + ') + ' until about ' + fmtDate(ledgerToDate(res.validUntil, res.validUntil - days * 15_700)) + '. See the Status page.');
-  });
-
-  return (
-    <section>
-      <h2>1. Wallet</h2>
-      {!wallet ? (
-        <div className="row">
-          <button disabled={busy} onClick={useDemo}>Use a demo wallet (testnet, recommended)</button>
-          <button disabled={busy} onClick={useVarial} className="secondary">Connect Varial wallet (experimental)</button>
-        </div>
-      ) : (
-        <p>
-          {wallet.kind === 'demo' ? 'Demo wallet' : 'Varial wallet'} <code>{wallet.address}</code>
-          {xlm !== undefined && <> &middot; {xlm.toFixed(2)} test XLM</>}{' '}
-          <button className="link" onClick={() => { if (wallet.kind === 'demo') forgetDemoWallet(); setWallet(undefined); setLog([]); }}>forget</button>
-        </p>
-      )}
-
-      <h2>2. Pool and asset</h2>
-      <div className="row">
-        <select aria-label="Pool" value={poolId} onChange={(e) => setPoolId(e.target.value)}>
-          {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-        </select>
-        <select aria-label="Asset" value={asset} onChange={(e) => setAsset(e.target.value)} disabled={!pool}>
-          {pool?.reserves.map((r) => <option key={r.asset} value={r.asset}>{assetName(r.asset)}</option>)}
-        </select>
-      </div>
-      {pool && (
-        <p className="muted">
-          Pool status: <b>{pool.statusName}</b>. {(() => { const r = pool.reserves.find((x) => x.asset === asset); return r ? 'Free cash in this reserve: ' + r.free.toFixed(2) + ' (' + (r.utilisation * 100).toFixed(1) + '% lent out, limit ' + (r.maxUtilisation * 100).toFixed(0) + '%).' : ''; })()}
-        </p>
-      )}
-      {wallet && supply !== undefined && (
-        <p>
-          Your supply in this pool: <b>{fromStroops(supply).toFixed(4)} {assetName(asset)}</b>
-          {supply === 0n && wallet.kind === 'demo' && asset === POOL_XLM(pool) && <> <button disabled={busy} onClick={supplyDemo}>Supply 100 test XLM first</button></>}
-        </p>
-      )}
-
-      <h2>3. Arm</h2>
-      <div className="box">
-        This signs <b>three</b> withdrawals of your own position (all, half, a quarter) and gives them to the watcher.
-        They can only send your money <b>back to your own address</b>; nobody can redirect them or add a borrow.
-        If the watcher sees an attack (an oracle price far from normal), it sends one and pays the fee.
-        You cannot un-sign: "Disarm" deletes them from the watcher, and they expire on their own.
-        Lenders only: if you have a loan in this pool, arming is refused.
-      </div>
-      <div className="row">
-        <label>Lasts <select value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={7}>7 days</option><option value={30}>30 days</option></select></label>
-        <button disabled={busy || !wallet || !supply || HOSTED_WITHOUT_WATCHER} onClick={doArm}>Arm Fire Exit</button>
-      </div>
-      {HOSTED_WITHOUT_WATCHER && <p className="muted">Arming is off in the hosted copy: the signed exits go to a watcher on your own computer.</p>}
-      <Log lines={log} />
-    </section>
-  );
-}
-const POOL_XLM = (p?: PoolSnapshot) => p?.reserves.find((r) => r.asset === 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC')?.asset;
-
-// ------------------------------------------------------------------ Status
-function StatusPage({ wallet }: { wallet?: Wallet }) {
-  const [owner, setOwner] = useState(wallet?.address ?? '');
-  const [status, setStatus] = useState<any>();
-  const [exits, setExits] = useState<any[]>([]);
-  const [err, setErr] = useState('');
-  const [msg, setMsg] = useState<string[]>([]);
-
-  async function load() {
-    try {
-      setStatus(await watcher.status());
-      setErr('');
-      if (/^G[A-Z2-7]{55}$/.test(owner)) setExits(await watcher.exits(owner));
-    } catch {
-      setErr('The watcher is not running at ' + WATCHER_URL + '. Start it with: npm run watcher');
-      setStatus(undefined);
-    }
-  }
-  useEffect(() => {
-    if (HOSTED_WITHOUT_WATCHER) {
-      // the watcher only answers pages served from this computer, so do not keep asking
-      setErr('This hosted copy cannot reach a watcher. Run the app on your own computer to see armed exits (see the notice above).');
-      return;
-    }
-    void load();
-    const t = setInterval(load, 5000);
-    return () => clearInterval(t);
-  }, [owner]);
-
-  const armed = exits.filter((x) => x.status === 'armed');
-  const unconfirmed = exits.filter((x) => x.status === 'unconfirmed');
-  const groupText = (g: any) => short(g.owner) + (g.ok ? ' out (' + g.firedRung + ')' : g.unconfirmed ? ' sent, not confirmed yet' : ' failed');
-  const until = armed.length && status?.ledger ? ledgerToDate(Math.min(...armed.map((x) => x.expiresAtLedger)), status.ledger) : undefined;
-  const daysLeft = until ? (until.getTime() - Date.now()) / 86_400_000 : 0;
-
-  return (
-    <section>
-      {err && <div className="banner red">{err}</div>}
-      <h2>Your exits</h2>
-      <input className="wide" placeholder="Your G... address" value={owner} onChange={(e) => setOwner(e.target.value.trim())} />
-      {owner && (
-        <div className={'badge ' + (armed.length ? 'green' : 'grey')}>
-          {armed.length ? 'ARMED until about ' + fmtDate(until!) : 'NOT ARMED'}
-        </div>
-      )}
-      {armed.length > 0 && daysLeft < 5 && <div className="banner amber">Fewer than 5 days left. Re-arm soon.</div>}
-      {unconfirmed.length > 0 && (
-        <div className="banner amber">
-          An exit was sent, but the network has not confirmed it yet. The watcher checks it again every few seconds
-          until it is confirmed (then "fired") or refused (then "failed"); the other rungs of that position wait.
-        </div>
-      )}
-      {exits.length > 0 && (
-        <table>
-          <thead><tr><th>Rung</th><th>Asset</th><th>Pool</th><th>State</th><th>Transaction / note</th><th></th></tr></thead>
-          <tbody>
-            {exits.map((x) => (
-              <tr key={x.id}>
-                <td>{x.rung}</td><td>{assetName(x.asset)}</td><td>{short(x.poolId)}</td>
-                <td>{x.status === 'unconfirmed' ? <b className="warn">unconfirmed (sent, checking)</b> : x.status}</td>
-                <td>
-                  {x.txHash && <a href={txLink(x.txHash)} target="_blank" rel="noreferrer">{short(x.txHash)}</a>}
-                  {x.note && <span className="muted">{x.txHash ? ' · ' : ''}{x.note}</span>}
-                </td>
-                <td>{x.status === 'armed' && <button className="link" onClick={async () => { await watcher.disarm(x.id); void load(); }}>Disarm</button>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      {status && (
-        <>
-          <h2>Watcher</h2>
-          <p>
-            Network {status.network} &middot; fee payer <code>{short(status.feePayer)}</code> &middot; warm: <b>{status.warm ? 'yes' : 'no (gathering normal prices)'}</b> &middot; ticks {status.ticks} &middot; {status.armed} armed exit(s)
-            {status.lastError && <><br /><span className="err">last error: {status.lastError}</span></>}
-          </p>
-          {status.pools.map((p: any) => (
-            <div key={p.poolId} className="card">
-              <b>{p.name ?? short(p.poolId)}</b> <code>{short(p.poolId)}</code> &middot; {p.statusName ?? '...'} &middot; {p.armed} armed
-              &middot; triggers: {p.triggers.map((t: any) => t.name + (t.warm ? ' (warm)' : ' (warming)')).join(', ')}
-              {p.prices && <div className="muted">oracle prices: {Object.entries(p.prices).map(([a, v]) => assetName(a) + ' ' + v).join(' · ')}</div>}
-              {status.demoMode && p.armed > 0 && (
-                <button className="secondary" onClick={async () => {
-                  const r = await watcher.demoFire(p.poolId);
-                  setMsg(r.groups.map((g: any) => short(g.owner) + ': ' + (g.ok ? g.firedRung + ' fired ' + txLink(g.txHash) : g.unconfirmed ? 'sent, not confirmed yet ' + txLink(g.txHash) : 'all rungs failed')));
-                  void load();
-                }}>Fire now (demo mode)</button>
-              )}
-            </div>
-          ))}
-          <Log lines={msg} />
-          {status.fires.length > 0 && <h3>Recent fires</h3>}
-          {status.fires.slice().reverse().map((f: any, i: number) => (
-            <p key={i} className="muted">{f.at}: {f.trigger} on {short(f.poolId)}: {f.reason}. {f.groups.map(groupText).join(', ')}</p>
-          ))}
-        </>
-      )}
-    </section>
   );
 }
 
@@ -453,17 +222,5 @@ function ProofPage() {
         To re-check every hash live on Horizon testnet: <code>npm run verify:evidence</code>.
       </p>
     </section>
-  );
-}
-
-// Always in the page, even when empty: screen readers announce lines added to a live region that already exists.
-function Log({ lines }: { lines: string[] }) {
-  return (
-    <pre className={lines.length ? 'log' : 'log empty'} role="log" aria-live="polite">
-      {lines.map((l, i) => {
-        const m = l.match(/https:\/\/stellar\.expert\S+/);
-        return <div key={i}>{m ? <>{l.slice(0, m.index)}<a href={m[0]} target="_blank" rel="noreferrer">{m[0]}</a>{l.slice(m.index! + m[0].length)}</> : l}</div>;
-      })}
-    </pre>
   );
 }
