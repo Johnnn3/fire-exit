@@ -1,0 +1,203 @@
+﻿Start funding
+GCQXJVYJN2SJXXTUM4DYXEDGJRTP3UWIS7SX5ARR4ONFV55MXWAD7RZW  already funded
+Start funding
+GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR  already funded
+is simulation error
+xdr:  AAAAAgAAAADj0d0ekb4xHtOYXqR8n6MXnN5Ld8YsMu/Zs5krKzHKMwAAJxAAYerpAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAEAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAA=
+simulation:  {
+  _parsed: true,
+  id: undefined,
+  latestLedger: 6417620,
+  events: [ ChildStruct { _attributes: [Object] } ],
+  error: 'HostError: Error(Storage, ExistingValue)'
+}
+Event: AAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAADwAAAAVlcnJvcgAAAAAAAAIAAAADAAAABAAAABAAAAABAAAAAgAAAA4AAAAXY29udHJhY3QgYWxyZWFkeSBleGlzdHMAAAAADQAAACDXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQ==
+ContractError
+    at parseError (file:///D:/docs/blend-utils/node_modules/@blend-capital/blend-sdk/dist/esm/response_parser.js:126:16)
+    at invokeSorobanOperation (file:///D:/docs/blend-utils/lib/utils/tx.js:92:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async deployStellarAsset (file:///D:/docs/blend-utils/lib/v1/deploy/stellar-asset.js:25:5)
+    at async tryDeployStellarAsset (file:///D:/docs/blend-utils/lib/v1/deploy/stellar-asset.js:32:16)
+    at async mock (file:///D:/docs/blend-utils/lib/v2/testing-scripts/mock-example.js:43:17)
+    at async file:///D:/docs/blend-utils/lib/v2/testing-scripts/mock-example.js:24:1 {
+  type: -1000
+}
+Asset already deployed ContractError
+    at parseError (file:///D:/docs/blend-utils/node_modules/@blend-capital/blend-sdk/dist/esm/response_parser.js:126:16)
+    at invokeSorobanOperation (file:///D:/docs/blend-utils/lib/utils/tx.js:92:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async deployStellarAsset (file:///D:/docs/blend-utils/lib/v1/deploy/stellar-asset.js:25:5)
+    at async tryDeployStellarAsset (file:///D:/docs/blend-utils/lib/v1/deploy/stellar-asset.js:32:16)
+    at async mock (file:///D:/docs/blend-utils/lib/v2/testing-scripts/mock-example.js:43:17)
+    at async file:///D:/docs/blend-utils/lib/v2/testing-scripts/mock-example.js:24:1 {
+  type: -1000
+}
+Transaction Hash: 0b3e5afb0674bfb9fe2df288775d549cc607df04c2a75f1074164c28cd2c8d7c
+Tx Submitted!
+Transaction Hash: b9222dd78341fae92a1b22eafc2b7327bbdd18a76f147ca9b0befd8541531250
+Tx Submitted!
+Successfully deployed Stellar asset contract: BLND:GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR
+
+Transaction Hash: 0c7f6243338fef45ccbceca5fc71b9d2a6d380cf67eddda1783400ccd00cd978
+Tx Submitted!
+Transaction Hash: f20f0d48c39821f23ff260498517bae7a7a27c13d235c75a1bccc776e06c6525
+Tx Submitted!
+Successfully deployed Stellar asset contract: USDC:GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR
+
+Transaction Hash: c22f209ccd6e59549dd94a194108efab4ba1584a0a07e5e83352cdd71770404f
+Tx Submitted!
+Transaction Hash: c2ade9d48aad6fd4472bb0a0365a2ba1b0faffcd2c2c601c07b211946af7e057
+Tx Submitted!
+Successfully deployed Stellar asset contract: wETH:GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR
+
+Transaction Hash: e5d54eaa6bfdbba60ecd33bb431e807352832d156b03ee9fc6553d36f17c8565
+Tx Submitted!
+Transaction Hash: afc88c7c2c1eb434833724ab40f9e4782f21952772b5abc73a2ac9a52d9969e4
+Tx Submitted!
+Successfully deployed Stellar asset contract: wBTC:GDR5DXI6SG7DCHWTTBPKI7E7UMLZZXSLO7DCYMXP3GZZSKZLGHFDHEGR
+
+Deploying Comet Factory...
+Transaction Hash: 59e84ac168876e52101f86e0757ed200661fc585ae4e5392015be2cfc420ff71
+Tx Submitted!
+Transaction Hash: 7de1f33d930bb46b835a5fa2c2a50a3799861730e4d7426dc2f6814832ce6b11
+Tx Submitted!
+Transaction Hash: 304617768289367210f1d8bd7aa751574723589847a11a7c4a4d0b4d889644b2
+Tx Submitted!
+Transaction Hash: 297ed1c34f33d70b1099efd853bfdf1adfbf9f2e1ccf2fee21bae070ceb4165d
+Tx Submitted!
+Transaction Hash: b2b940f3c6f982093ea496571ebbf6266969c5159c6c7601c3d588671eae247b
+Tx Submitted!
+Transaction Hash: fec6737b2046a5f58138a7743c82ce6dba6b3f08676a21272a3d4f960377860a
+Tx Submitted!
+Transaction Hash: f21ad05af8e112d6baa3bb6fcdcc9a8311875776d69be00d226434f37f4473b4
+Tx Submitted!
+Successfully deployed Comet contract.
+
+Transaction Hash: 7d2cfce4e3e9ca4663967a9f7a512dc8f6283a95356fe03cdb3ec748d98757df
+Tx Submitted!
+Transaction Hash: 0f7d7cf23dc9d7e54081d8f68953fb735d8ae4415badd4625800a04da3824a56
+Tx Submitted!
+Successfully deployed Comet contract.
+
+Transaction Hash: cfd5fb95124eeba359c1048b56eb94333ccbdf889224a1da12f972b00e6d4ef8
+Tx Submitted!
+Transaction Hash: 401a33dfd78a272106f1166c317171eb217f873540e28e280dacf8e897d0d9e3
+Tx Submitted!
+Transaction Hash: 310dfdbcb601dc20600fb90c1198e0b53396393a5b52a5921601f720ac671f83
+Tx Submitted!
+Transaction Hash: dbe17c1dc6858f609d908f4ee3053c8441d45b3c19f67f88d3470c9f948db6e6
+Tx Submitted!
+Transaction Hash: 9f5634b4dde35dbdab8bdc442b7e6e84efe6a68035d07e0dd2c4f6f0933787cf
+Tx Submitted!
+Transaction Hash: 712ba7a99ae403179226f951c9a2c2b687ee48535dabc1e757b5147036185a22
+Tx Submitted!
+Successfully deployed and setup the mock Oracle contract.
+
+Transaction Hash: c3b7940ed5be8d9cb0a5ddea64704bb6acf8fae6d0634576d5e2ece4e2e22257
+Tx Submitted!
+Transaction Hash: da9881d2a15950d87f5f737459146f448e40d8e323c17e5a10dbdf1d698b70f7
+Tx Submitted!
+Transaction Hash: c0489cd0d1218e1265319ed1799aff211a8d0c45b72af016fe56d221b05b2b2b
+Tx Submitted!
+Transaction Hash: fe4de351c52533de0f24cd46a5628ec74617c4081cba2855a76184cc79c2f84e
+Tx Submitted!
+Transaction Hash: c73966c2944a42b60dec726f75b4befc2b4fb1a8f7de8ceaa1f57de7d381415b
+Tx Submitted!
+Transaction Hash: e463f3db709cf2a4b1f602a0953d97e7beb8463e527feb01f618591e015fe69d
+Tx Submitted!
+Transaction Hash: be0afe64909d56b959e042e1487c924f90eccafd49847383ac473c2b708beacc
+Tx Submitted!
+Transaction Hash: f1963367d083323a4231bb59cc0c9c3018e9406ddad0f142006b3e24b3e991c8
+Tx Submitted!
+Transaction Hash: 0e9fe973e9c3ddd58c1ddb5896badbd9c5d7863a26270b281c11e7812151ee2c
+Tx Submitted!
+Transaction Hash: 6eda260708800784b6fe3b7167897305041ba1d473037d4f52f4af300edf0c49
+Tx Submitted!
+Transaction Hash: 7f754e9c2add84ebba57ddc396c9af594a2177a4b393869ffa4b16d6aa82d42b
+Tx Submitted!
+Transaction Hash: 57e8d5ccde3ba189a0b9859d389863d0526eff0aa84957c3b7769f262fa6a839
+Tx Submitted!
+Transaction Hash: d38b10044e59d3c4ec1e75e41a0923cf281e7883accd6c8d39d0b3007e4fc4d7
+Tx Submitted!
+Transaction Hash: 0fa4122f21cbc5196accb2f13882abb96dca03a6316f15067358dcdc31466373
+Tx Submitted!
+Transaction Hash: eb8a94d7ea3483a150e3d73c0871dc4c1cbdae77e04d002fb73db8fd828b3b14
+Tx Submitted!
+Sucessfully deployed Blend contracts
+
+Transaction Hash: 9b229bb56a065976f6425b08b99bdf5b6c343229180af3da3779c8bde607610a
+Tx Submitted!
+Transaction Hash: da479b0072b1f9676b8fa502990ac12ed164ccc2b1a411c64093e786a5063c2b
+Tx Submitted!
+Successfully deployed TestnetV2 pool.
+
+Transaction Hash: 845801a8845ddf990ed149abd228979bb5104d62dd8da76402200a119b3ed98f
+Tx Submitted!
+Transaction Hash: 5a05cb83d96d850ff3a7741a30ed0d9bf377c62da4d46ca94ace34f31cc761cb
+Tx Submitted!
+Successfully set CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC reserve.
+
+Transaction Hash: 75dc72d874cde668c7926810b390dfc3c989482cbfaa020f142894252b3c2884
+Tx Submitted!
+Transaction Hash: cac7a6687f983bac2fbf3b1b71fdbc27204f1adbd0d99cb9f745f0512b539b5d
+Tx Submitted!
+Successfully set CCYAGDLZQDLIOOMF6ITLPNSXBG243STIODH6XFBXVS7SPFPWRVXS5D3O reserve.
+
+Transaction Hash: fba6cbecf0b82b36da576e297361b56cb8d02c9a330a01e28959ee5394aa326e
+Tx Submitted!
+Transaction Hash: 5b26019dfe35bc8e54c070eae1771dec7203761de684c5092096d76146eda396
+Tx Submitted!
+Successfully set CDSRGFVCJL2QRUQN34SLFINWEFLTOS3FXPRZFONNTDHSZGVTAHYUPDEX reserve.
+
+Transaction Hash: 99244f33ef526bfec3bd64cb1d0d01790ee03bd941dfcbccb14992e10635ff17
+Tx Submitted!
+Transaction Hash: adf6118062bb4864004265508c4544191793749a4ff69e9306de38105223615b
+Tx Submitted!
+Successfully set CAWZKGTWHRDDXUXU7QFWX6EDWQOGTGTZ3BY3WFDRRM5MVYV2C2E3KRSR reserve.
+
+Transaction Hash: 6f0e3ce1deafe789e457b8895296df0a342718d3657b9edd9ee522fe055f399a
+Tx Submitted!
+Transaction Hash: 42e112dabb0a06b0800c2ef386159d73df72052491651dc4f968a21ea7c9317a
+Tx Submitted!
+Transaction Hash: 38bb32d281036c48e1256581a5b698c5331dc8d5a8f9609a8352bf20ae86de24
+Tx Submitted!
+Transaction Hash: faeb07d8f6b2990cfe4a1134bf8fed112ab699e834ac16584f0edd5c9da2f68c
+Tx Submitted!
+Transaction Hash: 760c064c1817aa2964fd9c6a622e9a4079e24aada8a5b6c231e9e7b99406a60f
+Tx Submitted!
+Transaction Hash: c11be70053e54ef31bd0448dfef4f19376bb966dcc011d2841b791ffd4bf486e
+Tx Submitted!
+Transaction Hash: fade9b16550d87c0fac51d219b64110da20f2138202734c4ef1b3734a581186e
+Tx Submitted!
+Transaction Hash: 2562db3a4df2af8521ec5002d0b1b7542c8f2160bb894d78c9bf3a386edcd930
+Tx Submitted!
+Transaction Hash: 7b8e525964916e69caa1a44110d2ad4e66542c9d12a565b596893cef18557de2
+Tx Submitted!
+Successfully setup pool backstop
+
+
+Transfer blnd admin to emitter
+Transaction Hash: 6f7d1cae8efec3d51962dec9067f6c1de60634a9f6ddd258d4b3a72425ccfb42
+Tx Submitted!
+
+Minting tokens to whale
+Transaction Hash: 8995ffcb6b5d5965a1fa199ecf2b22ecf11306bf2dc9058230f12a8d7c2f7425
+Tx Submitted!
+Transaction Hash: 2a4d26cb5377717e86b61b02b5bb17b011138ee95318733cbf43cbc2ed1c2fc1
+Tx Submitted!
+Transaction Hash: c5ce85aadca5c9648ce32e0a0d800a76fc6971fa9df1f8084f4ae9f2a3f3c463
+Tx Submitted!
+Transaction Hash: 6c93ac471e49ca358ef87a6f563b2379b1cc97fa89649a6d9231c70fed2fa36d
+Tx Submitted!
+Transaction Hash: d6c6c08fe8c1f149163ecbe2ac47b522533128cc2624be6230fca72c979b3d97
+Tx Submitted!
+
+Whale Supply tokens to Testnet pool
+Transaction Hash: 129cfbb7985c5344bea63555c4176d6c47c9e2b377fb11073261384630e437b5
+Tx Submitted!
+
+Whale Borrow tokens from Testnet pool
+Transaction Hash: 0029c2ef0f1fac7fba4fabe730e703ab733437fd9f27a0a52084879c7c088bb0
+Tx Submitted!
+Transaction Hash: d54d52b65d3f41d30fa4cd9a7def9f16ec98f871e24cc0015d041367028ce878
+Tx Submitted!

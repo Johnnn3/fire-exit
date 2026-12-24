@@ -13,7 +13,7 @@ and the raw files are under `docs/evidence/`.
 - [x] STEP 4 Core library + unit tests (exit, ladder, store, validateEntry, tamper, expiry)
 - [x] STEP 5 Watcher (API, loop, ladder firing, alerts) + live forced-trigger run
 - [x] STEP 6 Detector + February 2026 replay (real mainnet data, read-only)
-- [ ] STEP 7 Two-lender attack demo on our own Blend market
+- [x] STEP 7 Two-lender attack demo on our own Blend market
 - [ ] STEP 8 Web app (Arm, Status, Replay) + wallet check B
 - [ ] STEP 9 Extra triggers (LiquidityDrain, PoolStatus)
 - [ ] STEP 10 Docs, security checklist, fresh-clone test
@@ -147,3 +147,40 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   5.13% (10 Feb). False-alarm days: 1 at limits 1-5%, 0 from 6% up. Attack (+9999% vs the daily median)
   caught at every limit. Matches the guide. (9994% in the replay vs 9999% here: different medians,
   minute window vs 33-day daily averages.)
+
+## 2026-12-24 STEP 7: own Blend market and the two-lender attack demo
+
+- Cloned blend-utils (MIT licence, commit b05242df, 18 Dec 2025) NEXT TO the project (D:\docs\blend-utils),
+  built it with `npx tsc` (its `npm run build` uses `rm -rf`, which does not work in Windows cmd), backed up its
+  `testnet.contracts.json`, wrote its `.env` from our ADMIN and WHALE throwaway keys with a script (values never printed).
+- `node lib/v2/testing-scripts/mock-example.js testnet` worked on the FIRST run on public testnet, even though it
+  pins the older `@stellar/stellar-sdk` 14.0.0-rc.3. The only error was "Asset already deployed" for native XLM
+  (expected: the XLM wrapper exists on testnet). Output: `docs/evidence/step7-blend-utils-mock-example.txt`.
+  New contract IDs copied to `data/testnet.addresses.json`. Our pool `CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4`
+  is Active (status 0), admin = our ADMIN key, oracle = our mock `CAZZKHGK7S465NFVQWTACGXM3AAFF62BX7CVNRPIUTQ2OUQIAKHQT2Z3`.
+- `packages/core/src/oracle.ts` (`set_price_stable`, NORMAL / ATTACK prices) works: the watcher read 4000 then 400000.
+- `scripts/lib/market.ts` + `npm run setup:testnet`: re-runnable reset (trustlines, mint test USDC/wETH from the admin,
+  attacker repays any old debt, Alice and Bob supply 5,000 USDC each, normal prices). Output: `docs/evidence/step7-setup-testnet.txt`.
+- **Change from the guide:** the attacker posts 0.5 wETH collateral, not 100. With 100 wETH ($400,000 at the normal
+  price) the attacker could drain the pool WITHOUT any price manipulation, so the demo would prove nothing.
+  0.5 wETH ($2,000) can borrow only ~1,600 USDC at the normal price, but the whole pool at 100x.
+- **Change from the guide:** `npm run demo` is truly one command: it starts its own watcher (DEMO_MODE=1, its own
+  store `data/demo-exits.json`) and stops it at the end. The attacker borrows "as much as the pool allows"
+  (computed from the pool: 99.5% of max utilisation minus current borrows), not a fixed 9,000.
+- Demo runs (all on testnet, outputs in `docs/evidence/`):
+  - run 1 (`step7-demo-run1-delay30.txt`, 91 s): Alice out +5,000 USDC, exit tx
+    `e52e22866e809e478bd427c8a73a1ac1710753047f4f170133522a9c52cef416`; attacker borrowed 9,203.75 USDC; Bob STUCK
+    (`Error(Contract, #1207)` = InvalidUtilRate in blend-sdk's error list), 796.25 USDC free cash left.
+  - run 2 (`step7-demo-run2-delay30.txt`, 114 s): same result; the reset repaid the attacker's old debt first.
+  - run 4 (`step7-demo-run4-delay30.txt`, 118 s, copied to `docs/demo-run.txt`): same result. Price jump
+    `33ec4b48045cea6b47556405f7a100f226895d77f4ad3a4376665f0a83ba49ad`, Alice exit
+    `4e3b69d9aadf5cc2f3f7bac73e6f0909fa97dbb6f7550ba2ca9bf4cd3aef4859`, attacker borrow
+    `50a550be0e9afba39f271258086b3a60e325d18dea5c688dc884195c627120e8`.
+  - runs 3 and 5 with `ATTACKER_DELAY_SECONDS=0` (failure case, `step7-demo-run3-...` and `step7-demo-run5-...`):
+    the attacker borrowed 13,930.01 USDC before the watcher's next tick. Alice's rungs all failed with #1207
+    (in run 3 the ALL rung's simulation passed but the tx failed on chain, because the borrow landed first,
+    so the watcher paid a fee for nothing). Both lenders stuck. This is the documented limit.
+  - Run 3's scoreboard wrongly said "not fired" (it printed before the watcher finished the ladder). Fixed: the
+    scoreboard now waits for the watcher's report and lists each rung's error (run 5 shows it).
+  - Time from the price-jump transaction to Alice's exit transaction in the 30 s runs: 10 to 30 s (one watcher
+    tick of 5 s + simulate + one ledger), always inside the 30 s window.

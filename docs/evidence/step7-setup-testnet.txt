@@ -1,0 +1,19 @@
+﻿
+> fire-exit@0.1.0 setup:testnet
+> tsx scripts/setup-testnet.ts
+
+Preparing the test market on Stellar testnet...
+
+oracle prices -> normal: b228f6a554764b32ac69fe46a700c024c7d6106ecbade38e03e7582e1606b314
+attacker posted 0.5 wETH collateral: c8eb57ff5b7f55acd046634ddfd3da52d15a1c9413b2861b1cefb352e996a208
+Alice supplied 5000.00 USDC: e2eab2dbf670941cafd4ba189f605ab5e45a6271b5a3882b0a654c1ccaef8efb
+Bob supplied 5000.00 USDC: ca03a684de2827b97c47464e7867a240c5c36d5cff0884902931a24249dcfebe
+
+pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4 "TestnetV2" status 0 (Active)
+USDC reserve: supplied 20000.00, borrowed 5000.00, free 15000.00, utilisation 25.0% (max 95%)
+Alice    USDC in pool    5000.00   USDC debt       0.00   USDC in wallet       0.00
+Bob      USDC in pool    5000.00   USDC debt       0.00   USDC in wallet       0.00
+Attacker USDC in pool       0.00   USDC debt       0.00   USDC in wallet       0.00
+oracle prices: USDC 1, wETH 4000, XLM 0.42
+
+Ready. Next: npm run demo

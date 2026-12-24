@@ -1,0 +1,61 @@
+﻿
+> fire-exit@0.1.0 demo
+> tsx scripts/run-demo.ts
+
+FIRE EXIT: two-lender attack demo on Stellar TESTNET (test money only)
+pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4   attacker delay 30 s
+    [watcher] Fire Exit watcher on http://127.0.0.1:8787  (testnet, DEMO_MODE on)
+    [watcher] fee payer GBAKKW6VRSZVO3V2GVLWZ2ENOVBYUDQ42SQPQYY6R2FX7HT665IPMBXW   tick every 5000 ms
+    [watcher] watching  CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4
+    [watcher] 0 armed exit(s) in the store
+
+=== 0. Reset the test market (normal prices, Alice and Bob lend 5,000 USDC each)
+   oracle prices -> normal: d9080c0190f79981145ca6a9aedf5b12c56b596b2814e0279cd5a4594563d0d6
+   attacker repaid 9203.75 USDC of old debt: 4512924a5c8ce34a4c6b3c1f5959abc8c8b3e2deb568a4d7bfe0e82d5d4fc062
+   Alice supplied 5000.00 USDC: 51eaaf79d62a458a88b85095eeddf3d865c055f0d9947c23668946a878f8e33c
+   pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4 "TestnetV2" status 0 (Active)
+   USDC reserve: supplied 20000.01, borrowed 5000.00, free 15000.00, utilisation 25.0% (max 95%)
+   Alice    USDC in pool    5000.00   USDC debt       0.00   USDC in wallet       0.00
+   Bob      USDC in pool    5000.00   USDC debt       0.00   USDC in wallet       0.00
+   Attacker USDC in pool       0.00   USDC debt       0.00   USDC in wallet      93.04
+
+=== 1. Alice arms Fire Exit (three signed exits: ALL, HALF, QUARTER). Bob does nothing.
+   Signing exit 1 of 3 (ALL)
+   Signing exit 2 of 3 (HALF)
+   Signing exit 3 of 3 (QUARTER)
+   Armed. The money can only return to GB73YI...
+   valid until ledger 6527684 (about 7 days)
+
+=== 2. Waiting for the watcher to warm up (it needs 5 normal price readings in demo mode)
+   [ 65 s] watcher is warm
+
+=== 3. ATTACK: the mock oracle price of wETH jumps 100x (4,000 -> 400,000)
+   [ 69 s] price jump in ledger 6417787   https://stellar.expert/explorer/testnet/tx/998dc321a5008b075188c6c7e3b28549f0357ebd6afc70b70319556c6ad309de
+
+=== 4. The attacker needs 30 s before borrowing (in February 2026: 708 s). Fire Exit has its chance.
+    [watcher] 2026-12-24T11:43:18.447Z TRIGGER oracle-jump fired on CDO5SS: CCYAGD oracle price 400000 is 9900% away from its median 4000.0000
+    [watcher] 2026-12-24T11:43:24.954Z EXIT FIRED for GB73YI...XW6I (ALL) https://stellar.expert/explorer/testnet/tx/bdc4ffa37b4b6a5aaa8eeb6733c9f836ffceb8566fdf51b831cc241c72e5d605
+   [ 79 s] watcher sent Alice's exit (ALL)   https://stellar.expert/explorer/testnet/tx/bdc4ffa37b4b6a5aaa8eeb6733c9f836ffceb8566fdf51b831cc241c72e5d605
+
+=== 5. The attacker borrows all the USDC the pool allows against the fake price
+   pool USDC before the borrow: supplied 15000.01, borrowed 5000.00, so about 9203.75 can be borrowed
+   [105 s] attacker borrowed 9203.75 USDC in ledger 6417794   https://stellar.expert/explorer/testnet/tx/b5cacec8d1ec1257fe6adbbcaaa35c2d359ae4ab83635c7d1109f3035bd0dd88
+
+=== 6. The attack is over: the price goes back to normal. The attacker's loan is now worth far more than its collateral.
+   https://stellar.expert/explorer/testnet/tx/257d4e9c6547285f1beafb4b27431c1b4f59e74901514453ced203c63cab48c8
+
+=== 7. Bob tries to withdraw everything
+   Bob STUCK: the pool refused (Error(Contract, #1207) = InvalidUtilRate: not enough free cash)
+
+=== 8. Scoreboard
+   ALICE (armed)    USDC in pool      0.00   USDC back in her wallet +5000.00
+   BOB   (not armed) USDC in pool   5000.00   USDC back in his wallet +0.00   STUCK
+   pool USDC free cash left: 796.25 (Bob is owed 5000.00)
+
+   price jump      https://stellar.expert/explorer/testnet/tx/998dc321a5008b075188c6c7e3b28549f0357ebd6afc70b70319556c6ad309de
+   Alice exit      https://stellar.expert/explorer/testnet/tx/bdc4ffa37b4b6a5aaa8eeb6733c9f836ffceb8566fdf51b831cc241c72e5d605 (ALL, sent and paid for by the watcher)
+   attacker borrow https://stellar.expert/explorer/testnet/tx/b5cacec8d1ec1257fe6adbbcaaa35c2d359ae4ab83635c7d1109f3035bd0dd88
+   total time 114 s
+
+   What is mocked: the oracle price jump (an admin-controlled mock oracle) and the attacker's delay (a setting).
+   The real February 2026 attack and its real 11 min 48 s delay are shown by: npm run replay:feb

@@ -106,3 +106,32 @@ export async function xlmBalance(net: Net, publicKey: string): Promise<number | 
   const b = j.balances.find((x) => x.asset_type === 'native');
   return b ? Number(b.balance) : undefined;
 }
+
+/** Send classic operations (trustlines, payments) in one transaction signed by `source`. */
+export async function sendClassic(net: Net, ops: xdr.Operation[], source: Keypair): Promise<SendResult> {
+  assertTestnet(net);
+  const s = rpcServer(net);
+  const account = await withRetry('getAccount', () => s.getAccount(source.publicKey()));
+  const b = new TransactionBuilder(account, { fee: '10000', networkPassphrase: net.passphrase }).setTimeout(120);
+  for (const op of ops) b.addOperation(op);
+  const tx = b.build();
+  tx.sign(source);
+  const sent = await withRetry('sendTransaction', () => s.sendTransaction(tx));
+  if (sent.status === 'ERROR') {
+    throw new Error('send failed for tx ' + sent.hash + ': ' + (sent.errorResult ? sent.errorResult.toXDR('base64') : 'no detail'));
+  }
+  const done = await withRetry('pollTransaction', () => s.pollTransaction(sent.hash, { attempts: 40, sleepStrategy: () => 1500 }));
+  if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Error('tx ' + sent.hash + ' ended as ' + done.status);
+  return { hash: sent.hash, ledger: done.ledger };
+}
+
+/** All balances of an account from Horizon: { 'native': 1.5, 'USDC:G...': 100 } */
+export async function balances(net: Net, publicKey: string): Promise<Record<string, number>> {
+  const horizon = net.horizonUrl ?? 'https://horizon-testnet.stellar.org';
+  const r = await withRetry('horizon account', () => fetch(horizon + '/accounts/' + publicKey));
+  if (!r.ok) throw new Error('horizon returned ' + r.status + ' for ' + publicKey);
+  const j = (await r.json()) as { balances: { asset_type: string; asset_code?: string; asset_issuer?: string; balance: string }[] };
+  return Object.fromEntries(
+    j.balances.map((b) => [b.asset_type === 'native' ? 'native' : b.asset_code + ':' + b.asset_issuer, Number(b.balance)]),
+  );
+}

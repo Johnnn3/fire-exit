@@ -1,0 +1,68 @@
+﻿
+> fire-exit@0.1.0 demo
+> tsx scripts/run-demo.ts
+
+FIRE EXIT: two-lender attack demo on Stellar TESTNET (test money only)
+pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4   attacker delay 0 s
+    [watcher] Fire Exit watcher on http://127.0.0.1:8787  (testnet, DEMO_MODE on)
+    [watcher] fee payer GBAKKW6VRSZVO3V2GVLWZ2ENOVBYUDQ42SQPQYY6R2FX7HT665IPMBXW   tick every 5000 ms
+    [watcher] watching  CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4
+    [watcher] 0 armed exit(s) in the store
+
+=== 0. Reset the test market (normal prices, Alice and Bob lend 5,000 USDC each)
+   oracle prices -> normal: 13387fad12dd41718a533c794f4362a7e9774a418ae7d53db823ea7d44a5ab84
+   attacker repaid 9203.76 USDC of old debt: 62c926806d4805e1a45370098afa984d238e994f8726236039872f8ce843b002
+   Alice supplied 5000.00 USDC: cd82dd74b75b132cce5a7c5bea36dda7c2bf5357a6189cc78509acdfd83ff241
+   pool CDO5SSYS5ZJR532H3L6COTVTBN34EIYOBS53C4DAUWDEWA4PAFZNQQZ4 "TestnetV2" status 0 (Active)
+   USDC reserve: supplied 20000.02, borrowed 5000.01, free 15000.01, utilisation 25.0% (max 95%)
+   Alice    USDC in pool    5000.00   USDC debt       0.00   USDC in wallet       0.00
+   Bob      USDC in pool    5000.01   USDC debt       0.00   USDC in wallet       0.00
+   Attacker USDC in pool       0.00   USDC debt       0.00   USDC in wallet     140.30
+
+=== 1. Alice arms Fire Exit (three signed exits: ALL, HALF, QUARTER). Bob does nothing.
+   Signing exit 1 of 3 (ALL)
+   Signing exit 2 of 3 (HALF)
+   Signing exit 3 of 3 (QUARTER)
+   Armed. The money can only return to GB73YI...
+   valid until ledger 6527778 (about 7 days)
+
+=== 2. Waiting for the watcher to warm up (it needs 5 normal price readings in demo mode)
+   [ 97 s] watcher is warm
+
+=== 3. ATTACK: the mock oracle price of wETH jumps 100x (4,000 -> 400,000)
+   [106 s] price jump in ledger 6417889   https://stellar.expert/explorer/testnet/tx/490577fa81387756851c4ae8fce6a06551dce8ca26a5e38c5e754ff2d8415b89
+
+=== 4. The attacker needs 0 s before borrowing (in February 2026: 708 s). Fire Exit has its chance.
+
+=== 5. The attacker borrows all the USDC the pool allows against the fake price
+   pool USDC before the borrow: supplied 20000.02, borrowed 5000.01, so about 13930.01 can be borrowed
+   [122 s] attacker borrowed 13930.01 USDC in ledger 6417892   https://stellar.expert/explorer/testnet/tx/705864a4f57a314979a2a74dab77e21dc00aad318be2a243e6ffb3c0d1daa86e
+
+=== 6. The attack is over: the price goes back to normal. The attacker's loan is now worth far more than its collateral.
+    [watcher] 2026-12-24T11:52:01.596Z TRIGGER oracle-jump fired on CDO5SS: CCYAGD oracle price 400000 is 9900% away from its median 4000.0000
+    [watcher] 2026-12-24T11:52:02.093Z Rung ALL failed for GB73YI...XW6I: simulation failed: HostError: Error(Contract, #1207)
+    [watcher] 2026-12-24T11:52:02.590Z Rung HALF failed for GB73YI...XW6I: simulation failed: HostError: Error(Contract, #1207)
+    [watcher] 2026-12-24T11:52:03.129Z Rung QUARTER failed for GB73YI...XW6I: simulation failed: HostError: Error(Contract, #1207)
+    [watcher] 2026-12-24T11:52:03.130Z ALL rungs failed for GB73YI...XW6I. The pool may have no free cash.
+   https://stellar.expert/explorer/testnet/tx/e1b6fa7c11eecd20ad0e1b0228b37eeda3e5dd86ffe3b3ea612ea3ee59255b86
+
+=== 7. Bob tries to withdraw everything
+   Bob STUCK: the pool refused (Error(Contract, #1207) = InvalidUtilRate: not enough free cash)
+
+=== 8. Scoreboard
+   ALICE (armed)    USDC in pool   5000.00   USDC back in her wallet +0.00
+   BOB   (not armed) USDC in pool   5000.01   USDC back in his wallet +0.00   STUCK
+   pool USDC free cash left: 1070.00 (Bob is owed 5000.01)
+
+   price jump      https://stellar.expert/explorer/testnet/tx/490577fa81387756851c4ae8fce6a06551dce8ca26a5e38c5e754ff2d8415b89
+   Alice exit      NONE SUCCEEDED. The watcher tried every rung:
+                   ALL      simulation failed: HostError: Error(Contract, #1207)
+                   HALF     simulation failed: HostError: Error(Contract, #1207)
+                   QUARTER  simulation failed: HostError: Error(Contract, #1207)
+   attacker borrow https://stellar.expert/explorer/testnet/tx/705864a4f57a314979a2a74dab77e21dc00aad318be2a243e6ffb3c0d1daa86e
+   total time 131 s
+
+   RESULT: the attacker borrowed before Alice's exit landed, so both lenders are stuck. Fire Exit needs the attack to be slower than one watcher tick plus one ledger.
+
+   What is mocked: the oracle price jump (an admin-controlled mock oracle) and the attacker's delay (a setting).
+   The real February 2026 attack and its real 11 min 48 s delay are shown by: npm run replay:feb

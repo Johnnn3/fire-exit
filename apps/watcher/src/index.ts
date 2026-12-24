@@ -19,7 +19,7 @@ if (!env.WATCHER_SECRET || !env.EXIT_STORE_KEY) {
 const net = netFromEnv(env);
 const feePayer = Keypair.fromSecret(env.WATCHER_SECRET);
 const demoMode = env.DEMO_MODE === '1' || env.DEMO_MODE === 'true';
-const store = new ExitStore(env.EXIT_STORE_FILE ?? 'data/exits.json', env.EXIT_STORE_KEY);
+const store = new ExitStore(env.EXIT_STORE_FILE || 'data/exits.json', env.EXIT_STORE_KEY);
 const notify = makeNotify({ logFile: 'data/watcher.log', telegramToken: env.TELEGRAM_BOT_TOKEN, telegramChat: env.TELEGRAM_CHAT_ID });
 const pools = watchedPools(env);
 

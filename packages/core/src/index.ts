@@ -8,3 +8,4 @@ export * from './validate.js';
 export * from './trigger.js';
 export * from './detect.js';
 export * from './arm.js';
+export * from './oracle.js';
