@@ -1,0 +1,10 @@
+Clean-clone test, 24 Dec 2026: `git clone https://github.com/Johnnn3/fire-exit.git` (commit 9d99eb9) into an empty folder,
+`npm ci`, `npm run keys` (6 brand-new throwaway testnet keys, funded by Friendbot), then npm run check:c-replay.
+Runs on the Blend team's public testnet pool (no market deploy). Output verbatim.
+
+
+> fire-exit@0.1.0 check:c-replay
+> tsx scripts/check-c-replay.ts
+
+stored entry: {"credentialType":"addressV2","address":"GDTB4G5W5MYLDYC4HOI6LLFVOZHFNWJVJMF6LE7JY7DQMOE23XFPD3MW","signed":true,"expiresAtLedger":6529552,"ready":{"ready":true,"expired":false,"unsignedBy":[]}}
+replay of the already-fired entry (dry run): REJECTED: simulation failed: HostError: Error(Auth, ExistingValue)

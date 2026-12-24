@@ -10,6 +10,13 @@ Stellar **testnet only**: every live command refuses any other network. No key i
     npm run replay:feb        # the detector on the real February 2026 attack data: fires 10 min 54 s before the first borrow
     npm run backtest          # 33 quiet days before the attack: false alarms per limit
 
+## 1b. Live testnet in about 1 minute (public Blend testnet pool, no market deploy)
+
+    npm run keys              # throwaway testnet keys, funded by Friendbot
+    npm run check:c           # about 30 s: Alice signs her exit, the watcher's key sends it, the money goes back to Alice
+    npm run check:c-replay    # the same signed exit sent again is refused (Error(Auth, ExistingValue))
+    npm run check:a           # plain supply + withdraw-all by Alice herself, for comparison
+
 ## 2. Live testnet: the attack demo (THE one command is `npm run demo`)
 
     npm run keys              # makes .env with throwaway testnet keys and funds them (Friendbot); prints public keys only

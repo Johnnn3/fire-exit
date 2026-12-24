@@ -1,0 +1,20 @@
+Clean-clone test, 24 Dec 2026: `git clone https://github.com/Johnnn3/fire-exit.git` (commit 9d99eb9) into an empty folder,
+`npm ci`, `npm run keys` (6 brand-new throwaway testnet keys, funded by Friendbot), then npm run check:a (18 s).
+Runs on the Blend team's public testnet pool (no market deploy). Output verbatim.
+
+
+> fire-exit@0.1.0 check:a
+> tsx scripts/check-a-roundtrip.ts
+
+Check A on pool CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC lender Alice GDTB4G5W5MYLDYC4HOI6LLFVOZHFNWJVJMF6LE7JY7DQMOE23XFPD3MW 
+
+before     supply 0 collateral 0 liabilities 0
+supply 100 tx cf4c6e4e531d96a4e53300ad6fe21cb63185558638bef0a988d0d319208195db (ledger 6419660)
+after supply supply 99.9999997 collateral 0 liabilities 0
+withdraw ALL tx ae19931fc3a567f9e6ef2da8a70d719d350f25a2ab59667fba85f7c85b0c76e2 (ledger 6419661)
+after withdraw supply 0 collateral 0 liabilities 0
+
+{"check":"A","poolId":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF","asset":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","lender":"GDTB4G5W5MYLDYC4HOI6LLFVOZHFNWJVJMF6LE7JY7DQMOE23XFPD3MW","supplyTx":"cf4c6e4e531d96a4e53300ad6fe21cb63185558638bef0a988d0d319208195db","withdrawTx":"ae19931fc3a567f9e6ef2da8a70d719d350f25a2ab59667fba85f7c85b0c76e2","finalSupply":"0"}
+https://stellar.expert/explorer/testnet/tx/cf4c6e4e531d96a4e53300ad6fe21cb63185558638bef0a988d0d319208195db
+https://stellar.expert/explorer/testnet/tx/ae19931fc3a567f9e6ef2da8a70d719d350f25a2ab59667fba85f7c85b0c76e2
+PASS: supplied and withdrew everything.

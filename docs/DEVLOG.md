@@ -328,3 +328,20 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   GitHub `Johnnn3/fire-exit` main = local main (`8083be7`). First CI run on GitHub (ubuntu, Node 22:
   `npm ci`, `npm run typecheck`, `npm test`) on `8083be7`: **success**.
 - Commits so far carry the author name JOHN-STUDIO (the git `user.name` on this PC); the code is the same.
+
+## 2026-12-24 Review round, item 2: one-minute live proof without a market deploy
+
+- Order note: within P0 I did item 2 (and then 3) before item 1, because the README "For judges" box of item 1
+  points to the commands of item 2 and the records of item 3; this way no commit claims something not yet there.
+- `npm run check:a`, `check:c`, `check:c-replay`. check:a and check:c now default to the Blend team's public
+  testnet pool and native XLM (`PUBLIC_POOL`, `XLM_CONTRACT` in `scripts/lib/env.ts`), so they need no arguments.
+  check:c-replay explains itself if `data/check-c.entry.json` is missing.
+- Clean-clone test from GITHUB (commit 9d99eb9) into an empty folder: `npm ci` 81 s; `npm run keys` 6 new keys
+  funded; `npm run check:c` PASS in 32 s (exit tx `39ee04b237ce11eedd490d941c39eef2504fbb5d03e7cbc22cdaf26c782831ad`,
+  tamper rejected `Error(Auth, InvalidAction)`, Alice +100.0000575 XLM, watcher paid 0.0019657 XLM);
+  `npm run check:c-replay` rejected `Error(Auth, ExistingValue)`; `npm run check:a` PASS in 18 s.
+  Outputs: `docs/evidence/step11-check-c-fresh-clone.txt`, `step11-check-c-replay-fresh-clone.txt`,
+  `step11-check-a-fresh-clone.txt`. README section 4 "Option 0" + two proof-table rows; AGENTS.md section 1b.
+- Local test runs: this laptop ran out of memory (Figma, Chrome and VS Code hold most of its 6 GB); my own
+  leftover web server and watcher (about 540 MB) were still running from the earlier session and were stopped.
+  Tests now run locally with `npm test -- --maxWorkers=2`; CI runs them normally.

@@ -102,6 +102,30 @@ daily move was 5.13% from the median; the attack day was 9999%; a 25% limit gave
 Every live command refuses to run on anything but testnet. Keys are throwaway testnet keys, made and funded
 for you by `npm run keys` (Friendbot) and kept in `.env`, which git ignores. No key is ever printed.
 
+### Option 0. About 1 minute, on the Blend team's public testnet pool (needs only `npm run keys`)
+
+No market to deploy, no browser. Fresh throwaway keys are enough:
+
+```
+npm run keys             # throwaway testnet keys in .env, funded by Friendbot
+npm run check:c          # about 30 s: Alice supplies 100 XLM and signs her exit; the WATCHER's key sends it
+npm run check:c-replay   # sending the same signed exit again is refused by the network
+```
+
+Real output of `npm run check:c` from a clean clone of this repository with brand-new keys (shortened; full:
+[step11-check-c-fresh-clone.txt](docs/evidence/step11-check-c-fresh-clone.txt)):
+
+```
+4. Tamper dry run (same signature, to = Bob): REJECTED: simulation failed: HostError: Error(Auth, InvalidAction)
+5. Watcher fired the exit     tx 39ee04b237ce11eedd490d941c39eef2504fbb5d03e7cbc22cdaf26c782831ad (ledger 6419654)
+6. Alice position after        0
+   Alice XLM balance            9899.9545473 -> 9999.9546048 (+100.0000575)
+   Watcher XLM balance (fee)    10000 -> 9999.9980343 (-0.0019657)
+PASS: the watcher sent Alice's pre-signed exit; the money went back to Alice only.
+```
+
+`npm run check:a` is the plain round trip for comparison: Alice supplies and withdraws everything herself.
+
 ### A. Arm and fire an exit yourself, in the browser (about 5 minutes)
 
 ```
@@ -192,6 +216,8 @@ Links open stellar.expert.
 | Check A: plain supply to the Blend team's public testnet pool | [aaf6fb78…](https://stellar.expert/explorer/testnet/tx/aaf6fb785f19a1c62bb678bc2f67456283e680a232cfce11ac8e2aee573a675d) | [check-a-roundtrip-public.txt](docs/evidence/check-a-roundtrip-public.txt) |
 | Check A: plain withdraw-all from it | [0725faef…](https://stellar.expert/explorer/testnet/tx/0725faefc0fd4a9aa7c3bc6f5ee3ffdb2f643dfbed4e1bf6c039c95f2bcdc44e) | [check-a-roundtrip-public.txt](docs/evidence/check-a-roundtrip-public.txt) |
 | **Check C: Alice's pre-signed exit, sent and paid by the watcher** (Alice +100.0000576 XLM; the watcher paid 0.0019658 XLM) | [ec0a3302…](https://stellar.expert/explorer/testnet/tx/ec0a3302638d23d76975256f05375a1031c4ac3511238dee5705b00552dd4838) | [check-c-exit-public.txt](docs/evidence/check-c-exit-public.txt) |
+| **Check C again, from a clean clone of this repository with brand-new keys** (`npm run check:c`, 32 s; Alice +100.0000575 XLM, the watcher paid 0.0019657 XLM) | [39ee04b2…](https://stellar.expert/explorer/testnet/tx/39ee04b237ce11eedd490d941c39eef2504fbb5d03e7cbc22cdaf26c782831ad) | [step11-check-c-fresh-clone.txt](docs/evidence/step11-check-c-fresh-clone.txt) |
+| Clean clone: the same entry sent again (`npm run check:c-replay`) | rejected in simulation: `Error(Auth, ExistingValue)` | [step11-check-c-replay-fresh-clone.txt](docs/evidence/step11-check-c-replay-fresh-clone.txt) |
 | Check C: same signature with `to` = Bob | rejected in simulation: `Error(Auth, InvalidAction)` | [check-c-exit-public.txt](docs/evidence/check-c-exit-public.txt) |
 | Check C: the same entry sent a second time | rejected in simulation: `Error(Auth, ExistingValue)` | [check-c-replay-public.txt](docs/evidence/check-c-replay-public.txt) |
 | Watcher fires an armed ladder (forced trigger): ALL fired, HALF and QUARTER removed | [07621fd4…](https://stellar.expert/explorer/testnet/tx/07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956) | [step5-milestone1-forced-trigger.txt](docs/evidence/step5-milestone1-forced-trigger.txt) |

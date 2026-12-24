@@ -1,0 +1,26 @@
+Clean-clone test, 24 Dec 2026: `git clone https://github.com/Johnnn3/fire-exit.git` (commit 9d99eb9) into an empty folder,
+`npm ci`, `npm run keys` (6 brand-new throwaway testnet keys, funded by Friendbot), then npm run check:c (32 s).
+Runs on the Blend team's public testnet pool (no market deploy). Output verbatim.
+
+
+> fire-exit@0.1.0 check:c
+> tsx scripts/check-c-exit.ts
+
+Check C on pool CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+lender  (Alice)   GDTB4G5W5MYLDYC4HOI6LLFVOZHFNWJVJMF6LE7JY7DQMOE23XFPD3MW
+fee payer (watcher) GAOT3M7G2IYNJAOTHVZQDGEDSFEXBRNIKQ3R4T7OJ5TIWBGCDYJN6URS 
+
+1. Alice supplied 100      tx f5ac743ca04468a0042635f3c6872c98530879144ba252930c1edc22bdcdcc29
+   Alice position 100.0000114
+2. Alice signed the exit. entry: {"credentialType":"addressV2","address":"GDTB4G5W5MYLDYC4HOI6LLFVOZHFNWJVJMF6LE7JY7DQMOE23XFPD3MW","signed":true,"expiresAtLedger":6529552,"ready":{"ready":true,"expired":false,"unsignedBy":[]}}
+3. Stored to data/check-c.entry.json (760 base64 chars) and reloaded.
+4. Tamper dry run (same signature, to = Bob): REJECTED: simulation failed: HostError: Error(Auth, InvalidAction)
+5. Watcher fired the exit     tx 39ee04b237ce11eedd490d941c39eef2504fbb5d03e7cbc22cdaf26c782831ad (ledger 6419654)
+6. Alice position after        0
+   Alice XLM balance            9899.9545473 -> 9999.9546048 (+100.0000575)
+   Watcher XLM balance (fee)    10000 -> 9999.9980343 (-0.0019657)
+
+{"check":"C","poolId":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF","asset":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","lender":"GDTB4G5W5MYLDYC4HOI6LLFVOZHFNWJVJMF6LE7JY7DQMOE23XFPD3MW","feePayer":"GAOT3M7G2IYNJAOTHVZQDGEDSFEXBRNIKQ3R4T7OJ5TIWBGCDYJN6URS","supplyTx":"f5ac743ca04468a0042635f3c6872c98530879144ba252930c1edc22bdcdcc29","exitTx":"39ee04b237ce11eedd490d941c39eef2504fbb5d03e7cbc22cdaf26c782831ad","validUntilLedger":6529552,"tamper":"REJECTED: simulation failed: HostError: Error(Auth, InvalidAction)","finalSupply":"0"}
+https://stellar.expert/explorer/testnet/tx/f5ac743ca04468a0042635f3c6872c98530879144ba252930c1edc22bdcdcc29
+https://stellar.expert/explorer/testnet/tx/39ee04b237ce11eedd490d941c39eef2504fbb5d03e7cbc22cdaf26c782831ad
+PASS: the watcher sent Alice's pre-signed exit; the money went back to Alice only.
