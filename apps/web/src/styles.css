@@ -1,0 +1,32 @@
+:root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #1d1d1f; background: #fafafa; }
+body { margin: 0; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { margin: 0; font-size: 28px; }
+h2 { font-size: 18px; margin: 28px 0 8px; }
+.sub { margin: 4px 0 12px; color: #555; }
+nav { display: flex; gap: 6px; }
+button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #1d4ed8; background: #1d4ed8; color: white; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.secondary { background: white; color: #1d4ed8; }
+button.link { background: none; border: none; color: #1d4ed8; padding: 0 4px; text-decoration: underline; }
+.tab { background: white; color: #333; border-color: #ccc; }
+.tab.on { background: #1d1d1f; color: white; border-color: #1d1d1f; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+select, input { font: inherit; padding: 7px 8px; border: 1px solid #bbb; border-radius: 6px; background: white; }
+input.wide { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; }
+.banner { padding: 10px 14px; border-radius: 6px; margin: 12px 0; font-weight: 600; }
+.banner.red { background: #b91c1c; color: white; }
+.banner.amber { background: #fde68a; }
+.box { background: #eef2ff; border: 1px solid #c7d2fe; padding: 12px 14px; border-radius: 6px; line-height: 1.5; }
+.badge { display: inline-block; margin: 10px 0; padding: 6px 12px; border-radius: 999px; font-weight: 700; }
+.badge.green { background: #16a34a; color: white; }
+.badge.grey { background: #9ca3af; color: white; }
+.card { border: 1px solid #ddd; background: white; border-radius: 6px; padding: 10px 12px; margin: 8px 0; line-height: 1.6; }
+.muted { color: #666; font-size: 14px; }
+.err { color: #b91c1c; }
+code { font-family: ui-monospace, monospace; font-size: 13px; background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+tr.hot td { background: #fee2e2; font-weight: 600; }
+pre.log { background: #111; color: #e5e5e5; padding: 12px; border-radius: 6px; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+pre.log a { color: #93c5fd; }

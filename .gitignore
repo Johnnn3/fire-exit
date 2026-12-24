@@ -15,3 +15,4 @@ data/*.entry.json
 data/demo-exits.json
 data/demo-exits.json.tmp
 data/demo-last-run.txt
+apps/web/dist
