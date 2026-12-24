@@ -1,0 +1,520 @@
+[
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GCI52IP25LJRMAMETQJB2MRVOXJ7RGJR4SBTWDQBAMRA5TEEUGVGOBMS"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454032671752193"
+   }
+  },
+  "id": "263454032671752193-3",
+  "paging_token": "263454032671752193-3",
+  "ledger_close_time": "2026-02-22T00:01:24Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "4875140051099140097",
+  "base_account": "GCI52IP25LJRMAMETQJB2MRVOXJ7RGJR4SBTWDQBAMRA5TEEUGVGOBMS",
+  "base_amount": "0.0618419",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "1824767559",
+  "counter_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "counter_amount": "0.0653932",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": false,
+  "price": {
+   "n": "2125646195",
+   "d": "2010206197"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GCI52IP25LJRMAMETQJB2MRVOXJ7RGJR4SBTWDQBAMRA5TEEUGVGOBMS"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454036966207489"
+   }
+  },
+  "id": "263454036966207489-3",
+  "paging_token": "263454036966207489-3",
+  "ledger_close_time": "2026-02-22T00:01:30Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "4875140055393595393",
+  "base_account": "GCI52IP25LJRMAMETQJB2MRVOXJ7RGJR4SBTWDQBAMRA5TEEUGVGOBMS",
+  "base_amount": "0.1225355",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "1824767559",
+  "counter_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "counter_amount": "0.1295723",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": false,
+  "price": {
+   "n": "2125646195",
+   "d": "2010206197"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GCI52IP25LJRMAMETQJB2MRVOXJ7RGJR4SBTWDQBAMRA5TEEUGVGOBMS"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454036966662145"
+   }
+  },
+  "id": "263454036966662145-3",
+  "paging_token": "263454036966662145-3",
+  "ledger_close_time": "2026-02-22T00:01:30Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "4875140055394050049",
+  "base_account": "GCI52IP25LJRMAMETQJB2MRVOXJ7RGJR4SBTWDQBAMRA5TEEUGVGOBMS",
+  "base_amount": "0.0973814",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "1824767559",
+  "counter_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "counter_amount": "0.1029737",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": false,
+  "price": {
+   "n": "2125646195",
+   "d": "2010206197"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GAORKTKZPLU2Q3EWFFMW6QL6CNQ3XOOLWVD4PDWIM3LMYTWPUAVOWG6G"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454256009383937"
+   }
+  },
+  "id": "263454256009383937-1",
+  "paging_token": "263454256009383937-1",
+  "ledger_close_time": "2026-02-22T00:06:31Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "4875140274436771841",
+  "base_account": "GAORKTKZPLU2Q3EWFFMW6QL6CNQ3XOOLWVD4PDWIM3LMYTWPUAVOWG6G",
+  "base_amount": "0.0273371",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "1824767559",
+  "counter_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "counter_amount": "0.0289069",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": false,
+  "price": {
+   "n": "2125646195",
+   "d": "2010206197"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GCNF5GNRIT6VWYZ7LXUZ33Q3SR2NUGO32F5X65VVKAEWWIQCKGYN75HB"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GDHRCQNC64UVL27EXSC6OG6I2FCT4NWM72KNHLHKEB3LK4MEEYYWETN3"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454423513071617"
+   }
+  },
+  "id": "263454423513071617-0",
+  "paging_token": "263454423513071617-0",
+  "ledger_close_time": "2026-02-22T00:10:21Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "1824788980",
+  "base_account": "GCNF5GNRIT6VWYZ7LXUZ33Q3SR2NUGO32F5X65VVKAEWWIQCKGYN75HB",
+  "base_amount": "0.0501003",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "4875140441940459521",
+  "counter_account": "GDHRCQNC64UVL27EXSC6OG6I2FCT4NWM72KNHLHKEB3LK4MEEYYWETN3",
+  "counter_amount": "5.3475699",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": true,
+  "price": {
+   "n": "266843207",
+   "d": "2500000"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GDHRCQNC64UVL27EXSC6OG6I2FCT4NWM72KNHLHKEB3LK4MEEYYWETN3"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GCNF5GNRIT6VWYZ7LXUZ33Q3SR2NUGO32F5X65VVKAEWWIQCKGYN75HB"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454449283014657"
+   }
+  },
+  "id": "263454449283014657-0",
+  "paging_token": "263454449283014657-0",
+  "ledger_close_time": "2026-02-22T00:10:57Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "4875140467710402561",
+  "base_account": "GDHRCQNC64UVL27EXSC6OG6I2FCT4NWM72KNHLHKEB3LK4MEEYYWETN3",
+  "base_amount": "0.0000080",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "1824789082",
+  "counter_account": "GCNF5GNRIT6VWYZ7LXUZ33Q3SR2NUGO32F5X65VVKAEWWIQCKGYN75HB",
+  "counter_amount": "0.0000084",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": false,
+  "price": {
+   "n": "1057",
+   "d": "1000"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454913139646465"
+   }
+  },
+  "id": "263454913139646465-0",
+  "paging_token": "263454913139646465-0",
+  "ledger_close_time": "2026-02-22T00:21:27Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "1824791852",
+  "base_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "base_amount": "4935.8713232",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "4875140931567034369",
+  "counter_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+  "counter_amount": "5224.1067808",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": true,
+  "price": {
+   "n": "433723928",
+   "d": "409793595"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454913139646465"
+   }
+  },
+  "id": "263454913139646465-1",
+  "paging_token": "263454913139646465-1",
+  "ledger_close_time": "2026-02-22T00:21:27Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "1824791854",
+  "base_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "base_amount": "8064.1286768",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "4875140931567034369",
+  "counter_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+  "counter_amount": "8543.9998143",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": true,
+  "price": {
+   "n": "1418994691",
+   "d": "1339297288"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454973269073921"
+   }
+  },
+  "id": "263454973269073921-0",
+  "paging_token": "263454973269073921-0",
+  "ledger_close_time": "2026-02-22T00:22:48Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "1824792693",
+  "base_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "base_amount": "4982.6431244",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "4875140991696461825",
+  "counter_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+  "counter_amount": "5273.6098711",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": true,
+  "price": {
+   "n": "433723928",
+   "d": "409793595"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454973269073921"
+   }
+  },
+  "id": "263454973269073921-1",
+  "paging_token": "263454973269073921-1",
+  "ledger_close_time": "2026-02-22T00:22:48Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "1824791854",
+  "base_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "base_amount": "40596.5717238",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "4875140991696461825",
+  "counter_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+  "counter_amount": "43012.3470457",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": true,
+  "price": {
+   "n": "1418994691",
+   "d": "1339297288"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263454973269073921"
+   }
+  },
+  "id": "263454973269073921-2",
+  "paging_token": "263454973269073921-2",
+  "ledger_close_time": "2026-02-22T00:22:48Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "1824791856",
+  "base_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "base_amount": "94420.7851518",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "4875140991696461825",
+  "counter_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+  "counter_amount": "100324.1569488",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": true,
+  "price": {
+   "n": "344069062",
+   "d": "323823015"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GAORKTKZPLU2Q3EWFFMW6QL6CNQ3XOOLWVD4PDWIM3LMYTWPUAVOWG6G"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263455011923566593"
+   }
+  },
+  "id": "263455011923566593-2",
+  "paging_token": "263455011923566593-2",
+  "ledger_close_time": "2026-02-22T00:23:40Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "4875141030350954497",
+  "base_account": "GAORKTKZPLU2Q3EWFFMW6QL6CNQ3XOOLWVD4PDWIM3LMYTWPUAVOWG6G",
+  "base_amount": "0.0274602",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "1824791851",
+  "counter_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "counter_amount": "0.0290376",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": false,
+  "price": {
+   "n": "961118517",
+   "d": "908907304"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GAORKTKZPLU2Q3EWFFMW6QL6CNQ3XOOLWVD4PDWIM3LMYTWPUAVOWG6G"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263455011923587073"
+   }
+  },
+  "id": "263455011923587073-2",
+  "paging_token": "263455011923587073-2",
+  "ledger_close_time": "2026-02-22T00:23:40Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "4875141030350974977",
+  "base_account": "GAORKTKZPLU2Q3EWFFMW6QL6CNQ3XOOLWVD4PDWIM3LMYTWPUAVOWG6G",
+  "base_amount": "0.0276192",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "1824791851",
+  "counter_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "counter_amount": "0.0292057",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": false,
+  "price": {
+   "n": "961118517",
+   "d": "908907304"
+  }
+ },
+ {
+  "_links": {
+   "self": {
+    "href": ""
+   },
+   "base": {
+    "href": "https://horizon.stellar.org/accounts/GAORKTKZPLU2Q3EWFFMW6QL6CNQ3XOOLWVD4PDWIM3LMYTWPUAVOWG6G"
+   },
+   "counter": {
+    "href": "https://horizon.stellar.org/accounts/GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN"
+   },
+   "operation": {
+    "href": "https://horizon.stellar.org/operations/263455011923591169"
+   }
+  },
+  "id": "263455011923591169-2",
+  "paging_token": "263455011923591169-2",
+  "ledger_close_time": "2026-02-22T00:23:40Z",
+  "trade_type": "orderbook",
+  "base_offer_id": "4875141030350979073",
+  "base_account": "GAORKTKZPLU2Q3EWFFMW6QL6CNQ3XOOLWVD4PDWIM3LMYTWPUAVOWG6G",
+  "base_amount": "0.0273948",
+  "base_asset_type": "credit_alphanum12",
+  "base_asset_code": "USTRY",
+  "base_asset_issuer": "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+  "counter_offer_id": "1824791851",
+  "counter_account": "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
+  "counter_amount": "0.0289684",
+  "counter_asset_type": "credit_alphanum4",
+  "counter_asset_code": "USDC",
+  "counter_asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "base_is_seller": false,
+  "price": {
+   "n": "961118517",
+   "d": "908907304"
+  }
+ }
+]

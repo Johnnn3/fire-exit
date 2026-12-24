@@ -1,0 +1,41 @@
+{
+  "note": "Fetched from public mainnet Horizon (read-only). Fire Exit never sends mainnet transactions.",
+  "fetched_at": "2026-12-24T11:24:38.010Z",
+  "pair": {
+    "base": "USTRY:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+    "counter": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+  },
+  "attack_trade": {
+    "hash": "60fe039e96e88402d175c8de68e80651874ab125880dd384a1636914ba95bef1",
+    "ledger": 61340263,
+    "time": "2026-02-22T00:10:21Z",
+    "operation_id": "263454423513071617",
+    "base_amount": "0.0501003",
+    "counter_amount": "5.3475699",
+    "price": 106.7372828
+  },
+  "borrows": [
+    {
+      "label": "first borrow",
+      "expected_time": "2026-02-22T00:22:09Z",
+      "prefix": "ae721cac",
+      "hash": "ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff",
+      "ledger": 61340384,
+      "created_at": "2026-02-22T00:22:09Z",
+      "successful": true,
+      "source_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC"
+    },
+    {
+      "label": "second borrow",
+      "expected_time": "2026-02-22T00:24:27Z",
+      "prefix": "3e81a3f7",
+      "hash": "3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657",
+      "ledger": 61340408,
+      "created_at": "2026-02-22T00:24:27Z",
+      "successful": true,
+      "source_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC"
+    }
+  ],
+  "gap_attack_trade_to_first_borrow_seconds": 708,
+  "loss_note": "About $10.97M was reported lost (guide, from earlier research; not re-checked here)."
+}

@@ -1,0 +1,21 @@
+﻿
+> fire-exit@0.1.0 backtest
+> tsx scripts/backtest.ts
+
+USTRY/USDC daily candles, real mainnet data. Quiet days: 33 (2026-01-20 to 2026-02-21)
+median of daily average prices: 1.0569
+lowest quiet low  : 1.0542
+highest quiet high: 1.1111 on 2026-02-10
+worst quiet day   : 5.13% from the median (2026-02-10)
+attack day high   : 106.7373 = 9999% from the median
+
+limit   false-alarm days   attack caught
+   1%            1 (2026-02-10)         yes
+   2%            1 (2026-02-10)         yes
+   3%            1 (2026-02-10)         yes
+   5%            1 (2026-02-10)         yes
+   6%            0                      yes
+  10%            0                      yes
+  25%            0                      yes
+  50%            0                      yes
+  90%            0                      yes

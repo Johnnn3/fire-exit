@@ -1,0 +1,24 @@
+﻿
+> fire-exit@0.1.0 replay:feb
+> tsx scripts/replay-feb.ts
+
+FIRE EXIT REPLAY  USTRY/USDC  real mainnet data, 21 Feb 18:00 to 22 Feb 00:30 UTC (38 minutes with trades)
+rule: fire if a minute's high or low is more than 25% from the median of the last 60 normal prices (warm-up 20)
+
+18:27  high    1.0583  ok  (warming up)
+20:02  high    1.0574  ok  (warming up)
+20:51  high    1.0574  ok  (0.08% from median)
+21:14  high    1.0584  ok  (0.01% from median)
+21:59  high    1.0584  ok  (0.00% from median)
+23:21  high    1.0574  ok  (0.09% from median)
+00:10  high  106.7373  >>> FIRE  9994% away from median 1.0574
+
+attack trade      2026-02-22T00:10:21Z   tx 60fe039e96e88402...
+detector fires on the 00:10 candle (high 106.7372828)
+exit submitted by 2026-02-22T00:11:15Z   (worst case: end of that minute + 15 s, an assumption)
+first borrow      2026-02-22T00:22:09Z   tx ae721cacee382bde...
+margin            10 min 54 s before the first borrow
+largest move on a non-firing price in this window: 0.09% from the median
+
+This shows the detector WOULD HAVE FIRED in time. It does not prove every exit would have succeeded:
+an exit also needs free cash in the pool at that moment.

@@ -12,7 +12,7 @@ and the raw files are under `docs/evidence/`.
 - [x] STEP 3 Check C: a different account (the watcher) submits Alice's pre-signed exit
 - [x] STEP 4 Core library + unit tests (exit, ladder, store, validateEntry, tamper, expiry)
 - [x] STEP 5 Watcher (API, loop, ladder firing, alerts) + live forced-trigger run
-- [ ] STEP 6 Detector + February 2026 replay (real mainnet data, read-only)
+- [x] STEP 6 Detector + February 2026 replay (real mainnet data, read-only)
 - [ ] STEP 7 Two-lender attack demo on our own Blend market
 - [ ] STEP 8 Web app (Arm, Status, Replay) + wallet check B
 - [ ] STEP 9 Extra triggers (LiquidityDrain, PoolStatus)
@@ -122,3 +122,28 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   tx `07621fd44cd593ec6b3acbea8f7233d0d0d7151fbf98297ee9ebdf4910160956`. Alice position 100.0000056 -> 0,
   XLM +100.0000867. Stored statuses: ALL=fired, HALF=removed, QUARTER=removed.
   `data/exits.json` holds entries as `iv:tag:ciphertext` hex (checked: not readable base64 XDR).
+
+## 2026-12-24 STEP 6: detector and February 2026 replay
+
+- `packages/core/src/detect.ts`: `judge()` (pure), `PriceWatch` (never stores an outlier), `feedRange(high, low)`.
+  Also fires on a zero / NaN price. 10 tests in `packages/core/test/detect.test.ts`, including the guide's six,
+  a crash test, and one showing a close-only detector misses the Feb minute while high/low catches it.
+- `scripts/fetch-feb.ts` (public MAINNET Horizon, read-only) saved `data/feb2026/ustry_usdc_1m.json`
+  (38 minute candles with trades, 21 Feb 18:00 to 22 Feb 00:30), `ustry_usdc_1d.json` (34 daily candles),
+  `ustry_usdc_trades_attack_window.json` and `attack_tx.json`. Output: `docs/evidence/step6-fetch-feb.txt`.
+  Re-fetched facts match the guide: tx `60fe039e96e88402d175c8de68e80651874ab125880dd384a1636914ba95bef1`,
+  ledger 61,340,263, 2026-02-22T00:10:21Z, operation 263454423513071617 (manage_buy_offer),
+  0.0501003 USTRY for 5.3475699 USDC = 106.7372828; dust trade 0.0000080 USTRY at 1.057 at 00:10:57.
+- `scripts/find-feb-borrows.ts` found the full borrow hashes (the guide only had 8 characters),
+  `docs/evidence/step6-find-feb-borrows.txt`, saved in `data/feb2026/evidence.json`:
+  first borrow `ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff` (ledger 61,340,384, 00:22:09,
+  1,000,196.7040837 USDC), second `3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657`
+  (ledger 61,340,408, 00:24:27, 61,249,278.3064502 XLM). Both are contract invocations with submit-shaped
+  arguments. Gap trade -> first borrow: 11 min 48 s (computed from the fetched times).
+- `npm run replay:feb` (no keys, no network; `docs/evidence/step6-replay-feb.txt`), default parameters, not tuned:
+  fires on the 00:10 candle, 9994% from the median 1.0574; worst-case submit 00:11:15 (end of minute + 15 s,
+  an assumption); margin **10 min 54 s** before the first borrow. Same as the guide's arithmetic.
+- `npm run backtest` (`docs/evidence/step6-backtest.txt`): 33 quiet days, median 1.0569, worst quiet day
+  5.13% (10 Feb). False-alarm days: 1 at limits 1-5%, 0 from 6% up. Attack (+9999% vs the daily median)
+  caught at every limit. Matches the guide. (9994% in the replay vs 9999% here: different medians,
+  minute window vs 33-day daily averages.)

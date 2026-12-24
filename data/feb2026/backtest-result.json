@@ -1,0 +1,61 @@
+{
+  "median": 1.0568993,
+  "worstQuietDay": "2026-02-10",
+  "worstQuietDeviation": 0.051293249981337,
+  "attackDeviation": 99.99096744599983,
+  "rows": [
+    {
+      "limit": 0.01,
+      "falseAlarmDays": [
+        "2026-02-10"
+      ],
+      "caught": true
+    },
+    {
+      "limit": 0.02,
+      "falseAlarmDays": [
+        "2026-02-10"
+      ],
+      "caught": true
+    },
+    {
+      "limit": 0.03,
+      "falseAlarmDays": [
+        "2026-02-10"
+      ],
+      "caught": true
+    },
+    {
+      "limit": 0.05,
+      "falseAlarmDays": [
+        "2026-02-10"
+      ],
+      "caught": true
+    },
+    {
+      "limit": 0.06,
+      "falseAlarmDays": [],
+      "caught": true
+    },
+    {
+      "limit": 0.1,
+      "falseAlarmDays": [],
+      "caught": true
+    },
+    {
+      "limit": 0.25,
+      "falseAlarmDays": [],
+      "caught": true
+    },
+    {
+      "limit": 0.5,
+      "falseAlarmDays": [],
+      "caught": true
+    },
+    {
+      "limit": 0.9,
+      "falseAlarmDays": [],
+      "caught": true
+    }
+  ]
+}

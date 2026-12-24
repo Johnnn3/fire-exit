@@ -21,7 +21,8 @@
     "fetch:feb": "tsx scripts/fetch-feb.ts",
     "web": "npm run dev -w apps/web",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "backtest": "tsx scripts/backtest.ts"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

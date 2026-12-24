@@ -1,0 +1,15 @@
+{
+  "params": {
+    "window": 60,
+    "minHistory": 20,
+    "maxDeviation": 0.25
+  },
+  "lagMs": 15000,
+  "fireCandle": "2026-02-22T00:10:00Z",
+  "fireAt": "2026-02-22T00:11:15Z",
+  "firstBorrow": "2026-02-22T00:22:09Z",
+  "marginSeconds": 654,
+  "deviation": 99.94057830380521,
+  "median": 1.0574269,
+  "worstQuietDeviation": 0.0009165645398276911
+}

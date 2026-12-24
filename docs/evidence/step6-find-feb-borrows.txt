@@ -1,0 +1,6 @@
+﻿first borrow   2026-02-22T00:22:09Z ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff ledger 61340384 successful=true
+second borrow  2026-02-22T00:24:27Z 3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657 ledger 61340408 successful=true
+gap from attack trade to first borrow: 11 min 48 s
+saved data/feb2026/evidence.json
+ae721cac invoke_host_function HostFunctionTypeHostFunctionTypeInvokeContract params: Address,Sym,Address,Address,Address,Vec asset balance changes: transfer 1000196.7040837 USDC to GBO7VU
+3e81a3f7 invoke_host_function HostFunctionTypeHostFunctionTypeInvokeContract params: Address,Sym,Address,Address,Address,Vec asset balance changes: transfer 61249278.3064502 native to GBO7VU
