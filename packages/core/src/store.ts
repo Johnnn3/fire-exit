@@ -11,7 +11,11 @@ import { dirname } from 'node:path';
 import type { Rung } from './ladder.js';
 import type { PositionKind } from './exit.js';
 
-export type ExitStatus = 'armed' | 'firing' | 'fired' | 'failed' | 'expired' | 'removed';
+/**
+ * armed: waiting. firing: being sent right now. unconfirmed: sent, but the network had not confirmed it yet (the
+ * watcher re-checks its hash every tick). fired / failed: final. expired / removed: no longer watched.
+ */
+export type ExitStatus = 'armed' | 'firing' | 'unconfirmed' | 'fired' | 'failed' | 'expired' | 'removed';
 
 export interface StoredExit {
   id: string;
@@ -106,6 +110,28 @@ export class ExitStore {
     Object.assign(r, patch, { updatedAt: new Date().toISOString() });
     this.save();
     return r;
+  }
+
+  /**
+   * At watcher start: an exit still "firing" means the watcher stopped while sending it. If that was more than
+   * `maxAgeMs` ago, put it back to "armed" so a later trigger can send it. Safe even if the first send did land:
+   * the network refuses a second use of the same signed entry (Error(Auth, ExistingValue), see check-c-replay).
+   * Returns the exits it put back.
+   */
+  recoverStuckFiring(maxAgeMs: number, now = Date.now()): StoredExit[] {
+    const back: StoredExit[] = [];
+    for (const r of this.rows) {
+      const since = Date.parse(r.updatedAt ?? r.createdAt);
+      if (r.status === 'firing' && now - since > maxAgeMs) {
+        r.status = 'armed';
+        r.note = 'was left "firing" when the watcher stopped (' + (r.updatedAt ?? r.createdAt) + '); armed again. '
+          + 'If that send did land, the network refuses this entry a second time (ExistingValue).';
+        r.updatedAt = new Date(now).toISOString();
+        back.push(r);
+      }
+    }
+    if (back.length) this.save();
+    return back;
   }
 
   /** Mark every armed exit whose expiry ledger has passed as expired. Returns how many. */

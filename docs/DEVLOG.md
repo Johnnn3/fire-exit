@@ -427,3 +427,30 @@ Run on the public TestnetV2 pool, XLM reserve. Output: `docs/evidence/check-c-ex
   with the plain message, timer cleared when the answer comes first).
 - Checked in headless Edge (no wallet extension) on the production build: right after the click both buttons were
   disabled; after 10.4 s the message appeared and both were enabled again; no page errors.
+
+## 2026-12-24 Review round, item 7: watcher hardening
+
+- (a) DNS-rebinding guard (`apps/watcher/src/api.ts`): before CORS, every request whose Host header is not
+  `127.0.0.1:<port>` or `localhost:<port>` (the port it really listens on) gets 403 and a plain message.
+  CORS is unchanged. Why: a page on another site can point its own domain name at 127.0.0.1; its requests then
+  reach the watcher but carry that other name in Host.
+- (b) Stuck "firing" (`ExitStore.recoverStuckFiring`, `Engine.recoverAtStart`, called once in `index.ts` before
+  the first tick): an exit still "firing" more than 2 minutes after its last update goes back to "armed" with a
+  note. Safe because the network refuses a second use of the same entry (`Error(Auth, ExistingValue)`, proved
+  by check-c-replay); if that happens, the failed rung's note now says the exit was already used on chain.
+- (c) Unconfirmed sends: core `sendOperation` now throws `UnconfirmedTx` (with the hash) when polling ends
+  NOT_FOUND, instead of a plain error; `fireGroup` records "unconfirmed" with the hash and stops that ladder
+  (the other rungs stay armed and wait; a trigger firing again skips a ladder with an unconfirmed rung). Every tick
+  `Engine.checkUnconfirmed` asks the RPC (`getTransaction`, new `txStatus` in core and in the watcher's `Chain`):
+  SUCCESS -> "fired" (other rungs removed); FAILED -> "failed" and the ladder goes on with the next rung.
+  Added beyond the request, because without it an exit could stay "unconfirmed" forever: if the hash is still not
+  found 5 minutes after it was marked, its 120 s time limit (`TX_TIMEOUT_SECONDS`, now a named constant) has
+  passed and it can never land, so it is recorded as failed and the ladder goes on. The Status page shows
+  "unconfirmed (sent, checking)" with the hash, an amber explanation, and "sent, not confirmed yet" under recent
+  fires (checked in headless Edge against a stub watcher with made-up data; display only).
+- (d) README Limits: the Disarm line now says what is true (no signature; 127.0.0.1 only; Host-header guard;
+  CORS), plus a line on restarts and unconfirmed sends, which says they are tested with a fake chain only.
+- Tests: 7 new in `apps/watcher/test/watcher.test.ts` (Host guard: 5 bad hosts refused, DELETE refused and
+  changes nothing; good hosts and CORS unchanged; stuck firing recovered and saved, a recent one left alone;
+  ExistingValue note; unconfirmed -> SUCCESS; unconfirmed -> FAILED -> HALF fires; unconfirmed past the time
+  limit -> failed -> HALF fires). Tests: 108 in 10 files.

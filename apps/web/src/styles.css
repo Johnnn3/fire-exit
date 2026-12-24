@@ -37,3 +37,4 @@ div.scroll { max-height: 340px; overflow-y: auto; border: 1px solid #e5e5e5; bor
 div.scroll table { margin: 0; }
 div.scroll thead th { position: sticky; top: 0; background: #fafafa; }
 tr.chosen td { background: #ecfdf5; }
+.warn { color: #b45309; }

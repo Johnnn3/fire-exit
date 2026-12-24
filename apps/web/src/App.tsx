@@ -217,6 +217,8 @@ function StatusPage({ wallet }: { wallet?: Wallet }) {
   }, [owner]);
 
   const armed = exits.filter((x) => x.status === 'armed');
+  const unconfirmed = exits.filter((x) => x.status === 'unconfirmed');
+  const groupText = (g: any) => short(g.owner) + (g.ok ? ' out (' + g.firedRung + ')' : g.unconfirmed ? ' sent, not confirmed yet' : ' failed');
   const until = armed.length && status?.ledger ? ledgerToDate(Math.min(...armed.map((x) => x.expiresAtLedger)), status.ledger) : undefined;
   const daysLeft = until ? (until.getTime() - Date.now()) / 86_400_000 : 0;
 
@@ -231,14 +233,24 @@ function StatusPage({ wallet }: { wallet?: Wallet }) {
         </div>
       )}
       {armed.length > 0 && daysLeft < 5 && <div className="banner amber">Fewer than 5 days left. Re-arm soon.</div>}
+      {unconfirmed.length > 0 && (
+        <div className="banner amber">
+          An exit was sent, but the network has not confirmed it yet. The watcher checks it again every few seconds
+          until it is confirmed (then "fired") or refused (then "failed"); the other rungs of that position wait.
+        </div>
+      )}
       {exits.length > 0 && (
         <table>
           <thead><tr><th>Rung</th><th>Asset</th><th>Pool</th><th>State</th><th>Transaction / note</th><th></th></tr></thead>
           <tbody>
             {exits.map((x) => (
               <tr key={x.id}>
-                <td>{x.rung}</td><td>{assetName(x.asset)}</td><td>{short(x.poolId)}</td><td>{x.status}</td>
-                <td>{x.txHash ? <a href={txLink(x.txHash)} target="_blank" rel="noreferrer">{short(x.txHash)}</a> : <span className="muted">{x.note ?? ''}</span>}</td>
+                <td>{x.rung}</td><td>{assetName(x.asset)}</td><td>{short(x.poolId)}</td>
+                <td>{x.status === 'unconfirmed' ? <b className="warn">unconfirmed (sent, checking)</b> : x.status}</td>
+                <td>
+                  {x.txHash && <a href={txLink(x.txHash)} target="_blank" rel="noreferrer">{short(x.txHash)}</a>}
+                  {x.note && <span className="muted">{x.txHash ? ' · ' : ''}{x.note}</span>}
+                </td>
                 <td>{x.status === 'armed' && <button className="link" onClick={async () => { await watcher.disarm(x.id); void load(); }}>Disarm</button>}</td>
               </tr>
             ))}
@@ -261,7 +273,7 @@ function StatusPage({ wallet }: { wallet?: Wallet }) {
               {status.demoMode && p.armed > 0 && (
                 <button className="secondary" onClick={async () => {
                   const r = await watcher.demoFire(p.poolId);
-                  setMsg(r.groups.map((g: any) => short(g.owner) + ': ' + (g.ok ? g.firedRung + ' fired ' + g.txHash : 'all rungs failed')));
+                  setMsg(r.groups.map((g: any) => short(g.owner) + ': ' + (g.ok ? g.firedRung + ' fired ' + txLink(g.txHash) : g.unconfirmed ? 'sent, not confirmed yet ' + txLink(g.txHash) : 'all rungs failed')));
                   void load();
                 }}>Fire now (demo mode)</button>
               )}
@@ -270,7 +282,7 @@ function StatusPage({ wallet }: { wallet?: Wallet }) {
           <Log lines={msg} />
           {status.fires.length > 0 && <h3>Recent fires</h3>}
           {status.fires.slice().reverse().map((f: any, i: number) => (
-            <p key={i} className="muted">{f.at}: {f.trigger} on {short(f.poolId)}: {f.reason}. {f.groups.map((g: any) => short(g.owner) + (g.ok ? ' out (' + g.firedRung + ')' : ' failed')).join(', ')}</p>
+            <p key={i} className="muted">{f.at}: {f.trigger} on {short(f.poolId)}: {f.reason}. {f.groups.map(groupText).join(', ')}</p>
           ))}
         </>
       )}

@@ -2,6 +2,7 @@
 //   POST   /exits          store a signed exit (after strict checks)
 //   GET    /exits?owner=G  a lender's exits and their status (never the entry itself)
 //   DELETE /exits/:id      disarm: mark the exit removed
+// Every request must be addressed to 127.0.0.1:<port> or localhost:<port> (Host header), or it gets 403.
 //   GET    /status         triggers, warm flag, pools, prices, counts
 //   POST   /demo/fire      DEMO_MODE=1 only: fire now for a pool
 import express, { type Request, type Response, type NextFunction } from 'express';
@@ -26,6 +27,14 @@ export function createApi(engine: Engine) {
   const { store, chain, pools, demoMode } = engine.o;
   const app = express();
   app.disable('x-powered-by');
+  // DNS-rebinding guard: a page on another site can make its own domain name point at 127.0.0.1, but its
+  // requests still carry that name in the Host header. Answer only requests addressed to this computer.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const port = req.socket.localPort;
+    const host = String(req.headers.host ?? '').toLowerCase();
+    if (host === '127.0.0.1:' + port || host === 'localhost:' + port) return next();
+    res.status(403).json({ error: 'forbidden: this watcher only answers requests addressed to 127.0.0.1:' + port + ' or localhost:' + port });
+  });
   app.use(cors({ origin: ALLOWED_ORIGINS }));
   app.use(express.json({ limit: '20kb' }));
 

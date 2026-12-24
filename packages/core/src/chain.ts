@@ -44,6 +44,30 @@ export interface SendResult {
   ledger: number;
 }
 
+/** Every transaction we build is valid for this long after it is built; after that it can never land. */
+export const TX_TIMEOUT_SECONDS = 120;
+
+/**
+ * The transaction was accepted for sending, but the network had not confirmed it when we stopped polling
+ * (NOT_FOUND). It may still land, so it is neither a success nor a failure yet: check it later with txStatus.
+ */
+export class UnconfirmedTx extends Error {
+  constructor(readonly hash: string) {
+    super('tx ' + hash + ' was sent but not confirmed when polling stopped (NOT_FOUND); it may still land');
+    this.name = 'UnconfirmedTx';
+  }
+}
+
+export type TxStatus = { status: 'SUCCESS'; ledger: number } | { status: 'FAILED'; ledger?: number } | { status: 'NOT_FOUND' };
+
+/** What the network says about a transaction now. */
+export async function txStatus(net: Net, hash: string): Promise<TxStatus> {
+  const r = await withRetry('getTransaction', () => rpcServer(net).getTransaction(hash));
+  if (r.status === rpc.Api.GetTransactionStatus.SUCCESS) return { status: 'SUCCESS', ledger: r.ledger };
+  if (r.status === rpc.Api.GetTransactionStatus.FAILED) return { status: 'FAILED', ledger: r.ledger };
+  return { status: 'NOT_FOUND' };
+}
+
 /** Simulation error text, or undefined if the simulation succeeded. */
 export function simulationError(sim: rpc.Api.SimulateTransactionResponse): string | undefined {
   return rpc.Api.isSimulationError(sim) ? sim.error : undefined;
@@ -54,7 +78,7 @@ async function buildTx(net: Net, op: xdr.Operation, sourcePublicKey: string): Pr
   const account = await withRetry('getAccount', () => s.getAccount(sourcePublicKey));
   return new TransactionBuilder(account, { fee: '1000000', networkPassphrase: net.passphrase })
     .addOperation(op)
-    .setTimeout(120)
+    .setTimeout(TX_TIMEOUT_SECONDS)
     .build();
 }
 
@@ -90,6 +114,7 @@ export async function sendOperation(net: Net, op: xdr.Operation, source: Keypair
   const done = await withRetry('pollTransaction', () =>
     s.pollTransaction(sent.hash, { attempts: 40, sleepStrategy: () => 1500 }),
   );
+  if (done.status === rpc.Api.GetTransactionStatus.NOT_FOUND) throw new UnconfirmedTx(sent.hash);
   if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
     throw new Error('tx ' + sent.hash + ' ended as ' + done.status);
   }

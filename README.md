@@ -114,7 +114,7 @@ This shows the detector WOULD HAVE FIRED in time. It does not prove every exit w
 an exit also needs free cash in the pool at that moment.
 ```
 
-Also keyless: `npm test` (101 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
+Also keyless: `npm test` (108 unit tests) and `npm run backtest` (33 quiet days before the attack: the biggest
 daily move was 5.13% from the median; the attack day was 9999%; a 25% limit gave no false alarms).
 
 ## 4. Try it live on Stellar testnet
@@ -307,9 +307,18 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
   change it saw (not if the watcher starts while the pool is already frozen).
 - **Exits expire** (7 or 30 days): the lender must re-arm. The Status page warns when fewer than 5 days are left.
 - **Disarm only deletes the watcher's copy.** A signed entry stays valid on chain until it expires or is used.
-  The watcher's API is not authenticated: it listens on 127.0.0.1 only and lets the web page on
-  localhost:5173 talk to it. Anyone with access to that machine could disarm (not steal: the money can only
-  go to the lender).
+  Disarm needs no signature: the watcher's API is not authenticated. It listens on 127.0.0.1 only, answers
+  only requests addressed to `127.0.0.1:<port>` or `localhost:<port>` (so a web page on another site cannot
+  reach it by pointing its own domain name at this computer, "DNS rebinding"), and lets only the web page on
+  localhost:5173 read its answers (CORS). Anyone with access to that machine could still disarm (not steal:
+  the money can only go to the lender).
+- **Restarts and slow confirmations.** If the watcher stops while sending an exit, on restart an exit left
+  "firing" for over 2 minutes is armed again (safe: the network refuses a second use of the same signed exit,
+  `Error(Auth, ExistingValue)`). If a sent exit is not confirmed within about 60 s, it is shown as
+  "unconfirmed" with its hash, not as failed; the watcher re-checks it every tick until the network says
+  SUCCESS ("fired") or FAILED ("failed", then the next rung is tried). If it is still not found 5 minutes later,
+  its 120 s time limit has passed and it can no longer land: it is recorded as failed and the next rung is
+  tried. Both behaviours are tested with a fake chain, not on testnet.
 - **A false alarm costs yield, not funds.** If a trigger fires when there is no attack, the lender's position
   is withdrawn to the lender's own account. To keep earning, the lender must supply and arm again (a new
   supply transaction and new signatures). Nothing is lost except the interest missed in between and that fee.
@@ -322,9 +331,10 @@ All IDs: [data/testnet.addresses.json](data/testnet.addresses.json).
 
 ## 8. How it is tested
 
-- `npm test`: 101 unit tests in 10 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
+- `npm test`: 108 unit tests in 10 files (vitest). Signing, expiry, tampering (other `to`, an added borrow, other
   pool, mainnet passphrase), the ladder, the exit store (entry encryption), every validation rule, the detector, the
-  watcher API (limits, size cap, duplicates, loans), the ladder fallback, all three triggers, the wallet timeout, and the
+  watcher API (limits, size cap, duplicates, loans, the Host-header guard), the ladder fallback, restarts and
+  unconfirmed sends, all three triggers, the wallet timeout, and the
   evidence (every hash in the proof table is in its evidence file and has a saved Horizon record).
 - `npm run typecheck`: TypeScript strict mode. CI runs both on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - `npm run replay:feb` and `npm run backtest`: the detector on real mainnet data.

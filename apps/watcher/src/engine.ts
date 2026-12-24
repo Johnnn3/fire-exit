@@ -1,9 +1,9 @@
 // The watcher's engine: every tick, ask each pool's triggers; if one fires, run the ladder
 // for every armed exit on that pool. All sends go through one queue (one fee payer).
-import type { TriggerResult } from '@fire-exit/core';
+import { TX_TIMEOUT_SECONDS, txLink, type TriggerResult } from '@fire-exit/core';
 import type { ExitStore } from '@fire-exit/core/node';
 import { SerialQueue, type Chain } from './chain.js';
-import { fireGroup, groupExits, type GroupResult } from './fire.js';
+import { fireGroup, groupExits, armedSiblings, removeSiblings, ladderKey, type GroupResult } from './fire.js';
 import type { Notify } from './notify.js';
 import { makeTriggers } from './triggers/index.js';
 
@@ -23,6 +23,16 @@ export interface EngineOptions {
   demoMode: boolean;
   feePayer: string;
 }
+
+/** At start, an exit "firing" for longer than this is put back to "armed" (the watcher stopped mid-send). */
+export const STUCK_FIRING_MS = 2 * 60_000;
+/**
+ * An "unconfirmed" send that is still NOT_FOUND this long after it was marked can never land any more (its
+ * time limit, TX_TIMEOUT_SECONDS from building, has passed): it is then recorded as failed.
+ */
+export const UNCONFIRMED_GIVE_UP_MS = (TX_TIMEOUT_SECONDS + 180) * 1000;
+
+const short = (s: string) => s.slice(0, 6) + '...' + s.slice(-4);
 
 export class Engine {
   readonly triggers;
@@ -46,6 +56,41 @@ export class Engine {
     return this.o.pools.every((p) => this.triggers.forPool(p).triggers.every((t) => t.warm));
   }
 
+  /** Call once when the watcher starts, before the first tick. */
+  async recoverAtStart(now = Date.now()): Promise<number> {
+    const back = this.o.store.recoverStuckFiring(STUCK_FIRING_MS, now);
+    for (const ex of back) await this.o.notify('Exit ' + ex.rung + ' for ' + short(ex.owner) + ' was left "firing" by a stopped watcher: armed again.');
+    return back.length;
+  }
+
+  /**
+   * Exits left "unconfirmed": ask the network about each hash. SUCCESS -> fired (other rungs removed);
+   * FAILED, or still not found after its time limit -> failed, and the ladder goes on with the rungs still armed.
+   */
+  async checkUnconfirmed(now = Date.now()): Promise<void> {
+    for (const ex of this.o.store.all().filter((x) => x.status === 'unconfirmed' && x.txHash)) {
+      const r = await this.o.chain.txStatus(ex.txHash!);
+      const since = Date.parse(ex.updatedAt ?? ex.createdAt);
+      if (r.status === 'SUCCESS') {
+        this.o.store.update(ex.id, { status: 'fired', note: 'confirmed in ledger ' + r.ledger });
+        removeSiblings(this.o.store, ex);
+        await this.o.notify('EXIT CONFIRMED for ' + short(ex.owner) + ' (' + ex.rung + ') ' + txLink(ex.txHash!));
+        continue;
+      }
+      if (r.status === 'NOT_FOUND' && now - since <= UNCONFIRMED_GIVE_UP_MS) continue; // ask again next tick
+      const note = r.status === 'FAILED'
+        ? 'the network says this transaction FAILED' + (r.ledger ? ' (ledger ' + r.ledger + ')' : '')
+        : 'never confirmed: its ' + TX_TIMEOUT_SECONDS + ' s time limit has passed, so it can no longer land';
+      this.o.store.update(ex.id, { status: 'failed', note });
+      await this.o.notify('Rung ' + ex.rung + ' for ' + short(ex.owner) + ' failed: ' + note);
+      const rest = armedSiblings(this.o.store, ex);
+      if (rest.length) {
+        const g = await this.queue.run(() => fireGroup(this.o.chain, this.o.store, rest, this.o.notify));
+        this.fires.push({ poolId: ex.poolId, trigger: 'ladder-continued', reason: 'rung ' + ex.rung + ' failed after being unconfirmed', at: new Date(now).toISOString(), groups: [g] });
+      }
+    }
+  }
+
   async tick(now = new Date()): Promise<void> {
     if (this.busy) return; // never overlap two ticks
     this.busy = true;
@@ -53,6 +98,7 @@ export class Engine {
       this.ledger = await this.o.chain.latestLedger();
       const expired = this.o.store.expire(this.ledger);
       if (expired) await this.o.notify(expired + ' exit(s) expired. The lender must re-arm.');
+      await this.checkUnconfirmed(now.getTime());
       for (const poolId of this.o.pools) {
         // Ask EVERY trigger (each keeps its own history; they share one pool read), then act on the first that fired.
         let hit: { name: string; r: Extract<TriggerResult, { fire: true }> } | undefined;
@@ -88,7 +134,9 @@ export class Engine {
   fireNow(poolId: string, trigger: string, reason: string): Promise<FireReport> {
     return this.queue.run(async () => {
       const groups: GroupResult[] = [];
-      for (const g of groupExits(this.o.store.armed(poolId))) {
+      // a ladder with a rung still "unconfirmed" waits for that answer (checkUnconfirmed) before trying another rung
+      const waiting = new Set(this.o.store.all().filter((x) => x.status === 'unconfirmed').map(ladderKey));
+      for (const g of groupExits(this.o.store.armed(poolId).filter((x) => !waiting.has(ladderKey(x))))) {
         groups.push(await fireGroup(this.o.chain, this.o.store, g, this.o.notify));
       }
       const report = { poolId, trigger, reason, at: new Date().toISOString(), groups };

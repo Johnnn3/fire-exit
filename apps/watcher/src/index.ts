@@ -34,5 +34,6 @@ createApi(engine).listen(port, '127.0.0.1', () => {
   console.log(store.armed().length + ' armed exit(s) in the store');
 });
 
+await engine.recoverAtStart();
 await engine.tick();
 setInterval(() => void engine.tick(), tickMs);

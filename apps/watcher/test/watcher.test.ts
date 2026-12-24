@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
-import type { Server } from 'node:http';
+import { request, type Server } from 'node:http';
 import { Keypair, Networks, type xdr } from '@stellar/stellar-sdk';
-import { signExit, entryToB64, rungSpecs, statusName, ALL, type ExitSpec } from '@fire-exit/core';
+import { signExit, entryToB64, rungSpecs, statusName, ALL, UnconfirmedTx, type ExitSpec, type TxStatus } from '@fire-exit/core';
 import { ExitStore } from '@fire-exit/core/node';
-import { Engine } from '../src/engine.js';
+import { Engine, UNCONFIRMED_GIVE_UP_MS } from '../src/engine.js';
 import { createApi, MAX_EXITS_PER_OWNER } from '../src/api.js';
 import type { Chain, PoolState } from '../src/chain.js';
 
@@ -16,10 +16,16 @@ const POOL = 'CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF';
 const ASSET = 'CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU';
 const NOW_LEDGER = 1_000;
 
-/** A fake chain: records what was fired; ALL can be told to fail (no free cash). */
+/** A fake chain: records what was fired; ALL can be told to fail (no free cash) or to stay unconfirmed. */
 class FakeChain implements Chain {
   fired: string[] = [];
   failAmounts = new Set<bigint>();
+  failMessage = 'simulation failed: Error(Contract, #1207)';
+  /** sends of these amounts end NOT_FOUND after polling; their hash is 'pending-<amount>' */
+  unconfirmedAmounts = new Set<bigint>();
+  /** what getTransaction answers per hash (default NOT_FOUND) */
+  txStatuses = new Map<string, TxStatus>();
+  txStatus = async (hash: string): Promise<TxStatus> => this.txStatuses.get(hash) ?? { status: 'NOT_FOUND' };
   price = 1;
   loan = false;
   dryRunError?: string;
@@ -29,7 +35,8 @@ class FakeChain implements Chain {
   fire = async (entry: xdr.SorobanAuthorizationEntry) => {
     const args = (entry.rootInvocation.function as any).contractFn.args;
     const amount = BigInt((args[3] as any).vec[0].map[1].val.i128.lo.toString()) + (BigInt((args[3] as any).vec[0].map[1].val.i128.hi.toString()) << 64n);
-    if (this.failAmounts.has(amount)) throw new Error('simulation failed: Error(Contract, #1207)');
+    if (this.failAmounts.has(amount)) throw new Error(this.failMessage);
+    if (this.unconfirmedAmounts.has(amount)) throw new UnconfirmedTx('pending-' + amount);
     this.fired.push(amount.toString());
     return { hash: 'hash' + this.fired.length, ledger: NOW_LEDGER + 1 };
   };
@@ -58,11 +65,15 @@ let store: ExitStore;
 let engine: Engine;
 let server: Server;
 let base: string;
+let storeFile: string;
+let storeKey: string;
 const quiet = async () => undefined;
 
 beforeEach(async () => {
   chain = new FakeChain();
-  store = new ExitStore(join(mkdtempSync(join(tmpdir(), 'fe-watch-')), 'exits.json'), randomBytes(32).toString('hex'));
+  storeFile = join(mkdtempSync(join(tmpdir(), 'fe-watch-')), 'exits.json');
+  storeKey = randomBytes(32).toString('hex');
+  store = new ExitStore(storeFile, storeKey);
   engine = new Engine({ chain, store, notify: quiet, pools: [POOL], demoMode: true, feePayer: 'GFEE' });
   server = createApi(engine).listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));
@@ -226,5 +237,121 @@ describe('firing the ladder', () => {
     expect(lines.filter((l) => l.includes('liquidity-drain'))).toHaveLength(1);
     expect(lines[0]).toContain('(no armed exits on this pool)');
     expect(chain.fired).toEqual([]);
+  });
+});
+
+// ------------------------------------------------------------------ review item 7: hardening
+
+/** A raw request with any Host header (fetch does not let a page choose it; an attacker's browser sends its own). */
+const raw = (method: string, path: string, headers: Record<string, string>) =>
+  new Promise<{ status: number; headers: Record<string, unknown>; body: string }>((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port: new URL(base).port, path, method, headers }, (res) => {
+      let body = '';
+      res.on('data', (c) => (body += c));
+      res.on('end', () => resolve({ status: res.statusCode!, headers: res.headers, body }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+const ladder = async () => {
+  const specs = rungSpecs({ poolId: POOL, user: alice.publicKey(), asset: ASSET, kind: 'supply' }, 1000n);
+  for (const { rung, spec: s } of specs) expect((await arm(rung, s.amount)).status).toBe(201);
+  return Object.fromEntries(specs.map((x) => [x.rung, x.spec.amount])) as Record<string, bigint>;
+};
+const byRungStatus = () => Object.fromEntries(store.all().map((x) => [x.rung, x.status]));
+
+describe('DNS-rebinding guard (Host header)', () => {
+  it('refuses any other host name or port with 403 and a plain message, and changes nothing', async () => {
+    const port = new URL(base).port;
+    const { id } = await (await arm('ALL', ALL)).json() as any;
+    for (const host of ['evil.example:' + port, 'evil.example', '127.0.0.1:1', 'localhost', '127.0.0.1.evil.example:' + port]) {
+      const r = await raw('GET', '/status', { host });
+      expect(r.status, host).toBe(403);
+      expect(JSON.parse(r.body).error).toBe('forbidden: this watcher only answers requests addressed to 127.0.0.1:' + port + ' or localhost:' + port);
+    }
+    expect((await raw('DELETE', '/exits/' + id, { host: 'evil.example:' + port })).status).toBe(403);
+    expect(store.get(id)!.status).toBe('armed');
+  });
+
+  it('answers 127.0.0.1:<port> and localhost:<port>, and CORS is unchanged', async () => {
+    const port = new URL(base).port;
+    expect((await raw('GET', '/status', { host: 'localhost:' + port })).status).toBe(200);
+    const ok = await raw('GET', '/status', { host: '127.0.0.1:' + port, origin: 'http://localhost:5173' });
+    expect(ok.status).toBe(200);
+    expect(ok.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    const other = await raw('GET', '/status', { host: '127.0.0.1:' + port, origin: 'https://evil.example' });
+    expect(other.headers['access-control-allow-origin']).toBeUndefined();
+  });
+});
+
+describe('restart: exits left "firing"', () => {
+  it('at start, one "firing" for over 2 minutes is armed again (also in the file); a recent one is left alone', async () => {
+    const a = await (await arm('ALL', ALL)).json() as any;
+    const b = await (await arm('ALL', ALL - 1n)).json() as any;
+    const now = Date.now();
+    store.update(a.id, { status: 'firing' });
+    store.update(b.id, { status: 'firing' });
+    store.get(a.id)!.updatedAt = new Date(now - 3 * 60_000).toISOString();
+    store.get(b.id)!.updatedAt = new Date(now - 30_000).toISOString();
+    expect(await engine.recoverAtStart(now)).toBe(1);
+    expect(store.get(a.id)).toMatchObject({ status: 'armed' });
+    expect(store.get(a.id)!.note).toContain('ExistingValue');
+    expect(store.get(b.id)!.status).toBe('firing');
+    expect(new ExitStore(storeFile, storeKey).get(a.id)!.status).toBe('armed');
+  });
+
+  it('if that first send did land, the chain refuses the entry again and the note says why', async () => {
+    await arm('ALL', ALL);
+    chain.failAmounts.add(ALL);
+    chain.failMessage = 'simulation failed: HostError: Error(Auth, ExistingValue)';
+    await post('/demo/fire', { poolId: POOL });
+    expect(store.all()[0].status).toBe('failed');
+    expect(store.all()[0].note).toMatch(/^this signed exit was already used on chain/);
+  });
+});
+
+describe('sends that are not confirmed in time', () => {
+  it('are "unconfirmed" with the hash (not failed); the other rungs wait; SUCCESS later makes it "fired"', async () => {
+    await ladder();
+    chain.unconfirmedAmounts.add(ALL);
+    const r = await (await post('/demo/fire', { poolId: POOL })).json() as any;
+    expect(r.groups[0]).toMatchObject({ ok: false, unconfirmed: true, txHash: 'pending-' + ALL });
+    expect(byRungStatus()).toEqual({ ALL: 'unconfirmed', HALF: 'armed', QUARTER: 'armed' });
+    const list = await (await fetch(base + '/exits?owner=' + alice.publicKey())).json() as any[];
+    expect(list.find((x) => x.rung === 'ALL')).toMatchObject({ status: 'unconfirmed', txHash: 'pending-' + ALL });
+
+    // a trigger firing again meanwhile does not send another rung of this ladder
+    expect((await (await post('/demo/fire', { poolId: POOL })).json() as any).groups).toEqual([]);
+    await engine.tick(); // still NOT_FOUND: nothing changes
+    expect(byRungStatus()).toEqual({ ALL: 'unconfirmed', HALF: 'armed', QUARTER: 'armed' });
+    expect(chain.fired).toEqual([]);
+
+    chain.txStatuses.set('pending-' + ALL, { status: 'SUCCESS', ledger: NOW_LEDGER + 3 });
+    await engine.tick();
+    expect(store.all().find((x) => x.rung === 'ALL')).toMatchObject({ status: 'fired', txHash: 'pending-' + ALL, note: 'confirmed in ledger 1003' });
+    expect(byRungStatus()).toEqual({ ALL: 'fired', HALF: 'removed', QUARTER: 'removed' });
+  });
+
+  it('FAILED later makes it "failed", and the ladder goes on with HALF', async () => {
+    const amounts = await ladder();
+    chain.unconfirmedAmounts.add(ALL);
+    await post('/demo/fire', { poolId: POOL });
+    chain.txStatuses.set('pending-' + ALL, { status: 'FAILED', ledger: NOW_LEDGER + 2 });
+    await engine.tick();
+    expect(store.all().find((x) => x.rung === 'ALL')!.note).toBe('the network says this transaction FAILED (ledger 1002)');
+    expect(byRungStatus()).toEqual({ ALL: 'failed', HALF: 'fired', QUARTER: 'removed' });
+    expect(chain.fired).toEqual([amounts.HALF.toString()]);
+    expect(engine.fires.at(-1)).toMatchObject({ trigger: 'ladder-continued', groups: [{ ok: true, firedRung: 'HALF' }] });
+  });
+
+  it('still not found after its time limit: "failed" (it can no longer land), and the ladder goes on', async () => {
+    await ladder();
+    chain.unconfirmedAmounts.add(ALL);
+    await post('/demo/fire', { poolId: POOL });
+    await engine.tick(new Date(Date.now() + UNCONFIRMED_GIVE_UP_MS - 5_000));
+    expect(byRungStatus().ALL).toBe('unconfirmed');
+    await engine.tick(new Date(Date.now() + UNCONFIRMED_GIVE_UP_MS + 5_000));
+    expect(store.all().find((x) => x.rung === 'ALL')!.note).toMatch(/^never confirmed: its 120 s time limit has passed/);
+    expect(byRungStatus()).toEqual({ ALL: 'failed', HALF: 'fired', QUARTER: 'removed' });
   });
 });
