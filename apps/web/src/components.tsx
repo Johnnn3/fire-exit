@@ -105,6 +105,18 @@ export function EvidenceLinks({ links, about }: { links: { kind: 'tx' | 'output'
   );
 }
 
+// ---------------------------------------------------------------- page band
+/** The dark band at the top of a page, holding its tag, title and lead. */
+export function PageBand({ children }: { children: ReactNode }) {
+  return (
+    <div className="page-band">
+      <div className="container">
+        <div className="page-head">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- accordion
 /**
  * A disclosure: the header is one button inside a heading, with aria-expanded and aria-controls. A closed panel is

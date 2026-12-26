@@ -28,7 +28,9 @@ describe.each([
   it('contains the page and its title', () => {
     const out = prerender(path);
     expect(out.title).toBe(title);
-    expect(out.html).toContain(h1);
+    const page = document.createElement('div');
+    page.innerHTML = out.html;
+    expect(page.querySelector('main h1')!.textContent).toBe(h1); // the text, whatever its markup (an accent word)
     expect(out.html).toContain('Hosted copy: Replay and Proof work here.');
   });
 

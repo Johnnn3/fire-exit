@@ -13,6 +13,8 @@ export const APP = {
 export const HERO = {
   /** the only new claim-like line of the redesign; it promises nothing */
   headline: 'Get your money out before the attacker borrows it.',
+  /** the word of the headline drawn in exit green (presentation only: the text is unchanged) */
+  accent: 'out',
   /** README, first paragraph */
   lines: [
     'You sign a withdrawal of your own money before you need it.',

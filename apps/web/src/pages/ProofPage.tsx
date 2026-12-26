@@ -4,7 +4,7 @@ import { memo, useEffect } from 'react';
 import { txLink, EXPLORER_CONTRACT } from '@fire-exit/core/config';
 import { REPO_URL } from '../config';
 import { Icon } from '../icons';
-import { Accordion, Callout, Command, CopyButton, EvidenceLinks, ExtLink, Tag, useOpenSet } from '../components';
+import { Accordion, Callout, Command, CopyButton, EvidenceLinks, ExtLink, PageBand, Tag, useOpenSet } from '../components';
 import { PROOF_PAGE, PROOF_RUNS } from '../content';
 import { short } from '../ui';
 import proof from '../../../../data/testnet-proof.json';
@@ -43,13 +43,13 @@ export default function ProofPage() {
   };
 
   return (
+    <>
+    <PageBand>
+      <div className="row"><Tag kind="testnet">Stellar testnet</Tag></div>
+      <h1 tabIndex={-1}>{PROOF_PAGE.title}</h1>
+      <p className="lead">{PROOF_PAGE.lead}</p>
+    </PageBand>
     <div className="container page">
-      <div className="page-head">
-        <div className="row"><Tag kind="testnet">Stellar testnet</Tag></div>
-        <h1 tabIndex={-1}>{PROOF_PAGE.title}</h1>
-        <p className="lead">{PROOF_PAGE.lead}</p>
-      </div>
-
       <div className="stack-md">
         <div className="two">
           <dl className="terms">
@@ -111,6 +111,7 @@ export default function ProofPage() {
         </p>
       </div>
     </div>
+    </>
   );
 }
 

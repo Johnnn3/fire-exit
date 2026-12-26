@@ -9,14 +9,14 @@ import {
 import { NET, WATCHER_URL, POOLS, assetName, HOSTED_WITHOUT_WATCHER } from './config';
 import { demoWallet, forgetDemoWallet, fundWithFriendbot, connectVarial, WALLET_TIMEOUT_MS, type Wallet } from './wallet';
 import { Log, short, fmtDate } from './ui';
-import { Callout, CopyButton, Readout, Tag } from './components';
+import { Callout, CopyButton, PageBand, Readout, Tag } from './components';
 import { Icon } from './icons';
 import { SIGNING } from './content';
 
 const money = (x: number) => x.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // ------------------------------------------------------------------ Arm
-export default function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWallet: (w?: Wallet) => void }) {
+export default function ArmPage({ wallet, setWallet, notice }: { wallet?: Wallet; setWallet: (w?: Wallet) => void; notice?: ReactNode }) {
   const [poolId, setPoolId] = useState(POOLS[0].id);
   const [pool, setPool] = useState<PoolSnapshot>();
   const [poolErr, setPoolErr] = useState('');
@@ -104,13 +104,14 @@ export default function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWal
         : busy ? 'Wait for the current step to finish.' : '';
 
   return (
-    <div className="stack-md">
-      <div className="page-head">
-        <div className="row"><Tag kind="testnet">Stellar testnet</Tag></div>
-        <h1 tabIndex={-1}>Arm Fire Exit</h1>
-        <p className="lead">Three steps: a wallet, the position to protect, then sign.</p>
-      </div>
-
+    <>
+    <PageBand>
+      <div className="row"><Tag kind="testnet">Stellar testnet</Tag></div>
+      <h1 tabIndex={-1}>Arm Fire Exit</h1>
+      <p className="lead">Three steps: a wallet, the position to protect, then sign.</p>
+    </PageBand>
+    <div className="container page stack-md">
+      {notice}
       <ol className="stepper">
         <Step n={1} title="Wallet" done={!!wallet}>
           {!wallet ? (
@@ -215,6 +216,7 @@ export default function ArmPage({ wallet, setWallet }: { wallet?: Wallet; setWal
         <Log lines={log} />
       </section>
     </div>
+    </>
   );
 }
 

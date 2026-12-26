@@ -3,7 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import { HOSTED_WITHOUT_WATCHER } from './config';
 import { routeOf, setServerPath } from './router';
-// Self-hosted fonts (SIL OFL 1.1), latin subset only: four woff2 files, see fonts/fonts.css.
+// Self-hosted fonts (SIL OFL 1.1), latin subset only: three woff2 files, see fonts/fonts.css.
 import './fonts/fonts.css';
 import './styles.css';
 

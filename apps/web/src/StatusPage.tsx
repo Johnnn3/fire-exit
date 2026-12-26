@@ -1,11 +1,11 @@
 // The Status page: loaded only when it is opened (React.lazy in App.tsx). The redesign changed only how it looks:
 // the watcher calls, the polling, the signed Disarm and every message are the same as before.
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { watcherClient, ledgerToDate, txLink, disarmAuth } from '@fire-exit/core';
 import { WATCHER_URL, assetName, HOSTED_WITHOUT_WATCHER } from './config';
 import type { Wallet } from './wallet';
 import { Log, short, fmtDate } from './ui';
-import { Callout, Command, EmptyState, ExtLink, Readout, Tag } from './components';
+import { Callout, Command, EmptyState, ExtLink, PageBand, Readout, Tag } from './components';
 import { Icon } from './icons';
 
 const watcher = watcherClient(WATCHER_URL);
@@ -13,7 +13,7 @@ const ADDRESS = /^G[A-Z2-7]{55}$/;
 const STATE_TEXT: Record<string, string> = { unconfirmed: 'unconfirmed (sent, checking)' };
 
 // ------------------------------------------------------------------ Status
-export default function StatusPage({ wallet }: { wallet?: Wallet }) {
+export default function StatusPage({ wallet, notice }: { wallet?: Wallet; notice?: ReactNode }) {
   const [owner, setOwner] = useState(wallet?.address ?? '');
   const [status, setStatus] = useState<any>();
   const [exits, setExits] = useState<any[]>([]);
@@ -63,12 +63,14 @@ export default function StatusPage({ wallet }: { wallet?: Wallet }) {
   const invalid = owner !== '' && !valid;
 
   return (
-    <div className="stack-md">
-      <div className="page-head">
-        <div className="row"><Tag kind="testnet">Stellar testnet</Tag></div>
-        <h1 tabIndex={-1}>Your exits</h1>
-        <p className="lead">The exits the watcher on this computer holds for an address, and what the watcher sees.</p>
-      </div>
+    <>
+    <PageBand>
+      <div className="row"><Tag kind="testnet">Stellar testnet</Tag></div>
+      <h1 tabIndex={-1}>Your exits</h1>
+      <p className="lead">The exits the watcher on this computer holds for an address, and what the watcher sees.</p>
+    </PageBand>
+    <div className="container page stack-md">
+      {notice}
 
       {HOSTED_WITHOUT_WATCHER ? (
         <EmptyState icon="terminal" title="No watcher here">
@@ -186,5 +188,6 @@ export default function StatusPage({ wallet }: { wallet?: Wallet }) {
         </>
       )}
     </div>
+    </>
   );
 }

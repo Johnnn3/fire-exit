@@ -438,6 +438,6 @@ Fire Exit itself uses no AI model and no database: the exits live in one JSON fi
 
 Licence: MIT. Dependencies: Stellar JS SDK and Varial SDK (Apache-2.0), Blend SDK (MIT), dotenv
 (BSD-2-Clause), Express, cors, React, Vite, vitest, jsdom (tests only), tsx (MIT), TypeScript (Apache-2.0). The web
-app's fonts, Archivo, Source Serif 4 and IBM Plex Mono, are bundled in `apps/web/src/fonts/` under the SIL Open
-Font License 1.1 (its text is next to them). `npm run market:deploy`
+app's fonts, Plus Jakarta Sans and IBM Plex Mono, are bundled in `apps/web/src/fonts/` under the SIL Open Font
+License 1.1 (its text is next to them). `npm run market:deploy`
 uses Blend's blend-utils (MIT), which it clones next to this folder; it is not copied into this repository.

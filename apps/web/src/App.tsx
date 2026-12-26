@@ -6,7 +6,7 @@ import type { Wallet } from './wallet';
 import { isCommitHash } from '../commit-label';
 import { ROUTES, routeOf, usePathname, pageTitle, Link, type Route } from './router';
 import { ExitMark, Icon } from './icons';
-import { Callout, Command, ExtLink, Tag } from './components';
+import { Callout, Command, ExtLink, PageBand, Tag } from './components';
 import { APP, HOSTED } from './content';
 import ReplayPage from './pages/ReplayPage';
 import ProofPage from './pages/ProofPage';
@@ -47,29 +47,33 @@ export default function App({ hosted = HOSTED_WITHOUT_WATCHER }: { hosted?: bool
     document.title = pageTitle(route);
   }, [route]);
 
+  // Arm and Status show these right under their title band.
+  const notice = (wallet?.kind === 'demo' || hosted) && (
+    <div>
+      {wallet?.kind === 'demo' && (
+        <div className="banner-demo">
+          <Callout kind="alarm" title="Demo wallet: test money only.">
+            <p>The key lives in this browser tab and is thrown away when you close it.</p>
+          </Callout>
+        </div>
+      )}
+      {hosted && <HostedNotice variant="panel" />}
+    </div>
+  );
+
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
       <AppBar route={route} />
       {hosted && (route === 'replay' || route === 'proof' || route === undefined) && <HostedNotice variant="bar" />}
       <main id="main" tabIndex={-1}>
-        {wallet?.kind === 'demo' && (route === 'arm' || route === 'status') && (
-          <div className="container banner-demo">
-            <Callout kind="alarm" title="Demo wallet: test money only.">
-              <p>The key lives in this browser tab and is thrown away when you close it.</p>
-            </Callout>
-          </div>
-        )}
         {route === 'replay' && <ReplayPage />}
         {route === 'proof' && <ProofPage />}
         {(route === 'arm' || route === 'status') && (
-          <div className="container page">
-            {hosted && <HostedNotice variant="panel" />}
-            <Suspense fallback={<p className="caption" role="status">Loading the {route === 'arm' ? 'Arm' : 'Status'} page...</p>}>
-              {route === 'arm' && <ArmPage wallet={wallet} setWallet={setWallet} />}
-              {route === 'status' && <StatusPage wallet={wallet} />}
-            </Suspense>
-          </div>
+          <Suspense fallback={<div className="container page"><p className="caption" role="status">Loading the {route === 'arm' ? 'Arm' : 'Status'} page...</p></div>}>
+            {route === 'arm' && <ArmPage wallet={wallet} setWallet={setWallet} notice={notice} />}
+            {route === 'status' && <StatusPage wallet={wallet} notice={notice} />}
+          </Suspense>
         )}
         {route === undefined && <NotFound />}
       </main>
@@ -162,6 +166,7 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-in">
+        <span className="brand-sm"><ExitMark size={22} />{APP.name}</span>
         <ExtLink href={REPO_URL}>GitHub: Johnnn3/fire-exit</ExtLink>
         <span>Stellar testnet only, unaudited</span>
         <span>
@@ -177,14 +182,16 @@ function Footer() {
 
 function NotFound() {
   return (
-    <div className="container page">
-      <div className="page-head">
+    <>
+      <PageBand>
         <h1 tabIndex={-1}>Page not found</h1>
         <p className="lead">This address is not one of the four pages.</p>
+      </PageBand>
+      <div className="container page">
+        <div className="row">
+          {ROUTES.map((r) => <Link key={r.id} className="btn btn-secondary" to={r.path}>{r.label}</Link>)}
+        </div>
       </div>
-      <div className="row">
-        {ROUTES.map((r) => <Link key={r.id} className="btn btn-secondary" to={r.path}>{r.label}</Link>)}
-      </div>
-    </div>
+    </>
   );
 }

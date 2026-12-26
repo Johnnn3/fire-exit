@@ -2,15 +2,16 @@
 // code as npm run replay:feb. Numbers, times and hashes come from replayModel (never typed here).
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link } from '../router';
-import { Icon } from '../icons';
+import { ExitMark, Icon } from '../icons';
 import { Accordion, Callout, ExtLink, Tag } from '../components';
-import { HERO, APP, HOW_IT_WORKS, LIMITS, fill, type Vars } from '../content';
+import { HERO, APP, HOW_IT_WORKS, LIMITS, PROOF_PAGE, fill, type Vars } from '../content';
 import {
   replayAt, timelineModel, thresholdResults, catchSentence, excerptRows, keyBacktestRows, backtestVerdict, contentVars,
   candles, evidence, backtest, hms, hm, pct, ukDay, minSec, LIMITS_OFFERED, DEFAULT_LIMIT, WATCHER_TICK_MS, SEND_CONFIRM_MS,
   type Replay, type TimelineEvent,
 } from '../replayModel';
 import { Timeline, type EventText } from './Timeline';
+import { StepArt } from './art';
 
 const BLOCKSEC = 'https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain';
 const HALBORN = 'https://halborn.com/blog/post/explained-the-yieldblox-hack-february-2026';
@@ -21,6 +22,8 @@ const SECTIONS = [
   { id: 'false-alarms', label: 'False alarms' },
   { id: 'limits', label: 'Limits' },
 ];
+/** The small label above a section's title: the section index's own label (decoration: the title says it). */
+const Eyebrow = ({ id }: { id: string }) => <p className="eyebrow" aria-hidden="true">{SECTIONS.find((s) => s.id === id)?.label}</p>;
 const tick = WATCHER_TICK_MS / 1000;
 const send = SEND_CONFIRM_MS / 1000;
 
@@ -31,8 +34,11 @@ export default function ReplayPage() {
   const play = () => setPlayToken((t) => t + 1);
   const active = useSectionSpy(SECTIONS.map((s) => s.id));
   return (
-    <div className="container">
-      <Hero r={base} />
+    <>
+      <div className="hero-band">
+        <div className="container"><Hero r={base} /></div>
+      </div>
+      <div className="container">
       <div className="replay-grid">
         <nav className="toc" aria-label="Sections of this page">
           <ol>
@@ -54,7 +60,9 @@ export default function ReplayPage() {
           <Limits vars={vars} />
         </div>
       </div>
-    </div>
+      <ProofCta />
+      </div>
+    </>
   );
 }
 
@@ -72,8 +80,12 @@ function Hero({ r }: { r: Replay }) {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-tag row"><Tag kind="mocked">{APP.status}</Tag></div>
-      <h1 id="hero-title" className="hero-h1" tabIndex={-1}>{HERO.headline}</h1>
+      <h1 id="hero-title" className="hero-h1" tabIndex={-1}><Headline /></h1>
       <div className="plate-wrap">
+        <span className="plate-deco" aria-hidden="true">
+          <span className="ring r1" /><span className="ring r2" /><span className="orbit" />
+          <span className="dot a" /><span className="dot b" />
+        </span>
         <SignPlate r={r} />
       </div>
       <p className="hero-lines">{APP.description} {HERO.lines.join(' ')}</p>
@@ -81,14 +93,27 @@ function Hero({ r }: { r: Replay }) {
         <a className="btn btn-primary" href="#incident" onClick={go}><Icon name="arrow-down" />{HERO.seeReplay}</a>
         <Link className="btn btn-secondary" to="/proof">{HERO.checkProof}<Icon name="arrow-right" /></Link>
       </div>
+      <ul className="hero-trust" aria-label="The three triggers">
+        {TRIGGERS.map((t) => <li key={t}><Icon name="check" />{t}</li>)}
+      </ul>
     </section>
   );
+}
+
+const TRIGGERS = HOW_IT_WORKS.flatMap((s) => s.triggers?.map(([name]) => name) ?? []);
+
+/** The headline, with its accent word in exit green; the text stays exactly HERO.headline. */
+function Headline() {
+  const at = HERO.headline.indexOf(' ' + HERO.accent + ' ');
+  if (at < 0) return <>{HERO.headline}</>;
+  const end = at + HERO.accent.length + 2;
+  return <>{HERO.headline.slice(0, at + 1)}<span className="accent">{HERO.accent}</span>{HERO.headline.slice(end - 1)}</>;
 }
 
 function SignPlate({ r }: { r: Replay }) {
   if (r.headline.marginS === undefined || r.headline.exitBy === undefined) return null;
   return (
-    <div role="group" aria-label="The replay's result">
+    <div className="plate-card" role="group" aria-label="The replay's result">
       <div className="plate">
         <span className="plate-kicker"><Icon name="clock" /> February 2026, in our replay</span>
         <span className="plate-number">{minSec(r.headline.marginS)}</span>
@@ -161,19 +186,29 @@ function HowItWorks({ vars }: { vars: Vars }) {
   return (
     <section id="how-it-works" className="section" aria-labelledby="how-title">
       <div className="section-head">
+        <Eyebrow id="how-it-works" />
         <h2 id="how-title" tabIndex={-1}>How it works: arm, watch, fire</h2>
       </div>
       <ol className="steps3">
         {HOW_IT_WORKS.map((s, i) => (
           <li key={s.title}>
-            <h3><span className="step-num" aria-hidden="true">{i + 1}</span>{s.title}</h3>
-            <p><b>{fill(s.lead, vars)}</b>{fill(s.text, vars)}</p>
-            {s.triggers && (
-              <ul>
-                {s.triggers.map(([name, what]) => <li key={name}><b>{name}</b>: {fill(what, vars)}</li>)}
-              </ul>
-            )}
-            {s.note && <p>{s.note}</p>}
+            <div className="step-body">
+              <div className="step-top">
+                <span className="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <ExitArrow />
+              </div>
+              <h3>{s.title}</h3>
+              <p><b>{fill(s.lead, vars)}</b>{fill(s.text, vars)}</p>
+              {s.triggers && (
+                <ul>
+                  {s.triggers.map(([name, what]) => <li key={name}><b>{name}</b>: {fill(what, vars)}</li>)}
+                </ul>
+              )}
+              {s.note && <p>{s.note}</p>}
+            </div>
+            <div className={'step-art art-' + s.title.toLowerCase()}>
+              <StepArt kind={s.title.toLowerCase() as 'arm' | 'watch' | 'fire'} />
+            </div>
           </li>
         ))}
       </ol>
@@ -198,6 +233,7 @@ function Detector({ onPlayTimeline }: { onPlayTimeline: () => void }) {
   return (
     <section id="detector" className="section" aria-labelledby="detector-title">
       <div className="section-head">
+        <Eyebrow id="detector" />
         <h2 id="detector-title" tabIndex={-1}>Run the detector on it</h2>
         <p className="prose">This runs the same detector code the watcher uses, in your browser, on the saved mainnet data. Pick a limit: the result is recomputed at once.</p>
       </div>
@@ -299,6 +335,7 @@ function CriedWolf() {
   return (
     <section id="false-alarms" className="section" aria-labelledby="wolf-title">
       <div className="section-head">
+        <Eyebrow id="false-alarms" />
         <div className="tags"><Tag kind="mainnet" /></div>
         <h2 id="wolf-title" tabIndex={-1}>Would it have cried wolf? The {b.quietDays} quiet days before the attack</h2>
         <p className="catch" style={{ marginTop: 0 }}><Icon name="success" size={20} />{backtestVerdict()}</p>
@@ -347,6 +384,7 @@ function Limits({ vars }: { vars: Vars }) {
   return (
     <section id="limits" className="section" aria-labelledby="limits-title">
       <div className="section-head">
+        <Eyebrow id="limits" />
         <h2 id="limits-title" tabIndex={-1}>What it cannot do</h2>
         <p className="prose">The limits, as the README states them.</p>
       </div>
@@ -359,6 +397,32 @@ function Limits({ vars }: { vars: Vars }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- the way to the proof
+function ProofCta() {
+  return (
+    <section className="cta" aria-labelledby="cta-title">
+      <div className="cta-text">
+        <h2 id="cta-title">{PROOF_PAGE.title}</h2>
+        <p>{PROOF_PAGE.lead}</p>
+        <Link className="btn btn-primary" to="/proof">{HERO.checkProof}<Icon name="arrow-right" /></Link>
+      </div>
+      <div className="cta-art" aria-hidden="true">
+        <span className="ring r2" /><span className="ring" />
+        <ExitMark size={88} />
+      </div>
+    </section>
+  );
+}
+
+/** A small arrow leaving to the right: the mark on each "How it works" card (decoration). */
+function ExitArrow() {
+  return (
+    <svg className="step-mark" width="28" height="16" viewBox="0 0 28 16" aria-hidden="true" focusable="false">
+      <path d="M2 8h20M16 2l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

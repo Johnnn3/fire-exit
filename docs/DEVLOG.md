@@ -766,3 +766,62 @@ triggers or the scripts.
 - README: routes, the prerendered pages, the bundled fonts (SIL Open Font License 1.1), jsdom, and the test counts.
 - Not changed: the footer still says "build unknown" when the copy is built without git (an uploaded folder).
   `npm run deploy:web` and a Vercel project connected to GitHub already put the commit hash there.
+
+## 2026-12-26 Restyle: "night and signal" (branch `restyle`, on top of the redesign)
+
+At the owner's request, a new look taken from the general style of a landing page they liked (another Stellar
+hackathon project): a dark hero with a glowing emblem, a big tight headline with one word in colour, pill buttons, a
+row of small badges, small uppercase section labels, chunky cards with a hard shadow and a drawing, and a dark
+call-to-action panel. Only the style ideas were used: no code, text, picture, logo, colour set or font of that site.
+This replaces the brief's "paper and ink" art direction (no gradients; Archivo and Source Serif 4). Everything
+else in the brief still holds, and this is still presentation only: no change to signing, validation, the ladder,
+the detector, the watcher, the triggers or the scripts, and every word, number, hash and link still comes from the
+same source files.
+
+- Colours: night bands (header, hosted bar, hero, page titles, incident panel, footer) over light pages. Exit-sign
+  green (#2fdc8a) for the main buttons and the sign, fire orange for small accents, amber for caveats, vermilion for
+  the attack. Links are deep green and underlined.
+- Font: Plus Jakarta Sans (one variable file, 26 kB, SIL Open Font License 1.1) for headings and text, in place of
+  Archivo and Source Serif 4 (55 kB together). IBM Plex Mono stays for hashes and times. Three font files in all,
+  one preloaded.
+- Replay:
+  - The hero is a dark band. The headline is unchanged; "out" is drawn in exit green.
+  - The 6 min 27 s result is a lit exit sign with its caveat attached under it, framed (from 1024 px) by faint rings.
+  - Under the buttons, the names of the three triggers (taken from "How it works").
+  - "How it works": three cards (01, 02, 03) with a hard shadow and a drawing each: a signed exit and its three
+    rungs, a calm price then a spike past the limit, money leaving through the exit door. The drawings are
+    decoration (hidden from screen readers, no text in them).
+  - Each section has a small label above its title (the section index's own label, hidden from screen readers as
+    it repeats the title).
+  - At the end, a dark panel leads to Proof, with the Proof page's own title and lead.
+- Proof, Arm, Status and "Page not found": the title, tag and lead sit in a dark band. On Arm and Status, the
+  hosted-copy notice and the demo-wallet warning now come right under that band (they came above the title).
+- Cards, accordions and tables have rounder corners; an open accordion, a done Arm step and the main detector result
+  get a hard shadow instead of a coloured left edge (so opening one no longer moves its content sideways).
+- Speed, measured on this laptop as before (1.6 Mbps, 150 ms, CPU 4x slower; local, not Lighthouse):
+  - This machine's own load varied a lot during these runs: the same build measured anywhere from 1.6 s to 3.2 s
+    (median of 3 loads). So the builds were compared by loading them alternately (A, B, A, B...), 8 loads each.
+  - The glow effects cost first-paint time on a slowed phone: Replay at 390 px showed in 1.91 s with them and
+    1.56 s with them switched off (median of 8). Under 1024 px the corner ring is now hidden and the sign's blurred
+    glow is a plain 1 px outline; the soft gradients stay. Desktop was not affected (redesign 1.85 s, restyle
+    1.88 s at 1366 px).
+  - The final build against the redesign, loaded alternately, Replay at 390 px: 1.75 s against 1.79 s (median of
+    8). Slow outliers (up to 5 s) hit both builds, and even the page with its JavaScript removed, so they come from
+    this machine. Proof, measured earlier on this build with a one-frame hydration delay that was then removed
+    (below): 1.36 s (390 px) and 1.49 s (1366 px), median of 7; a later alternating Proof run was spoiled by the
+    machine's load (both builds 2 to 7 s). Layout shift 0 everywhere.
+  - Clicks (Event Timing, CPU 4x slower) are as in the redesign: 56 to 136 ms on a second load of Proof at 390 px,
+    with the same slower first page in a fresh browser.
+  - Tried and dropped: starting React's takeover one frame later (to let the page paint first). No measurable gain.
+- Test: the prerender test now compares the headline's text, not the raw HTML (the accent word is its own element).
+- Screenshot script fix: a full-page capture does not scroll, so the sections the browser skips while off-screen
+  (`content-visibility`) came out blank. The redesign's full-page "after" screenshots had this fault; the script now
+  renders every section for those pictures.
+- Checked on the built site: the 6 min 27 s sign and its caveat are on the first screen at 1366x768 and 390x844; no
+  sideways overflow at 320, 390, 768, 1024, 1366 or 1920 px; no hydration warnings on any page; with JavaScript off,
+  `/` and `/proof` still show their content; every fact and link of the old pages is still there (same result as
+  the redesign); axe: no new violation (only the timeline markers' `target-size`, as before). axe cannot judge text
+  over the glow gradients, so every colour pair was computed by hand: all text at least 4.5:1 (lowest 5.27:1), control
+  borders and focus rings at least 3:1.
+- Tests: 199 in 22 files, all passing.
+- Screenshots: `docs/screenshots/redesign/after/` now shows this look (the `before/` set is unchanged).

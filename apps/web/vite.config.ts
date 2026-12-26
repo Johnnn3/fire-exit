@@ -34,7 +34,7 @@ function preloadFonts(names: string[]): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), nodePolyfills({ globals: { Buffer: true } }), preloadFonts(['archivo-latin-wght-normal', 'source-serif-4-latin-400-normal'])],
+  plugins: [react(), nodePolyfills({ globals: { Buffer: true } }), preloadFonts(['plus-jakarta-sans-latin-wght-normal'])],
   define: { __COMMIT__: JSON.stringify(commitLabel(process.env, gitInfo)) },
   server: { port: 5173, strictPort: true, fs: { allow: [repoRoot] } },
 });
