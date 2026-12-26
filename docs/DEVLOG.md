@@ -766,3 +766,10 @@ triggers or the scripts.
 - README: routes, the prerendered pages, the bundled fonts (SIL Open Font License 1.1), jsdom, and the test counts.
 - Not changed: the footer still says "build unknown" when the copy is built without git (an uploaded folder).
   `npm run deploy:web` and a Vercel project connected to GitHub already put the commit hash there.
+
+## 2026-12-26 Redesign: full-page screenshots re-taken
+
+The four full-page "after" screenshots (`replay-*-full.png`, `proof-*-full.png`) showed blank space where the
+Detector, False alarms and Limits sections are. Not a page fault: a full-page capture does not scroll, and the
+browser skips drawing sections that are off-screen (`content-visibility: auto`) until they come near. The capture
+script now renders every section for those pictures; they were re-taken from the build of commit 5b80415.
